@@ -97,12 +97,87 @@
   }
   var CLEAN = "printcad.drive.cleanup.v1";
   function cleanup() { return engine().then(function (E) { return E.cleanupAll(); }).then(function (r) { try { localStorage.setItem(CLEAN, String(Date.now())); } catch (e) {} return r; }); }
-  /* After sign-in: one-time duplicate cleanup, then bring newer Drive edits into designs already on this device. */
+  /* After sign-in: compare the index only. Package bytes wait until the user opens a design or chooses Sync. */
   var synced = false;
+  var CLOUD = "printcad.cloudOnly", adopting = false;
+  function readProjects() { try { var a = JSON.parse(localStorage.getItem("layerling.projects") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function readBook() { try { var o = JSON.parse(localStorage.getItem(CLOUD) || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }
+  function writeBook(o) { try { localStorage.setItem(CLOUD, JSON.stringify(o)); } catch (e) {} }
+  function writeProjects(list) {
+    var raw = JSON.stringify(list);
+    adopting = true;
+    try { localStorage.setItem("layerling.projects", raw); } finally { adopting = false; }
+    try { window.dispatchEvent(new StorageEvent("storage", { key: "layerling.projects", newValue: raw })); } catch (e) {}
+  }
+  function blobUrlToData(blob) {
+    return new Promise(function (ok) {
+      var r = new FileReader();
+      r.onload = function () { ok(typeof r.result === "string" ? r.result : ""); };
+      r.onerror = function () { ok(""); };
+      r.readAsDataURL(blob);
+    });
+  }
+  function adoptRemote(items) {
+    if (!items || !items.length) return Promise.resolve();
+    var book = readBook(), projects = readProjects(), known = {};
+    projects.forEach(function (p) { if (p && p.id) known[p.id] = 1; });
+    var fresh = items.filter(function (it) { return it && it.id && !known[it.id] && !book[it.id]; });
+    items.forEach(function (it) { if (it && it.id && !known[it.id]) book[it.id] = { fileId: it.fileId, thumbId: it.thumbId || "", updatedAt: it.updatedAt || 0 }; });
+    writeBook(book);
+    if (!fresh.length) return Promise.resolve();
+    return fresh.reduce(function (p, it) {
+      return p.then(function () {
+        if (!it.thumbId || !S.load) return "";
+        return S.load(it.thumbId, "blob").then(blobUrlToData).catch(function () { return ""; });
+      }).then(function (url) {
+        projects.push({
+          id: it.id, name: it.name || "Untitled", createdAt: it.createdAt || it.updatedAt || Date.now(),
+          updatedAt: it.updatedAt || Date.now(), revision: it.updatedAt || Date.now(),
+          shapes: it.shapes || 0, accent: "cyan", thumbnailUrl: url || null
+        });
+      });
+    }, Promise.resolve()).then(function () { writeProjects(projects); });
+  }
+  function onProjectListWrite(raw) {
+    if (adopting) return;
+    var ids = {};
+    try { JSON.parse(raw || "[]").forEach(function (p) { if (p && p.id) ids[p.id] = 1; }); } catch (e) { return; }
+    var book = readBook(), changed = false;
+    Object.keys(book).forEach(function (id) {
+      if (ids[id] || book[id].removing) return;
+      var rec = book[id];
+      rec.removing = true;
+      changed = true;
+      if (rec.fileId && S.isSignedIn()) {
+        S.remove(rec.fileId).catch(function () {}).then(function () {
+          if (rec.thumbId) return S.remove(rec.thumbId).catch(function () {});
+        }).then(function () {
+          var next = readBook();
+          delete next[id];
+          writeBook(next);
+        });
+      }
+    });
+    if (changed) writeBook(book);
+  }
+  function watchProjectList() {
+    try {
+      var proto = Object.getPrototypeOf(localStorage);
+      if (!proto || !proto.setItem || proto.setItem.__pcCloud) return;
+      var orig = proto.setItem;
+      var wrapped = function (key, value) {
+        var out = orig.apply(this, arguments);
+        if (key === "layerling.projects") onProjectListWrite(value);
+        return out;
+      };
+      wrapped.__pcCloud = true;
+      proto.setItem = wrapped;
+    } catch (e) {}
+  }
   function autoSync() {
     if (synced || !S.isSignedIn() || !app()) return; synced = true;
-    var first = !localStorage.getItem(CLEAN);
-    (first ? cleanup() : Promise.resolve()).then(function () { return engine(); }).then(function (E) { return E.sync({ onlyExisting: true }); })
+    engine().then(function (E) { return E.syncIndex({ onlyExisting: true }); })
+      .then(function (r) { return adoptRemote(r && r.remoteOnly).then(function () { return r; }); })
       .then(function () { return flushAll(); }).catch(function (e) { synced = false; console.warn("PrintCaddy Drive sync:", e); });
   }
   function setStatus(st) {
@@ -112,9 +187,8 @@
     else if (st === "saved") actEnd("pcd-status", true);
     else if (st === "error" || st === "offline" || st === "signed-out") actEnd("pcd-status");
   }
-  /* Back on the start page (Home, closing a design, or the tab shown again): send waiting saves, then a full
-   * sync of every design (newest edit wins, one copy per design id). At most once every 10 s; quiet when
-   * offline or signed out; a small corner dot instead of a toast. */
+  /* Back on the start page: send saves that are already queued, then compare Drive's index.
+   * Package bytes are not downloaded here. At most once every 10 s. */
   var lastHome = 0, homeBusy = false;
   function onStart() { return document.body.dataset.printcadView === "start"; }
   function homeSync(why) {
@@ -127,7 +201,8 @@
     dot.hidden = false;
     actBegin("home-sync", "Syncing…");
     return new Promise(function (ok) { setTimeout(ok, 400); }) // let the design being left finish saving
-      .then(flushAll).then(function () { return engine(); }).then(function (E) { return E.sync({}); })
+      .then(flushAll).then(function () { return engine(); }).then(function (E) { return E.syncIndex({ onlyExisting: true }); })
+      .then(function (r) { return adoptRemote(r && r.remoteOnly).then(function () { return r; }); })
       .then(function (r) { window.dispatchEvent(new CustomEvent("printcad:home-synced", { detail: { why: why, result: r } })); return true; },
         function (e) { try { console.info("PrintCaddy Drive home sync skipped:", e && e.message || e); } catch (x) {} return false; })
       .finally(function () { homeBusy = false; dot.hidden = true; actEnd("home-sync"); });
@@ -249,6 +324,7 @@
     if (!cfg.googleClientId) { statusText["signed-out"] = "Drive sync not configured"; render(); return; }
     S.init({ clientId: cfg.googleClientId, appName: "PrintCAD", debounceMs: 2000 }).catch(function () {});
   }
+  watchProjectList();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
   window.PrintCADDrive = { backupAll: backupAll, restore: restore, cleanup: cleanup, engine: engine, homeSync: homeSync };
 })();

@@ -113,6 +113,17 @@
 .pc-sync-card time { font-weight: 650; }
 .pc-sync-count { margin: 0; color: #6d6256; }
 .pc-sync-copy { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; }
+.project-card.pc-cloud-only .project-card-meta::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  margin-right: 5px;
+  vertical-align: -1px;
+  background: #8A98A6;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'><path fill='black' d='M6 16h12a6 6 0 0 0 0-12 7 7 0 0 0-13.6-2A5 5 0 0 0 6 16z'/></svg>") center / contain no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'><path fill='black' d='M6 16h12a6 6 0 0 0 0-12 7 7 0 0 0-13.6-2A5 5 0 0 0 6 16z'/></svg>") center / contain no-repeat;
+}
 .pc-sync-copy input { width: 18px; height: 18px; margin-top: 2px; }
 @media (max-width: 800px) {
   .pc-sync-cards { flex-direction: column; }
