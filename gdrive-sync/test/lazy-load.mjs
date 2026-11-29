@@ -172,19 +172,33 @@ async function main() {
     localStorage.setItem('layerling.projects', JSON.stringify(projects));
     const orig = window.fetch.bind(window);
     window.__pcMedia = 0;
+    window.__pcPkg = 0;
     window.fetch = function (input, init) {
       const url = typeof input === 'string' ? input : (input && input.url) || '';
       if (url.indexOf('googleapis.com') === -1) return orig(input, init);
       const u = new URL(url);
-      if (u.searchParams.get('alt') === 'media') window.__pcMedia++;
       const q = u.searchParams.get('q') || '';
       const json = (obj) => new Response(JSON.stringify(obj), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      if ((init && init.method) === 'DELETE') return Promise.resolve(new Response('', { status: 200 }));
+      if (u.searchParams.get('alt') === 'media') {
+        const id = decodeURIComponent(u.pathname.split('/').pop());
+        if (id === 'only-thumb') return Promise.resolve(new Response(Uint8Array.from([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82,0,0,0,1,0,0,0,1,8,2,0,0,0,144,119,83,222,0,0,0,12,73,68,65,84,8,215,99,248,207,192,0,0,3,1,1,0,24,221,141,176,0,0,0,0,73,69,78,68,174,66,96,130]), { status: 200, headers: { 'Content-Type': 'image/png' } }));
+        if (id === 'only-lyl') {
+          window.__pcPkg++;
+          if (!window.__pcOnlyBytes) return Promise.resolve(new Response('no', { status: 404 }));
+          return Promise.resolve(new Response(window.__pcOnlyBytes, { status: 200 }));
+        }
+        window.__pcMedia++;
+        return Promise.resolve(new Response('no', { status: 404 }));
+      }
       if (url.indexOf('/about') !== -1) return Promise.resolve(json({ user: { emailAddress: 'printcaddy-test@example.com' } }));
       if (q.indexOf('folder') !== -1) return Promise.resolve(json({ files: [{ id: 'folder-old', name: 'old-duplicates', mimeType: 'application/vnd.google-apps.folder', parents: ['appDataFolder'], appProperties: {} }] }));
       const files = [];
       for (let i = 0; i < 12; i++) {
         files.push({ id: 'file-'+i, name: 'Cloud '+i+'__sync-'+i+'.lyl', modifiedTime: new Date(now+86400000*3).toISOString(), size: '8000', parents: ['appDataFolder'], appProperties: { kind: 'design', designId: 'sync-'+i, lastModified: String(now+86400000*3), createdAt: String(now), name: 'Cloud '+i, objectCount: '4', contentHash: 'h'+i } });
       }
+      files.push({ id: 'only-lyl', name: 'Other device__only-1.lyl', modifiedTime: new Date(now+86400000).toISOString(), size: '1200', parents: ['appDataFolder'], appProperties: { kind: 'design', designId: 'only-1', lastModified: String(now+86400000), createdAt: String(now), name: 'Other device', objectCount: '6', contentHash: 'only' } });
+      files.push({ id: 'only-thumb', name: 'Other device__only-1.png', modifiedTime: new Date(now+86400000).toISOString(), size: '80', parents: ['appDataFolder'], appProperties: { kind: 'thumb', designId: 'only-1', lastModified: String(now+86400000) } });
       return Promise.resolve(json({ files }));
     };
   ` });
@@ -196,6 +210,20 @@ async function main() {
   const heapSync = await syncPage.evaluate(() => Math.round(performance.memory.usedJSHeapSize / 1048576 * 10) / 10);
   console.log('SYNC media downloads', mediaCount, 'heap', heapSync);
   check('background sync does not download changed packages', mediaCount === 0, 'media ' + mediaCount);
+  await syncPage.getByText('Other device', { exact: false }).first().waitFor({ timeout: 15000 });
+  const listed = await syncPage.evaluate(() => ({
+    pkg: window.__pcPkg || 0,
+    cloud: document.querySelector('.project-card.pc-cloud-only .project-card-title') && document.querySelector('.project-card.pc-cloud-only .project-card-title').textContent
+  }));
+  check('cloud-only design is listed without its package', listed.pkg === 0 && listed.cloud === 'Other device', JSON.stringify(listed));
+  await syncPage.evaluate(async () => {
+    const b = await window.PrintCADApp.designBytes('sync-0');
+    window.__pcOnlyBytes = b instanceof Uint8Array ? b : new Uint8Array(b);
+  });
+  await syncPage.locator('button.project-card-open').filter({ has: syncPage.locator('.project-card-title', { hasText: /^Other device$/ }) }).click();
+  await syncPage.waitForURL(/editor=1&project=only-1/, { timeout: 20000 });
+  const opened = await syncPage.evaluate(() => window.__pcPkg || 0);
+  check('opening a cloud-only design downloads only that package', opened === 1, 'downloads ' + opened);
   await browser.close();
 
   const failed = results.filter((r) => !r.ok);

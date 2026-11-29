@@ -700,6 +700,46 @@
     left.button.focus();
   }
 
+  function cloudBook() {
+    try { var o = JSON.parse(root.localStorage.getItem('printcad.cloudOnly') || '{}'); return o && typeof o === 'object' ? o : {}; }
+    catch (e) { return {}; }
+  }
+  function isCloudOnly(id) { return !!(id && cloudBook()[id] && !cloudBook()[id].removing); }
+  function clearCloud(id) {
+    var book = cloudBook();
+    if (!book[id]) return;
+    delete book[id];
+    try { root.localStorage.setItem('printcad.cloudOnly', JSON.stringify(book)); } catch (e) {}
+  }
+  function storePackage(id, bytes, updatedAt) {
+    return new Promise(function (ok, no) {
+      var req = root.indexedDB.open('layerling.projectShapes', 3);
+      req.onupgradeneeded = function () {
+        if (!req.result.objectStoreNames.contains('projectShapes')) req.result.createObjectStore('projectShapes', { keyPath: 'id' });
+      };
+      req.onerror = function () { no(req.error || new Error('Could not store the design')); };
+      req.onsuccess = function () {
+        var db = req.result;
+        var tx = db.transaction('projectShapes', 'readwrite');
+        tx.objectStore('projectShapes').put({ id: id, revision: updatedAt, lylPackage: bytes, updatedAt: updatedAt });
+        tx.oncomplete = function () { db.close(); ok(); };
+        tx.onerror = function () { db.close(); no(tx.error || new Error('Could not store the design')); };
+      };
+    });
+  }
+  function materialize(id) {
+    var rec = cloudBook()[id];
+    if (!rec || !rec.fileId || !root.PrintCADSync) return Promise.resolve();
+    return root.PrintCADSync.load(rec.fileId, 'arraybuffer').then(function (buf) {
+      var when = num(rec.updatedAt) || Date.now();
+      return storePackage(id, new Uint8Array(buf), when).then(function () {
+        var list = readProjects();
+        list.forEach(function (p) { if (p && p.id === id) { p.updatedAt = when; p.revision = when; } });
+        try { root.localStorage.setItem('layerling.projects', JSON.stringify(list)); } catch (e) {}
+        clearCloud(id);
+      });
+    });
+  }
   var opening = {};
   function beforeOpen(id, opts, resume) {
     opts = opts || {};
@@ -709,6 +749,19 @@
     }
     if (!id || opening[id]) return;
     opening[id] = true;
+    if (isCloudOnly(id)) {
+      begin('open-' + id, 'Loading project…');
+      materialize(id).then(function () {
+        end('open-' + id);
+        opening[id] = false;
+        beforeOpen(id, opts, resume);
+      }, function (err) {
+        end('open-' + id);
+        opening[id] = false;
+        showError(err);
+      });
+      return;
+    }
     var local = readProject(id);
     if (!local || !signedIn()) { go(); return; }
     begin('open-' + id, 'Loading project…');
@@ -879,6 +932,7 @@
     projectJsonFromBytes: projectJsonFromBytes,
     renderThumbnail: renderThumbnail,
     beforeOpen: beforeOpen,
+    isCloudOnly: isCloudOnly,
     refuseUpload: refuseUpload,
     blockRemoteOverwrite: blockRemoteOverwrite,
     onUploadRefused: onUploadRefused,

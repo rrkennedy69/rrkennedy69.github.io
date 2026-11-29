@@ -165,15 +165,29 @@
     function syncIndex(ro) {
       ro = ro || {};
       return listLive().then(function (L) {
-        var locals = app.listDesigns(), res = { compared: 0, remoteNewer: 0, localNewer: 0, same: 0, skipped: 0, downloaded: 0 };
+        var locals = app.listDesigns(), res = { compared: 0, remoteNewer: 0, localNewer: 0, same: 0, skipped: 0, downloaded: 0, remoteOnly: [] };
         L.files.filter(isLyl).forEach(function (f) {
           var id = designId(f), cr = createdAt(f);
           var local = (id && locals.filter(function (d) { return d.id === id; })[0]) ||
             locals.filter(function (d) { return safe(d.name) === baseName(f) && (!id || (cr && d.createdAt === cr)); })[0] || null;
-          if (!local && ro.onlyExisting) { res.skipped++; return; }
+          if (!local) {
+            var thumb = thumbsOf(f, L.files)[0];
+            var count = Number(props(f).objectCount);
+            res.remoteOnly.push({
+              id: id || ('drive-' + f.id),
+              name: props(f).name || baseName(f),
+              updatedAt: lastMod(f),
+              createdAt: cr || lastMod(f),
+              shapes: isFinite(count) ? count : 0,
+              fileId: f.id,
+              thumbId: thumb ? thumb.id : null
+            });
+            res.remoteNewer++;
+            return;
+          }
           res.compared++;
-          var remoteT = lastMod(f), localT = local ? (local.updatedAt || 0) : 0;
-          if (!local || remoteT > localT + 1) res.remoteNewer++;
+          var remoteT = lastMod(f), localT = local.updatedAt || 0;
+          if (remoteT > localT + 1) res.remoteNewer++;
           else if (localT > remoteT + 1) res.localNewer++;
           else res.same++;
         });
