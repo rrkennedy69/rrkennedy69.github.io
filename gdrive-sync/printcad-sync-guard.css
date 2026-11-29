@@ -1,0 +1,135 @@
+/* Slim status bar and the sync dialogs. Accent matches the requested default. */
+.pc-activity {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100000;
+  pointer-events: none;
+  font: 12px/1.3 ui-sans-serif, system-ui, sans-serif;
+}
+.pc-activity[hidden] { display: none !important; }
+.pc-activity-track {
+  height: 3px;
+  background: rgba(138, 152, 166, 0.28);
+  overflow: hidden;
+}
+.pc-activity-bar {
+  height: 100%;
+  width: 0;
+  background: #8A98A6;
+}
+.pc-activity[data-mode="indeterminate"] .pc-activity-bar {
+  width: 38%;
+  animation: pc-act-slide 1.05s ease-in-out infinite;
+}
+.pc-activity[data-mode="determinate"] .pc-activity-bar { transition: width 0.2s ease; }
+.pc-activity[data-mode="saved"] .pc-activity-bar { width: 100%; }
+.pc-activity-label {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 252, 247, 0.94);
+  color: #3d3832;
+  border: 1px solid rgba(138, 152, 166, 0.5);
+  box-shadow: 0 1px 4px rgba(40, 28, 12, 0.08);
+  max-width: calc(100vw - 24px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@keyframes pc-act-slide {
+  0% { transform: translateX(-130%); }
+  100% { transform: translateX(280%); }
+}
+
+.pc-sync-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100001;
+  background: rgba(48, 36, 24, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.pc-sync-box {
+  background: #fffdf8;
+  color: #2c261f;
+  border: 1px solid #ede4d4;
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(40, 28, 12, 0.18);
+  max-width: 860px;
+  width: 100%;
+  max-height: min(92vh, 780px);
+  overflow: auto;
+  padding: 18px 18px 16px;
+  font: 15px/1.45 ui-sans-serif, system-ui, sans-serif;
+}
+.pc-sync-box h2 { margin: 0 0 8px; font-size: 1.05rem; font-weight: 650; }
+.pc-sync-sub { margin: 0 0 14px; color: #6d6256; font-size: 0.92rem; }
+.pc-sync-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.pc-sync-actions button,
+.pc-sync-card button {
+  font: inherit;
+  border-radius: 8px;
+  border: 1px solid #d9d0c3;
+  background: #fff;
+  color: #2c261f;
+  padding: 8px 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.pc-sync-actions button.pc-sync-primary {
+  background: #8A98A6;
+  border-color: #7d8b99;
+  color: #fff;
+}
+.pc-sync-cards { display: flex; gap: 12px; align-items: stretch; }
+.pc-sync-card {
+  flex: 1;
+  border: 1px solid #ede4d4;
+  border-radius: 10px;
+  padding: 10px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.pc-sync-card h3 { margin: 0; font-size: 0.95rem; }
+.pc-sync-card img {
+  width: 100%;
+  height: 168px;
+  object-fit: contain;
+  background: #f4efe6;
+  border-radius: 8px;
+  border: 1px solid #e6dfd2;
+}
+.pc-sync-card time { font-weight: 650; }
+.pc-sync-count { margin: 0; color: #6d6256; }
+.pc-sync-copy { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; }
+.pc-sync-copy input { width: 18px; height: 18px; margin-top: 2px; }
+@media (max-width: 800px) {
+  .pc-sync-cards { flex-direction: column; }
+  .pc-sync-actions { flex-direction: column; }
+  .pc-sync-actions button,
+  .pc-sync-card button { width: 100%; }
+}
+@media (prefers-color-scheme: dark) {
+  .pc-activity-label { background: rgba(43, 33, 22, 0.94); color: #f4efe6; border-color: #5c5348; }
+  .pc-sync-box, .pc-sync-card { background: #2b2116; color: #f4efe6; border-color: #4a3d30; }
+  .pc-sync-sub, .pc-sync-count { color: #d9cbb8; }
+  .pc-sync-actions button, .pc-sync-card button { background: #3a2e22; color: #f4efe6; border-color: #5c4b3a; }
+  .pc-sync-actions button.pc-sync-primary { background: #8A98A6; color: #1b1714; border-color: #8A98A6; }
+  .pc-sync-card img { background: #1f1812; border-color: #4a3d30; }
+}
+html[data-palette="night"] .pc-activity-label,
+html[data-theme="dark"] .pc-activity-label {
+  background: rgba(20, 16, 14, 0.94);
+  color: #f4efe6;
+}

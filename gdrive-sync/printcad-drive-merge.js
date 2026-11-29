@@ -88,14 +88,25 @@
           var g = newestFirst(mine), target = g[0] || null;
           var chain = g.length > 1 ? retireGroup(g, L.files, L.folder) : Promise.resolve();
           return chain.then(function () {
-            if (target && lastMod(target) >= d.lastModified) { log('skip ' + d.id + ': Drive copy is as new or newer'); return { status: 'remote-newer', file: target }; }
+            var guard = root.PrintCADSyncGuard;
+            if (!d.force && guard && guard.refuseUpload && guard.refuseUpload({ id: d.id, bytes: d.bytes, remoteTime: target ? lastMod(target) : 0, remoteHash: target && props(target).contentHash || '' })) {
+              log('refuse clobber ' + d.id);
+              try { if (guard.onUploadRefused) guard.onUploadRefused({ id: d.id, name: d.name, bytes: d.bytes, remoteTime: target ? lastMod(target) : 0, file: target }); } catch (e) {}
+              return { status: 'remote-newer', file: target };
+            }
+            if (target && lastMod(target) >= d.lastModified && !d.force) { log('skip ' + d.id + ': Drive copy is as new or newer'); return { status: 'remote-newer', file: target }; }
             var p = { kind: 'design', designId: d.id, lastModified: String(d.lastModified), name: String(d.name || '').slice(0, 90) };
             if (d.createdAt) p.createdAt = String(d.createdAt);
+            if (d.objectCount != null && isFinite(Number(d.objectCount))) p.objectCount = String(d.objectCount);
+            if (guard && guard.hashBytes && d.bytes) { try { p.contentHash = guard.hashBytes(d.bytes); } catch (e) {} }
             return drive.putFile(target ? target.id : null, fileName(d.id, d.name), d.bytes, p).then(function (f) {
               var thumbs = target ? thumbsOf(target, L.files) : [];
               var t = d.thumb ? drive.putFile(thumbs[0] ? thumbs[0].id : null, fileName(d.id, d.name).replace(/\.lyl$/, '.png'), d.thumb,
                 { kind: 'thumb', designId: d.id, lastModified: String(d.lastModified) }) : Promise.resolve();
-              return t.then(function () { return afterWrite(d.id, f); }).then(function () { return { status: target ? 'updated' : 'created', file: f }; });
+              return t.then(function () { return afterWrite(d.id, f); }).then(function () {
+                try { if (guard && guard.noteUploaded) guard.noteUploaded({ id: d.id, remoteTime: Number(p.lastModified) || d.lastModified, localTime: d.lastModified, hash: p.contentHash || '' }); } catch (e) {}
+                return { status: target ? 'updated' : 'created', file: f };
+              });
             });
           });
         });
@@ -119,8 +130,10 @@
           var local = (id && locals.filter(function (d) { return d.id === id; })[0]) ||
             locals.filter(function (d) { return safe(d.name) === baseName(f) && (!id || (cr && d.createdAt === cr)); })[0] || null;
           if (!local && ro && ro.onlyExisting) { res.skipped++; return; }
+          if (local && root.PrintCADSyncGuard && root.PrintCADSyncGuard.blockRemoteOverwrite && root.PrintCADSyncGuard.blockRemoteOverwrite(local.id)) { res.skipped++; return; }
           if (local && (local.updatedAt || 0) >= lastMod(f)) {
             if ((local.updatedAt || 0) === lastMod(f)) { res.skipped++; return; }
+            if (root.PrintCADSyncGuard && root.PrintCADSyncGuard.refuseUpload && root.PrintCADSyncGuard.refuseUpload({ id: local.id, remoteTime: lastMod(f), remoteHash: props(f).contentHash || '' })) { res.skipped++; return; }
             return app.designBytes(local.id).then(function (b) { if (!b) return;
               res.uploaded++; return saveDesignInner({ id: local.id, name: local.name, createdAt: local.createdAt, lastModified: local.updatedAt, bytes: b }); });
           }
