@@ -524,53 +524,52 @@
   function blobUrl(id) {
     return root.PrintCADSync.load(id, 'blob').then(function (b) { return root.URL.createObjectURL(b); });
   }
+  function cloudBytes(remote) {
+    if (remote && remote.bytes) return Promise.resolve(toU8(remote.bytes));
+    if (remote && remote.file && root.PrintCADSync) return root.PrintCADSync.load(remote.file.id, 'arraybuffer').then(function (b) { return new Uint8Array(b); });
+    return Promise.resolve(null);
+  }
   function prepareViews(local, remote) {
     begin('conflict-prep', 'Loading project…');
-    var remoteThumb = remote && remote.thumb;
     var appThumb = '';
     try {
       var appApi = root.PrintCADApp;
       if (local && !local.thumbnailUrl && appApi && appApi.designThumbnail) appThumb = appApi.designThumbnail(local.id);
     } catch (e) { appThumb = ''; }
+    var remoteThumb = remote && remote.thumb;
     return Promise.all([
-      localBytes(local.id).catch(function () { return null; }),
-      remote.bytes ? Promise.resolve(toU8(remote.bytes)) : (remote.file ? root.PrintCADSync.load(remote.file.id, 'arraybuffer').then(function (b) { return new Uint8Array(b); }).catch(function () { return null; }) : Promise.resolve(null)),
-      Promise.resolve(appThumb).then(function (url) { return (local && local.thumbnailUrl) || url || ''; }).catch(function () { return (local && local.thumbnailUrl) || ''; }),
-      remoteThumb ? blobUrl(remoteThumb.id).catch(function () { return ''; }) : Promise.resolve('')
-    ]).then(function (parts) {
-      return Promise.all([
-        thumbFromBytes(parts[0], parts[2]),
-        thumbFromBytes(parts[1], parts[3]),
-        countFromBytes(parts[0], typeof local.shapes === 'number' ? local.shapes : null),
-        countFromBytes(parts[1], remote.objectCount)
-      ]).then(function (more) {
-        end('conflict-prep');
-        return {
-          local: { title: 'On this device', name: local.name, when: num(local.updatedAt), count: more[2], thumb: more[0], bytes: parts[0] },
-          cloud: { title: 'Synced copy', name: remote.name || local.name, when: remote.lastModified, count: more[3], thumb: more[1], bytes: parts[1] }
-        };
-      });
+      Promise.resolve(appThumb).then(function (url) { return (local && local.thumbnailUrl) || url || renderThumbnail([]); }).catch(function () { return (local && local.thumbnailUrl) || renderThumbnail([]); }),
+      remoteThumb ? blobUrl(remoteThumb.id).catch(function () { return renderThumbnail([]); }) : Promise.resolve(renderThumbnail([]))
+    ]).then(function (thumbs) {
+      end('conflict-prep');
+      return {
+        local: { title: 'On this device', name: local.name, when: num(local.updatedAt), count: typeof local.shapes === 'number' ? local.shapes : null, thumb: thumbs[0], bytes: null },
+        cloud: { title: 'Synced copy', name: remote.name || local.name, when: remote.lastModified, count: remote.objectCount, thumb: thumbs[1], bytes: null }
+      };
     }).catch(function (err) { end('conflict-prep'); throw err; });
   }
   function applyChoice(local, remote, views, choice) {
     var copy = !!choice.copy;
     if (choice.keep === 'cloud') {
       begin('sync-' + local.id, 'Syncing…');
-      var copied = copy && views.local.bytes ? saveCopy(views.local.bytes, num(local.updatedAt)) : Promise.resolve();
+      var copied = copy ? localBytes(local.id).then(function (b) { return b ? saveCopy(b, num(local.updatedAt)) : null; }) : Promise.resolve();
       return copied.then(function () { return syncDown(local, remote); }).then(function (res) {
         end('sync-' + local.id, { saved: true, label: 'Saved' });
         return res;
       }, function (err) { end('sync-' + local.id); throw err; });
     }
-    remember(local.id, { local: Date.now(), remote: remote.lastModified, hash: views.local.bytes ? hashBytes(views.local.bytes) : '', diverged: false, allowUpload: true, pending: '' });
     begin('sync-' + local.id, 'Saving to Drive…');
-    var upload = views.local.bytes ? engine().then(function (E) {
-      return E.saveDesign({
-        id: local.id, name: local.name, createdAt: local.createdAt, lastModified: Date.now(),
-        bytes: toU8(views.local.bytes), force: true, objectCount: views.local.count
+    var upload = localBytes(local.id).then(function (b) {
+      remember(local.id, { local: Date.now(), remote: remote.lastModified, hash: b ? hashBytes(b) : '', diverged: false, allowUpload: true, pending: '' });
+      if (!b) return null;
+      return engine().then(function (E) {
+        return E.saveDesign({
+          id: local.id, name: local.name, createdAt: local.createdAt, lastModified: Date.now(),
+          bytes: toU8(b), force: true, objectCount: views.local.count
+        });
       });
-    }) : Promise.resolve();
-    var other = copy && views.cloud.bytes ? upload.then(function () { return saveCopy(views.cloud.bytes, remote.lastModified); }) : upload;
+    });
+    var other = copy ? upload.then(function () { return cloudBytes(remote).then(function (b) { return b ? saveCopy(b, remote.lastModified) : null; }); }) : upload;
     return other.then(function (res) {
       end('sync-' + local.id, { saved: true, label: 'Saved' });
       return res;

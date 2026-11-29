@@ -161,6 +161,25 @@
           .then(function (r) { r.cleanup = c; return r; });
       });
     }
+    /* Metadata only. Does not download or upload package bytes and does not parse them. */
+    function syncIndex(ro) {
+      ro = ro || {};
+      return listLive().then(function (L) {
+        var locals = app.listDesigns(), res = { compared: 0, remoteNewer: 0, localNewer: 0, same: 0, skipped: 0, downloaded: 0 };
+        L.files.filter(isLyl).forEach(function (f) {
+          var id = designId(f), cr = createdAt(f);
+          var local = (id && locals.filter(function (d) { return d.id === id; })[0]) ||
+            locals.filter(function (d) { return safe(d.name) === baseName(f) && (!id || (cr && d.createdAt === cr)); })[0] || null;
+          if (!local && ro.onlyExisting) { res.skipped++; return; }
+          res.compared++;
+          var remoteT = lastMod(f), localT = local ? (local.updatedAt || 0) : 0;
+          if (!local || remoteT > localT + 1) res.remoteNewer++;
+          else if (localT > remoteT + 1) res.localNewer++;
+          else res.same++;
+        });
+        return res;
+      });
+    }
 
     /* One-time cleanup. Backfills ids/created times on legacy Drive files, then keeps the newest of each set. */
     function cleanupDrive() {
@@ -206,7 +225,7 @@
     }
     function cleanupAll() { return exclusive(cleanupDrive).then(function (d) { return cleanupLocal().then(function (l) { return { drive: d, local: l }; }); }); }
 
-    return { saveDesign: saveDesign, restoreFiles: function (f, a, ro) { return exclusive(function () { return restoreFiles(f, a, ro); }); }, sync: sync,
+    return { saveDesign: saveDesign, restoreFiles: function (f, a, ro) { return exclusive(function () { return restoreFiles(f, a, ro); }); }, sync: sync, syncIndex: syncIndex,
       cleanupDrive: function () { return exclusive(cleanupDrive); }, cleanupLocal: cleanupLocal, cleanupAll: cleanupAll, listLive: listLive };
   }
   var M = { createEngine: createEngine, groupDuplicates: groupDuplicates, groupLocal: groupLocal, fileName: fileName, parseName: parseName, safe: safe, designId: designId, lastMod: lastMod, BACKUP: BACKUP };

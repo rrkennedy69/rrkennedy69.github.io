@@ -97,12 +97,11 @@
   }
   var CLEAN = "printcad.drive.cleanup.v1";
   function cleanup() { return engine().then(function (E) { return E.cleanupAll(); }).then(function (r) { try { localStorage.setItem(CLEAN, String(Date.now())); } catch (e) {} return r; }); }
-  /* After sign-in: one-time duplicate cleanup, then bring newer Drive edits into designs already on this device. */
+  /* After sign-in: compare the index only. Package bytes wait until the user opens a design or chooses Sync. */
   var synced = false;
   function autoSync() {
     if (synced || !S.isSignedIn() || !app()) return; synced = true;
-    var first = !localStorage.getItem(CLEAN);
-    (first ? cleanup() : Promise.resolve()).then(function () { return engine(); }).then(function (E) { return E.sync({ onlyExisting: true }); })
+    engine().then(function (E) { return E.syncIndex({ onlyExisting: true }); })
       .then(function () { return flushAll(); }).catch(function (e) { synced = false; console.warn("PrintCaddy Drive sync:", e); });
   }
   function setStatus(st) {
@@ -112,9 +111,8 @@
     else if (st === "saved") actEnd("pcd-status", true);
     else if (st === "error" || st === "offline" || st === "signed-out") actEnd("pcd-status");
   }
-  /* Back on the start page (Home, closing a design, or the tab shown again): send waiting saves, then a full
-   * sync of every design (newest edit wins, one copy per design id). At most once every 10 s; quiet when
-   * offline or signed out; a small corner dot instead of a toast. */
+  /* Back on the start page: send saves that are already queued, then compare Drive's index.
+   * Package bytes are not downloaded here. At most once every 10 s. */
   var lastHome = 0, homeBusy = false;
   function onStart() { return document.body.dataset.printcadView === "start"; }
   function homeSync(why) {
@@ -127,7 +125,7 @@
     dot.hidden = false;
     actBegin("home-sync", "Syncing…");
     return new Promise(function (ok) { setTimeout(ok, 400); }) // let the design being left finish saving
-      .then(flushAll).then(function () { return engine(); }).then(function (E) { return E.sync({}); })
+      .then(flushAll).then(function () { return engine(); }).then(function (E) { return E.syncIndex({ onlyExisting: true }); })
       .then(function (r) { window.dispatchEvent(new CustomEvent("printcad:home-synced", { detail: { why: why, result: r } })); return true; },
         function (e) { try { console.info("PrintCaddy Drive home sync skipped:", e && e.message || e); } catch (x) {} return false; })
       .finally(function () { homeBusy = false; dot.hidden = true; actEnd("home-sync"); });
