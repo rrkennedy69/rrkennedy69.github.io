@@ -37,6 +37,9 @@
   }
   /* Edits arrive many times a second; upload each design at most every 2s, always its latest state. */
   var waiting = {}, timers = {};
+  function actBegin(id, label, progress) { var A = window.PrintCADActivity; if (A) A.begin(id, label, progress); }
+  function actUpdate(id, progress, label) { var A = window.PrintCADActivity; if (A) A.update(id, progress, label); }
+  function actEnd(id, saved) { var A = window.PrintCADActivity; if (A) A.end(id, saved ? { saved: true, label: "Saved" } : null); }
   function queue(id, name, bytes, lastModified) {
     waiting[id] = { id: id, name: name, bytes: bytes, lastModified: lastModified || Date.now() };
     clearTimeout(timers[id]); setStatus("pending");
@@ -46,6 +49,7 @@
     var d = waiting[id]; if (!d) return Promise.resolve(); delete waiting[id]; clearTimeout(timers[id]);
     var info = (app() && app().listDesigns().filter(function (x) { return x.id === id; })[0]) || {};
     d.createdAt = info.createdAt;
+    if (info.shapes != null) d.objectCount = info.shapes;
     setStatus("saving");
     return Promise.all([engine(), thumbBytes(id)]).then(function (r) { d.thumb = r[1]; return r[0].saveDesign(d); })
       .then(function (res) { setStatus("saved"); return res; }, function (e) {
@@ -74,19 +78,22 @@
   function backupAll() {
     var a = app(); if (!a) return Promise.reject(new Error("Open the start page first"));
     var list = a.listDesigns();
+    var done = 0;
+    actBegin("backup-all", "Saving to Drive…", list.length ? 0 : 1);
     return engine().then(function (E) {
       return list.reduce(function (p, d) {
         return p.then(function () { return Promise.all([a.designBytes(d.id), thumbBytes(d.id)]).then(function (r) {
-          if (r[0]) return E.saveDesign({ id: d.id, name: d.name, createdAt: d.createdAt, lastModified: d.updatedAt || Date.now(), bytes: r[0], thumb: r[1] });
-        }); });
+          if (r[0]) return E.saveDesign({ id: d.id, name: d.name, createdAt: d.createdAt, lastModified: d.updatedAt || Date.now(), bytes: r[0], thumb: r[1], objectCount: d.shapes });
+        }).then(function () { done++; actUpdate("backup-all", done / (list.length || 1), "Saving to Drive…"); }); });
       }, Promise.resolve());
-    }).then(function () { return list.length; });
+    }).then(function () { actEnd("backup-all", true); return list.length; }, function (e) { actEnd("backup-all"); throw e; });
   }
 
   /* Restore picked Drive designs: merged by design id, newest edit wins, never a second local copy. */
   function restore(files, all) {
     if (!app()) return Promise.reject(new Error("Open the start page first"));
-    return engine().then(function (E) { return E.restoreFiles(files, all || files); });
+    actBegin("drive-restore", "Restoring…");
+    return engine().then(function (E) { return E.restoreFiles(files, all || files); }).then(function (r) { actEnd("drive-restore", true); return r; }, function (e) { actEnd("drive-restore"); throw e; });
   }
   var CLEAN = "printcad.drive.cleanup.v1";
   function cleanup() { return engine().then(function (E) { return E.cleanupAll(); }).then(function (r) { try { localStorage.setItem(CLEAN, String(Date.now())); } catch (e) {} return r; }); }
@@ -98,7 +105,13 @@
     (first ? cleanup() : Promise.resolve()).then(function () { return engine(); }).then(function (E) { return E.sync({ onlyExisting: true }); })
       .then(function () { return flushAll(); }).catch(function (e) { synced = false; console.warn("PrintCaddy Drive sync:", e); });
   }
-  function setStatus(st) { render(st); }
+  function setStatus(st) {
+    render(st);
+    if (st === "saving") actBegin("pcd-status", "Saving to Drive…");
+    else if (st === "pending") actBegin("pcd-status", "Syncing…");
+    else if (st === "saved") actEnd("pcd-status", true);
+    else if (st === "error" || st === "offline" || st === "signed-out") actEnd("pcd-status");
+  }
   /* Back on the start page (Home, closing a design, or the tab shown again): send waiting saves, then a full
    * sync of every design (newest edit wins, one copy per design id). At most once every 10 s; quiet when
    * offline or signed out; a small corner dot instead of a toast. */
@@ -112,11 +125,12 @@
     var dot = document.querySelector(".pcd-home-sync");
     if (!dot) { dot = document.createElement("div"); dot.className = "pcd-home-sync"; dot.setAttribute("role", "status"); dot.setAttribute("aria-label", "Syncing with Google Drive"); dot.setAttribute("data-testid", "home-sync-indicator"); document.body.appendChild(dot); }
     dot.hidden = false;
+    actBegin("home-sync", "Syncing…");
     return new Promise(function (ok) { setTimeout(ok, 400); }) // let the design being left finish saving
       .then(flushAll).then(function () { return engine(); }).then(function (E) { return E.sync({}); })
       .then(function (r) { window.dispatchEvent(new CustomEvent("printcad:home-synced", { detail: { why: why, result: r } })); return true; },
         function (e) { try { console.info("PrintCaddy Drive home sync skipped:", e && e.message || e); } catch (x) {} return false; })
-      .finally(function () { homeBusy = false; dot.hidden = true; });
+      .finally(function () { homeBusy = false; dot.hidden = true; actEnd("home-sync"); });
   }
   var wasStart = false;
   window.addEventListener("printcad:app-ready", function () { var st = onStart(); if (st && !wasStart && document.body.dataset.printcadSeen) homeSync("home"); wasStart = st; document.body.dataset.printcadSeen = "1"; });
