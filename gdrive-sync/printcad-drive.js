@@ -35,30 +35,41 @@
     var a = app(); if (!a || !a.designThumbnail) return Promise.resolve(null);
     return a.designThumbnail(id).then(dataUrlBytes).catch(function () { return null; });
   }
-  /* Edits arrive many times a second; upload each design at most every 2s, always its latest state. */
-  var waiting = {}, timers = {};
+  /* Edits only mark the design dirty. Drive upload waits for the minute tick, Home, or leaving the page. */
+  var waiting = {}, syncing = null, SYNC_MS = 60000;
   function actBegin(id, label, progress) { var A = window.PrintCADActivity; if (A) A.begin(id, label, progress); }
   function actUpdate(id, progress, label) { var A = window.PrintCADActivity; if (A) A.update(id, progress, label); }
   function actEnd(id, saved) { var A = window.PrintCADActivity; if (A) A.end(id, saved ? { saved: true, label: "Saved" } : null); }
   function queue(id, name, bytes, lastModified) {
     waiting[id] = { id: id, name: name, bytes: bytes, lastModified: lastModified || Date.now() };
-    clearTimeout(timers[id]); setStatus("pending");
-    timers[id] = setTimeout(function () { flushOne(id).catch(function () {}); }, 2000);
   }
   function flushOne(id) {
-    var d = waiting[id]; if (!d) return Promise.resolve(); delete waiting[id]; clearTimeout(timers[id]);
+    var d = waiting[id]; if (!d) return Promise.resolve(); delete waiting[id];
     var info = (app() && app().listDesigns().filter(function (x) { return x.id === id; })[0]) || {};
     d.createdAt = info.createdAt;
     if (info.shapes != null) d.objectCount = info.shapes;
     setStatus("saving");
     return Promise.all([engine(), thumbBytes(id)]).then(function (r) { d.thumb = r[1]; return r[0].saveDesign(d); })
       .then(function (res) { setStatus("saved"); return res; }, function (e) {
-        if (!waiting[id]) waiting[id] = d; // keep it for the next try
+        if (!waiting[id]) waiting[id] = d; // keep it dirty for the next try
         setStatus(navigator.onLine === false ? "offline" : "error"); throw e;
       });
   }
-  function flushAll() { return Promise.all(Object.keys(waiting).map(function (id) { return flushOne(id).catch(function () {}); })); }
+  function flushAll() {
+    if (syncing) return syncing.then(function () { return Object.keys(waiting).length ? flushAll() : null; });
+    if (!Object.keys(waiting).length || !S.isSignedIn()) return Promise.resolve();
+    var run = Promise.all(Object.keys(waiting).map(function (id) { return flushOne(id).catch(function () {}); }));
+    syncing = run.then(function () { syncing = null; }, function () { syncing = null; });
+    return syncing;
+  }
+  function syncTick() {
+    if (syncing || !S.isSignedIn() || !Object.keys(waiting).length) return Promise.resolve(false);
+    return flushAll().then(function () { return true; });
+  }
+  setInterval(syncTick, SYNC_MS);
   window.addEventListener("online", function () { if (S.isSignedIn()) flushAll(); });
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") flushAll(); });
+  window.addEventListener("pagehide", function () { flushAll(); });
 
   window.addEventListener("printcad:design-saved", function (e) {
     var d = e.detail || {};
@@ -192,8 +203,9 @@
   var lastHome = 0, homeBusy = false;
   function onStart() { return document.body.dataset.printcadView === "start"; }
   function homeSync(why) {
+    var flushed = flushAll();
     var now = Date.now();
-    if (homeBusy || now - lastHome < 10000) return Promise.resolve(false);
+    if (homeBusy || now - lastHome < 10000) return flushed.then(function () { return false; });
     if (!S.isSignedIn() || !app() || (typeof navigator !== "undefined" && navigator.onLine === false)) return Promise.resolve(false);
     lastHome = now; homeBusy = true;
     var dot = document.querySelector(".pcd-home-sync");
@@ -326,5 +338,5 @@
   }
   watchProjectList();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
-  window.PrintCADDrive = { backupAll: backupAll, restore: restore, cleanup: cleanup, engine: engine, homeSync: homeSync };
+  window.PrintCADDrive = { backupAll: backupAll, restore: restore, cleanup: cleanup, engine: engine, homeSync: homeSync, syncEveryMs: SYNC_MS, runSyncTick: syncTick, dirtyCount: function () { return Object.keys(waiting).length; } };
 })();
