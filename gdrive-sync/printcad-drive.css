@@ -21,3 +21,19 @@ html[data-palette="night"] .pcd-home-sync{border-color:#ff2a2a;border-top-color:
 .pc-save-settings select{justify-self:end;max-width:180px;padding:6px 8px;border:1px solid #e4d8c8;border-radius:6px;background:#fffdf8;color:#543b21;font:inherit}
 .pc-save-now{margin-top:8px;padding:8px 14px;border:0;border-radius:6px;background:#8A98A6;color:#fff;font-weight:700;cursor:pointer}
 .pc-save-now:hover{filter:brightness(1.05)}
+.pc-header-sync{display:inline-flex;align-items:center;gap:8px;flex:none}
+.pc-header-status{font-size:13px;font-weight:700;line-height:1;color:#8a7560;white-space:nowrap}
+.pc-header-status[hidden]{display:none}
+.pc-header-btn{display:inline-flex;align-items:center;justify-content:center;height:27px;box-sizing:border-box;padding:0 8px;color:#8a7560;background:transparent;border:1px solid transparent;border-radius:6px;font:inherit;font-size:13px;font-weight:700;line-height:1;cursor:pointer}
+.pc-header-btn:hover,.pc-header-btn:focus-visible{color:#573f26;background:#f0e4d2}
+.pc-header-drive{color:#3e4c59;border-color:#8A98A6}
+.pc-header-drive:hover,.pc-header-drive:focus-visible{color:#24303a;background:#e7edf1}
+.pc-start-settings{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;background:rgba(35,26,17,.35);overflow:auto}
+.pc-start-settings-box{width:min(560px,100%);background:#fffdf8;color:#543b21;border:1px solid #ede4d4;border-radius:12px;padding:16px 18px 18px;box-shadow:0 12px 40px rgba(74,40,5,.16)}
+.pc-start-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.pc-start-settings-head strong{font-size:17px}
+html[data-theme="dark"] .pc-header-btn{color:#d9cbb8}
+html[data-theme="dark"] .pc-header-btn:hover,html[data-theme="dark"] .pc-header-btn:focus-visible{color:#f1e9dc;background:#3c2e20}
+html[data-theme="dark"] .pc-header-drive{color:#d5dde3;border-color:#8A98A6}
+html[data-theme="dark"] .pc-header-status{color:#d9cbb8}
+html[data-theme="dark"] .pc-start-settings-box{background:#2b2116;color:#f1e9dc;border-color:#544434}
