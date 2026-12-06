@@ -11,8 +11,9 @@ function check(name, ok, detail) {
 
 const css = readFileSync(new URL('../printcad-ios-ui.css', import.meta.url), 'utf8');
 const selectors = [...css.matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim()).filter((s) => s && !s.startsWith('/*') && !s.startsWith('@'));
-const scoped = selectors.every((s) => /data-printcad-view="start"|workspace-modal|pc-start-settings/.test(s));
-check('every iOS rule is scoped to Home or Settings', scoped, selectors.filter((s) => !/data-printcad-view="start"|workspace-modal|pc-start-settings/.test(s)).join(' || '));
+const scope = /data-printcad-view="start"|workspace-modal|pc-start-settings|pc-sync-float/;
+const scoped = selectors.every((s) => scope.test(s));
+check('every iOS rule is scoped to Home or Settings', scoped, selectors.filter((s) => !scope.test(s)).join(' || '));
 
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
 const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' })).newPage();

@@ -99,11 +99,15 @@
     if (window.PrintCADDrive) window.PrintCADDrive.syncEveryMs = saveSettings.intervalMs;
   }
   function paintSave() {
+    var labels = { 0: "Off", 30000: "30 s", 60000: "1 min", 120000: "2 min", 300000: "5 min", 600000: "10 min" };
     [].forEach.call(document.querySelectorAll(".pc-save-settings"), function (panel) {
       var sel = panel.querySelector("select"); if (sel) sel.value = String(saveSettings.intervalMs);
       ["saveEveryEdit", "onlyWhenChanged", "syncDrive", "saveOnHome", "saveOnLeave"].forEach(function (k) {
         var el = panel.querySelector('[data-k="' + k + '"]'); if (el) el.checked = !!saveSettings[k];
       });
+    });
+    [].forEach.call(document.querySelectorAll("[data-pc-sync-value]"), function (el) {
+      el.textContent = labels[saveSettings.intervalMs] || "1 min";
     });
   }
   window.PrintCADSaveSettings = {
@@ -500,7 +504,62 @@
       });
       paintSave();
     }
-    new MutationObserver(function () { placeHeaders(); fill(); }).observe(document.body, { childList: true, subtree: true });
+    var syncBtn = null;
+    function syncButton() {
+      if (syncBtn && syncBtn.isConnected) return syncBtn;
+      syncBtn = document.createElement("button");
+      syncBtn.type = "button";
+      syncBtn.className = "pc-sync-float";
+      syncBtn.setAttribute("data-pc-sync-nav", "");
+      syncBtn.hidden = true;
+      syncBtn.innerHTML = "<span class=\"pc-sync-nav-ico\" aria-hidden=\"true\"></span><span>Sync &amp; saving</span><span class=\"pc-sync-nav-value\"></span>";
+      document.documentElement.appendChild(syncBtn);
+      syncBtn.addEventListener("click", function () {
+        var modal = document.querySelector(".workspace-modal:not(.shortcuts-modal)");
+        var nav = modal && modal.querySelector(".workspace-settings-nav");
+        if (!modal || !nav) return;
+        modal.__pcSyncLock = true;
+        if (!modal.querySelector("[data-printcad-drive-settings]")) {
+          var appearance = nav.querySelector("button");
+          if (appearance) appearance.click();
+        }
+        modal.dataset.pcSyncPage = "1";
+        modal.__pcSyncLock = false;
+        placeSyncBtn();
+      });
+      return syncBtn;
+    }
+    function placeSyncBtn() {
+      var labels = { 0: "Off", 30000: "30 s", 60000: "1 min", 120000: "2 min", 300000: "5 min", 600000: "10 min" };
+      var modal = document.querySelector(".workspace-modal:not(.shortcuts-modal)");
+      var nav = modal && modal.querySelector(".workspace-settings-nav");
+      if (!modal || !nav || nav.getBoundingClientRect().height < 20) {
+        if (syncBtn && !syncBtn.hidden) syncBtn.hidden = true;
+        return;
+      }
+      syncBtn = syncButton();
+      var box = nav.getBoundingClientRect();
+      var top = Math.round(box.top + 6) + "px";
+      var left = Math.round(box.left + 8) + "px";
+      var width = Math.max(40, Math.round(box.width - 16)) + "px";
+      if (syncBtn.style.top !== top) syncBtn.style.top = top;
+      if (syncBtn.style.left !== left) syncBtn.style.left = left;
+      if (syncBtn.style.width !== width) syncBtn.style.width = width;
+      if (syncBtn.hidden) syncBtn.hidden = false;
+      syncBtn.classList.toggle("is-on", modal.dataset.pcSyncPage === "1");
+      var value = syncBtn.querySelector(".pc-sync-nav-value");
+      var text = labels[saveSettings.intervalMs] || "1 min";
+      if (value.textContent !== text) value.textContent = text;
+      if (!nav.__pcSyncWatch) {
+        nav.__pcSyncWatch = true;
+        nav.addEventListener("click", function (e) {
+          if (modal.__pcSyncLock) return;
+          delete modal.dataset.pcSyncPage;
+          placeSyncBtn();
+        });
+      }
+    }
+    new MutationObserver(function () { placeHeaders(); fill(); placeSyncBtn(); }).observe(document.body, { childList: true, subtree: true });
     fill();
   }
   S.onStatus(function (st) { render(st); if (st === "signed-in") { autoSync(); flushAll(); } });
