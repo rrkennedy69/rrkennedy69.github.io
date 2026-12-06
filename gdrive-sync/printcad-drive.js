@@ -486,6 +486,7 @@
       head.appendChild(title); head.appendChild(close);
       box.appendChild(head); box.appendChild(makeSaveSection()); box.appendChild(makePanel(false).w);
       overlay.appendChild(box);
+      paintSave();
       overlay.addEventListener("click", function (e) { if (e.target === overlay) overlay.remove(); });
       document.body.appendChild(overlay);
       render();
@@ -497,6 +498,7 @@
         if (!slot.querySelector(".pcd-settings")) { slot.appendChild(makePanel(false).w); added = true; }
         if (added) render();
       });
+      paintSave();
     }
     new MutationObserver(function () { placeHeaders(); fill(); }).observe(document.body, { childList: true, subtree: true });
     fill();
