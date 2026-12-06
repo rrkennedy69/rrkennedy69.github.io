@@ -363,13 +363,26 @@
       P.outB.style.display = P.allB.style.display = P.resB.style.display = P.cleanB.style.display = on ? "" : "none";
       P.allB.disabled = P.resB.disabled = P.cleanB.disabled = !app();
     });
+    var DRIVE_ICON = '<svg class="pc-drive-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 18h9.4a3.7 3.7 0 0 0 .4-7.4 5.5 5.5 0 0 0-10.5-1.3A3.4 3.4 0 0 0 6.6 18z"/><g class="pc-drive-arrows" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.1 11.3a2.7 2.7 0 0 1 4.4-.7"/><path d="M13.2 9.5l.9 1.7h-1.7"/><path d="M14.9 13.5a2.7 2.7 0 0 1-4.4.7"/><path d="M10.8 15.3l-.9-1.7h1.7"/></g></svg>';
     [].forEach.call(document.querySelectorAll("[data-printcad-header]"), function (w) {
       var status = w.querySelector("[data-role=status]"), drive = w.querySelector("[data-role=drive]");
       if (!status || !drive) return;
-      status.hidden = !on;
-      status.textContent = on ? (headerStatus[st] || statusText[st] || "Drive on") : "";
-      drive.textContent = on ? "Sync" : (rc ? "Reconnect" : "Sign in");
-      drive.setAttribute("aria-label", on ? "Sync to Google Drive" : (rc ? "Reconnect Google Drive" : "Sign in to Google Drive"));
+      var home = !!w.closest(".dashboard-topbar");
+      var tip = on ? (headerStatus[st] || statusText[st] || "Drive on") : (rc ? "Reconnect Google Drive" : "Sign in to Google Drive");
+      if (home) {
+        status.hidden = true;
+        if (!drive.querySelector(".pc-drive-ico")) drive.innerHTML = DRIVE_ICON;
+        drive.classList.toggle("is-on", !!on);
+        drive.classList.toggle("is-syncing", st === "saving" || st === "pending" || st === "connecting");
+      } else {
+        status.hidden = !on;
+        status.textContent = on ? (headerStatus[st] || statusText[st] || "Drive on") : "";
+        if (drive.querySelector("svg")) drive.textContent = "";
+        drive.textContent = on ? "Sync" : (rc ? "Reconnect" : "Sign in");
+        drive.classList.remove("is-on", "is-syncing");
+      }
+      drive.title = tip;
+      drive.setAttribute("aria-label", tip);
     });
   }
   function dialog(all) {

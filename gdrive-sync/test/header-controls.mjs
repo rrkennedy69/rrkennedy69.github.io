@@ -26,7 +26,7 @@ async function place(page, where) {
     const settings = header.querySelector('[aria-label=Settings]');
     return {
       ok: header.nextElementSibling === theme && !!drive && !!settings,
-      drive: drive && drive.textContent,
+      drive: ((drive && drive.getAttribute('aria-label')) || '') + ' ' + ((drive && drive.textContent) || ''),
       settings: settings && settings.textContent,
       order: [...bar.children].map((n) => n.getAttribute('data-printcad-header') ? 'header' : (n.className || '').split(' ')[0])
     };
@@ -59,7 +59,7 @@ await desktop.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 });
 await desktop.waitForSelector('.dashboard-topbar-actions [data-printcad-header]', { timeout: 15000 });
 await desktop.waitForTimeout(600);
 const home = await place(desktop, '.dashboard-topbar-actions');
-check('Home shows Sign in and Settings beside the theme control', home.ok && home.drive === 'Sign in' && home.settings === 'Settings', JSON.stringify(home));
+check('Home shows Sign in and Settings beside the theme control', home.ok && /Sign in/.test(home.drive) && home.settings === 'Settings', JSON.stringify(home));
 const loadErrors = desktop._errors.filter((e) => e.indexOf('Minified React error #418') === -1);
 check('Home load has no console errors', loadErrors.length === 0, loadErrors.join(' | '));
 await shot(desktop, 'home-desktop');
@@ -73,7 +73,7 @@ await ipad.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 });
 await ipad.waitForSelector('.dashboard-topbar-actions [data-printcad-header]', { timeout: 15000 });
 await ipad.waitForTimeout(400);
 const homeIpad = await place(ipad, '.dashboard-topbar-actions');
-check('iPad Home shows the controls beside the theme control', homeIpad.ok && homeIpad.drive === 'Sign in', JSON.stringify(homeIpad));
+check('iPad Home shows the controls beside the theme control', homeIpad.ok && /Sign in/.test(homeIpad.drive), JSON.stringify(homeIpad));
 await shot(ipad, 'home-ipad');
 
 async function editorShot(page, name) {
@@ -82,7 +82,7 @@ async function editorShot(page, name) {
   await page.waitForSelector('.toolbar-title-row-actions [data-printcad-header]', { timeout: 15000 });
   await page.waitForTimeout(400);
   const info = await place(page, '.toolbar-title-row-actions');
-  check(name + ' editor shows the controls beside the theme control', info.ok && info.drive === 'Sign in' && info.settings === 'Settings', JSON.stringify(info));
+  check(name + ' editor shows the controls beside the theme control', info.ok && /Sign in/.test(info.drive) && info.settings === 'Settings', JSON.stringify(info));
   await shot(page, name);
   await page.locator('.toolbar-title-row-actions [aria-label=Settings]').click();
   await page.locator('[data-pc-sync-nav]').click();

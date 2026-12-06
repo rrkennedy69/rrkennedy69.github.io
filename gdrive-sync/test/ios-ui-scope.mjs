@@ -10,7 +10,7 @@ function check(name, ok, detail) {
 }
 
 const css = readFileSync(new URL('../printcad-ios-ui.css', import.meta.url), 'utf8');
-const selectors = [...css.matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim()).filter((s) => s && !s.startsWith('/*') && !s.startsWith('@'));
+const selectors = [...css.matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim()).filter((s) => s && !s.startsWith('/*') && !s.startsWith('@') && !/^(to|from|\d+%)/.test(s));
 const scope = /data-printcad-view="start"|workspace-modal|pc-start-settings|pc-sync-float/;
 const scoped = selectors.every((s) => scope.test(s));
 check('every iOS rule is scoped to Home or Settings', scoped, selectors.filter((s) => !scope.test(s)).join(' || '));
