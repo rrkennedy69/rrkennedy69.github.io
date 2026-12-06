@@ -35,35 +35,120 @@
     var a = app(); if (!a || !a.designThumbnail) return Promise.resolve(null);
     return a.designThumbnail(id).then(dataUrlBytes).catch(function () { return null; });
   }
-  /* Edits arrive many times a second; upload each design at most every 2s, always its latest state. */
-  var waiting = {}, timers = {};
+  /* An edit only sets an in-memory dirty flag. The timer writes the device, then Drive. */
+  var waiting = {}, syncing = null;
+  var SAVE_KEY = "printcad.saveSettings";
+  function loadSaveSettings() {
+    var s = { intervalMs: 60000, saveEveryEdit: false, onlyWhenChanged: true, syncDrive: true, saveOnHome: true, saveOnLeave: true };
+    try {
+      var o = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
+      var ok = { 0: 1, 30000: 1, 60000: 1, 120000: 1, 300000: 1, 600000: 1 };
+      if (o && ok[o.intervalMs] || (o && o.intervalMs === 0)) s.intervalMs = o.intervalMs;
+      ["saveEveryEdit", "onlyWhenChanged", "syncDrive", "saveOnHome", "saveOnLeave"].forEach(function (k) { if (o && typeof o[k] === "boolean") s[k] = o[k]; });
+    } catch (e) {}
+    return s;
+  }
+  var saveSettings = loadSaveSettings();
+  var deviceDirty = false, forcing = false, commitBusy = null, tickTimer = 0, editTimer = 0, savePanel = null;
+  function hold() {
+    if (forcing) { forcing = false; return false; }
+    deviceDirty = true;
+    if (saveSettings.saveEveryEdit) { clearTimeout(editTimer); editTimer = setTimeout(function () { commitNow("edit"); }, 2000); }
+    return true;
+  }
+  function commitNow(why) {
+    if (commitBusy) return commitBusy;
+    if (why !== "now" && saveSettings.onlyWhenChanged && !deviceDirty) return Promise.resolve(false);
+    if (!window.__pcRunSave || !window.__pcPendingSave) return Promise.resolve(false);
+    forcing = true; deviceDirty = false;
+    var saved = new Promise(function (ok) {
+      var done = false;
+      var t = setTimeout(function () { if (!done) { done = true; ok(false); } }, 8000);
+      function finish() { if (done) return; done = true; clearTimeout(t); window.removeEventListener("printcad:design-saved", finish); ok(true); }
+      window.addEventListener("printcad:design-saved", finish);
+      try { window.__pcRunSave(window.__pcPendingSave); }
+      catch (e) { if (!done) { done = true; clearTimeout(t); window.removeEventListener("printcad:design-saved", finish); ok(false); } }
+    });
+    commitBusy = saved.then(function (wrote) {
+      if (!wrote) { deviceDirty = true; return false; }
+      if (saveSettings.syncDrive && S.isSignedIn()) return flushAll().then(function () { return true; });
+      return true;
+    }).then(function (v) { commitBusy = null; return v; }, function () { commitBusy = null; deviceDirty = true; return false; });
+    return commitBusy;
+  }
+  function armTimer() {
+    clearInterval(tickTimer); tickTimer = 0;
+    window.__pcTimerMs = saveSettings.intervalMs || 0;
+    if (!saveSettings.intervalMs) return;
+    tickTimer = setInterval(function () { commitNow("tick"); }, saveSettings.intervalMs);
+  }
+  function writeSaveSettings(next) {
+    next = next || {};
+    saveSettings = {
+      intervalMs: next.intervalMs == null ? saveSettings.intervalMs : next.intervalMs,
+      saveEveryEdit: next.saveEveryEdit == null ? saveSettings.saveEveryEdit : !!next.saveEveryEdit,
+      onlyWhenChanged: next.onlyWhenChanged == null ? saveSettings.onlyWhenChanged : !!next.onlyWhenChanged,
+      syncDrive: next.syncDrive == null ? saveSettings.syncDrive : !!next.syncDrive,
+      saveOnHome: next.saveOnHome == null ? saveSettings.saveOnHome : !!next.saveOnHome,
+      saveOnLeave: next.saveOnLeave == null ? saveSettings.saveOnLeave : !!next.saveOnLeave
+    };
+    var ok = { 0: 1, 30000: 1, 60000: 1, 120000: 1, 300000: 1, 600000: 1 };
+    if (!ok[saveSettings.intervalMs] && saveSettings.intervalMs !== 0) saveSettings.intervalMs = 60000;
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveSettings)); } catch (e) {}
+    armTimer(); paintSave();
+    if (window.PrintCADDrive) window.PrintCADDrive.syncEveryMs = saveSettings.intervalMs;
+  }
+  function paintSave() {
+    if (!savePanel) return;
+    var sel = savePanel.querySelector("select"); if (sel) sel.value = String(saveSettings.intervalMs);
+    ["saveEveryEdit", "onlyWhenChanged", "syncDrive", "saveOnHome", "saveOnLeave"].forEach(function (k) {
+      var el = savePanel.querySelector('[data-k="' + k + '"]'); if (el) el.checked = !!saveSettings[k];
+    });
+  }
+  window.PrintCADSaveSettings = {
+    hold: hold,
+    skipThumb: function () { return !saveSettings.saveEveryEdit; },
+    get: function () { return { intervalMs: saveSettings.intervalMs, saveEveryEdit: saveSettings.saveEveryEdit, onlyWhenChanged: saveSettings.onlyWhenChanged, syncDrive: saveSettings.syncDrive, saveOnHome: saveSettings.saveOnHome, saveOnLeave: saveSettings.saveOnLeave }; },
+    dirty: function () { return deviceDirty; }
+  };
+  armTimer();
   function actBegin(id, label, progress) { var A = window.PrintCADActivity; if (A) A.begin(id, label, progress); }
   function actUpdate(id, progress, label) { var A = window.PrintCADActivity; if (A) A.update(id, progress, label); }
   function actEnd(id, saved) { var A = window.PrintCADActivity; if (A) A.end(id, saved ? { saved: true, label: "Saved" } : null); }
   function queue(id, name, bytes, lastModified) {
     waiting[id] = { id: id, name: name, bytes: bytes, lastModified: lastModified || Date.now() };
-    clearTimeout(timers[id]); setStatus("pending");
-    timers[id] = setTimeout(function () { flushOne(id).catch(function () {}); }, 2000);
   }
   function flushOne(id) {
-    var d = waiting[id]; if (!d) return Promise.resolve(); delete waiting[id]; clearTimeout(timers[id]);
+    var d = waiting[id]; if (!d) return Promise.resolve(); delete waiting[id];
     var info = (app() && app().listDesigns().filter(function (x) { return x.id === id; })[0]) || {};
     d.createdAt = info.createdAt;
     if (info.shapes != null) d.objectCount = info.shapes;
     setStatus("saving");
     return Promise.all([engine(), thumbBytes(id)]).then(function (r) { d.thumb = r[1]; return r[0].saveDesign(d); })
       .then(function (res) { setStatus("saved"); return res; }, function (e) {
-        if (!waiting[id]) waiting[id] = d; // keep it for the next try
+        if (!waiting[id]) waiting[id] = d; // keep it dirty for the next try
         setStatus(navigator.onLine === false ? "offline" : "error"); throw e;
       });
   }
-  function flushAll() { return Promise.all(Object.keys(waiting).map(function (id) { return flushOne(id).catch(function () {}); })); }
-  window.addEventListener("online", function () { if (S.isSignedIn()) flushAll(); });
+  function flushAll() {
+    if (syncing) return syncing.then(function () { return Object.keys(waiting).length ? flushAll() : null; });
+    if (!Object.keys(waiting).length || !S.isSignedIn()) return Promise.resolve();
+    var run = Promise.all(Object.keys(waiting).map(function (id) { return flushOne(id).catch(function () {}); }));
+    syncing = run.then(function () { syncing = null; }, function () { syncing = null; });
+    return syncing;
+  }
+  function syncTick() {
+    if (!saveSettings.intervalMs) return Promise.resolve(false);
+    return commitNow("tick");
+  }
+  window.addEventListener("online", function () { if (S.isSignedIn() && saveSettings.syncDrive) flushAll(); });
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden" && saveSettings.saveOnLeave) commitNow("leave"); });
+  window.addEventListener("pagehide", function () { if (saveSettings.saveOnLeave) commitNow("leave"); });
 
   window.addEventListener("printcad:design-saved", function (e) {
     var d = e.detail || {};
     if (restoring || !d.projectId || !d.bytes) return;
-    if (!S.isSignedIn()) return; // nothing queued while signed out; "Back up all" catches up
+    if (!saveSettings.syncDrive || !S.isSignedIn()) return; // nothing queued while signed out; "Back up all" catches up
     queue(d.projectId, d.name, d.bytes, d.updatedAt);
   });
 
@@ -192,8 +277,9 @@
   var lastHome = 0, homeBusy = false;
   function onStart() { return document.body.dataset.printcadView === "start"; }
   function homeSync(why) {
+    var flushed = saveSettings.saveOnHome ? commitNow("home") : Promise.resolve(false);
     var now = Date.now();
-    if (homeBusy || now - lastHome < 10000) return Promise.resolve(false);
+    if (homeBusy || now - lastHome < 10000) return flushed.then(function () { return false; });
     if (!S.isSignedIn() || !app() || (typeof navigator !== "undefined" && navigator.onLine === false)) return Promise.resolve(false);
     lastHome = now; homeBusy = true;
     var dot = document.querySelector(".pcd-home-sync");
@@ -293,7 +379,7 @@
     P.outB = btn("Sign out", function () { S.signOut(); }, "pcd-signout");
     if (!corner) {
       var h = document.createElement("div"); h.className = "pcd-settings-head";
-      h.innerHTML = "<strong>Google account &amp; Drive backup</strong><span>While signed in, every design is saved to your Google Drive automatically.</span>";
+      h.innerHTML = "<strong>Google account &amp; Drive backup</strong><span>While signed in, a saved design is copied to your Google Drive.</span>";
       w.appendChild(h);
     }
     var row = document.createElement("div"); row.className = "pcd-row";
@@ -308,9 +394,47 @@
     document.body.appendChild(makePanel(true).w);
     render("signed-out");
     /* Settings dialog: the app leaves an empty [data-printcad-drive-settings] slot to fill. */
+    function row(title, hint, control) {
+      var lab = document.createElement("label"); lab.className = "workspace-toggle";
+      var copy = document.createElement("span"); copy.className = "workspace-toggle-copy";
+      var strong = document.createElement("span"); strong.textContent = title; copy.appendChild(strong);
+      if (hint) { var small = document.createElement("small"); small.textContent = hint; copy.appendChild(small); }
+      lab.appendChild(copy); lab.appendChild(control); return lab;
+    }
+    function makeSaveSection() {
+      var w = document.createElement("div"); w.className = "pc-save-settings";
+      var head = document.createElement("div"); head.className = "workspace-section-heading";
+      head.innerHTML = "<strong>Sync &amp; saving</strong><span>Edits stay on screen until a save writes this device, then Google Drive.</span>";
+      w.appendChild(head);
+      var sel = document.createElement("select"); sel.setAttribute("aria-label", "Auto-save interval");
+      [["30000", "30 s"], ["60000", "1 min"], ["120000", "2 min"], ["300000", "5 min"], ["600000", "10 min"], ["0", "Off (manual only)"]].forEach(function (o) {
+        var op = document.createElement("option"); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op);
+      });
+      w.appendChild(row("Auto-save interval", "How often a changed design is saved on this device and then synced.", sel));
+      function box(k) { var i = document.createElement("input"); i.type = "checkbox"; i.dataset.k = k; return i; }
+      w.appendChild(row("Save after every edit", "Off keeps each edit in memory. On saves a moment after the edit.", box("saveEveryEdit")));
+      w.appendChild(row("Only save when something changed", "Off saves and syncs on every tick, even if nothing changed.", box("onlyWhenChanged")));
+      w.appendChild(row("Sync to Google Drive", "Off keeps the save on this device.", box("syncDrive")));
+      w.appendChild(row("Save when going Home", "Writes the open design before the start page.", box("saveOnHome")));
+      w.appendChild(row("Save when closing or leaving the tab", "Best effort when the tab is hidden or closed.", box("saveOnLeave")));
+      var now = document.createElement("button"); now.type = "button"; now.className = "pc-save-now"; now.textContent = "Save now";
+      now.addEventListener("click", function () { commitNow("now"); });
+      w.appendChild(now);
+      w.addEventListener("change", function (e) {
+        var t = e.target, patch = {};
+        if (t.tagName === "SELECT") patch.intervalMs = Number(t.value);
+        else if (t.dataset && t.dataset.k) patch[t.dataset.k] = !!t.checked;
+        else return;
+        writeSaveSettings(Object.assign({}, saveSettings, patch));
+      });
+      savePanel = w; paintSave(); return w;
+    }
     function fill() {
       [].forEach.call(document.querySelectorAll("[data-printcad-drive-settings]"), function (slot) {
-        if (slot.firstChild) return; slot.appendChild(makePanel(false).w); render();
+        var added = false;
+        if (!slot.querySelector(".pc-save-settings")) { slot.insertBefore(makeSaveSection(), slot.firstChild); added = true; }
+        if (!slot.querySelector(".pcd-settings")) { slot.appendChild(makePanel(false).w); added = true; }
+        if (added) render();
       });
     }
     new MutationObserver(fill).observe(document.body, { childList: true, subtree: true }); fill();
@@ -326,5 +450,5 @@
   }
   watchProjectList();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
-  window.PrintCADDrive = { backupAll: backupAll, restore: restore, cleanup: cleanup, engine: engine, homeSync: homeSync };
+  window.PrintCADDrive = { backupAll: backupAll, restore: restore, cleanup: cleanup, engine: engine, homeSync: homeSync, syncEveryMs: saveSettings.intervalMs, runSyncTick: syncTick, saveNow: function () { return commitNow("now"); }, getSaveSettings: function () { return window.PrintCADSaveSettings.get(); }, setSaveSettings: writeSaveSettings, dirtyCount: function () { return deviceDirty ? 1 : Object.keys(waiting).length; } };
 })();
