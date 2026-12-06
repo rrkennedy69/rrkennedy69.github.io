@@ -76,8 +76,9 @@ body[data-printcad-view="start"] .pc-header-btn:focus-visible {
   color: var(--ios-text);
   background: var(--ios-field);
 }
-body[data-printcad-view="start"] .pc-header-drive {
-  color: var(--ios-accent);
+body[data-printcad-view="start"] .pc-header-drive,
+body[data-printcad-view="start"] .pc-check-updates {
+  color: var(--ios-text);
   border-color: transparent;
 }
 body[data-printcad-view="start"] .pc-header-status { color: var(--ios-sub); }
@@ -115,6 +116,17 @@ body[data-printcad-view="start"] .dashboard-action-tile + .dashboard-action-tile
   top: 0;
   height: 1px;
   background: var(--ios-sep);
+}
+body[data-printcad-view="start"] .dashboard-action-thumb {
+  position: absolute;
+  right: 36px;
+  top: 50%;
+  width: 52px;
+  height: 32px;
+  margin: 0;
+  object-fit: cover;
+  border-radius: 6px;
+  transform: translateY(-50%);
 }
 body[data-printcad-view="start"] .dashboard-action-tile::after {
   content: "›";
@@ -165,7 +177,6 @@ html[data-theme] body[data-printcad-view="start"] .dashboard-action-icon {
   color: var(--ios-text);
 }
 
-html[data-theme] body[data-printcad-view="start"] .project-grid,
 html[data-theme] body[data-printcad-view="start"] .project-list {
   display: flex;
   flex-direction: column;
@@ -174,39 +185,79 @@ html[data-theme] body[data-printcad-view="start"] .project-list {
   border-radius: 12px;
   overflow: hidden;
 }
-body[data-printcad-view="start"] .project-card {
+html[data-theme] body[data-printcad-view="start"] .project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  background: transparent;
+  border-radius: 0;
+  overflow: visible;
+}
+body[data-printcad-view="start"] .project-list .project-card {
   background: transparent;
   border: 0;
   border-radius: 0;
   box-shadow: none;
   color: var(--ios-text);
   padding: 0 16px;
-  min-height: 58px;
+  min-height: 80px;
 }
-body[data-printcad-view="start"] .project-card + .project-card::before {
+body[data-printcad-view="start"] .project-list .project-card + .project-card::before {
   content: "";
   position: absolute;
-  left: 68px;
+  left: 92px;
   right: 0;
   top: 0;
   height: 1px;
   background: var(--ios-sep);
 }
-body[data-printcad-view="start"] .project-card-open {
-  grid-template-columns: 44px minmax(0, 1fr);
+body[data-printcad-view="start"] .project-list .project-card-open {
+  grid-template-columns: 64px minmax(0, 1fr);
   grid-template-rows: auto auto;
   align-items: center;
   gap: 0 12px;
-  min-height: 58px;
-  padding: 8px 28px 8px 0;
+  min-height: 80px;
+  padding: 8px 36px 8px 0;
 }
-body[data-printcad-view="start"] .project-preview {
+body[data-printcad-view="start"] .project-list .project-preview {
   grid-row: 1 / span 2;
-  width: 44px;
-  height: 44px;
+  width: 64px;
+  height: 64px;
   aspect-ratio: auto;
+  border-radius: 10px;
+  background: var(--ios-field);
+}
+body[data-printcad-view="start"] .project-grid .project-card {
+  background: var(--ios-card);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+  color: var(--ios-text);
+  padding: 10px;
+  min-height: 0;
+}
+body[data-printcad-view="start"] .project-grid .project-card + .project-card::before,
+body[data-printcad-view="start"] .project-grid .project-card::after { display: none; }
+body[data-printcad-view="start"] .project-grid .project-card-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  gap: 8px;
+  min-height: 0;
+  padding: 0;
+}
+body[data-printcad-view="start"] .project-grid .project-preview {
+  grid-row: auto;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
   border-radius: 8px;
   background: var(--ios-field);
+}
+body[data-printcad-view="start"] .project-grid .project-menu-trigger {
+  top: 16px;
+  right: 16px;
+  transform: none;
 }
 body[data-printcad-view="start"] .project-thumbnail-image {
   width: 100%;
@@ -223,7 +274,7 @@ body[data-printcad-view="start"] .preview-empty-mark {
 }
 body[data-printcad-view="start"] .project-card-title { color: var(--ios-text); font-size: 17px; font-weight: 400; }
 body[data-printcad-view="start"] .project-card-meta { color: var(--ios-sub); font-size: 13px; font-weight: 400; }
-body[data-printcad-view="start"] .project-card::after {
+body[data-printcad-view="start"] .project-list .project-card::after {
   content: "›";
   position: absolute;
   right: 12px;
@@ -233,7 +284,7 @@ body[data-printcad-view="start"] .project-card::after {
   font-size: 20px;
   pointer-events: none;
 }
-body[data-printcad-view="start"] .project-menu-trigger {
+body[data-printcad-view="start"] .project-list .project-menu-trigger {
   top: 50%;
   right: 32px;
   transform: translateY(-50%);
@@ -271,13 +322,61 @@ html[data-theme] body[data-printcad-view="start"] .pc-build-bar {
   border-radius: 12px;
   box-shadow: none;
 }
-body[data-printcad-view="start"] .pc-check-updates,
 body[data-printcad-view="start"] .install-app-hint-button {
   background: var(--ios-accent) !important;
   color: #fff !important;
   border-color: transparent !important;
   border-radius: 10px;
 }
+html[data-theme] body[data-printcad-view="start"] .dashboard-topbar .pc-header-drive,
+html[data-theme] body[data-printcad-view="start"] .dashboard-topbar .pc-check-updates {
+  position: relative;
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  color: var(--ios-text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  filter: none;
+}
+html[data-theme] body[data-printcad-view="start"] .dashboard-topbar .pc-header-drive:hover,
+html[data-theme] body[data-printcad-view="start"] .dashboard-topbar .pc-header-drive:focus-visible,
+html[data-theme] body[data-printcad-view="start"] .dashboard-topbar .pc-check-updates:hover,
+html[data-theme] body[data-printcad-view="start"] .dashboard-topbar .pc-check-updates:focus-visible {
+  color: var(--ios-text);
+  background: var(--ios-field);
+  border-color: transparent;
+  filter: none;
+}
+html[data-theme] body[data-printcad-view="start"] .dashboard-topbar .pc-header-drive svg,
+html[data-theme] body[data-printcad-view="start"] .dashboard-topbar .pc-check-updates svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+  overflow: visible;
+  shape-rendering: geometricPrecision;
+  filter: none;
+}
+body[data-printcad-view="start"] .pc-header-drive.is-syncing .pc-drive-arrows {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pc-drive-spin .9s linear infinite;
+}
+body[data-printcad-view="start"] .pc-header-drive::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  right: 1px;
+  bottom: 1px;
+  background: var(--ios-sub);
+}
+body[data-printcad-view="start"] .pc-header-drive.is-on::after { background: #30d158; }
+body[data-printcad-view="start"] .pc-header-drive.is-syncing::after { background: var(--ios-accent); }
+@keyframes pc-drive-spin { to { transform: rotate(360deg); } }
 body[data-printcad-view="start"] .pc-build-label {
   color: var(--ios-sub) !important;
   background: var(--ios-card) !important;

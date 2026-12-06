@@ -112,12 +112,22 @@
       el.className = "pc-build-bar";
       txt = h("div", "pointer-events:none;user-select:none;-webkit-user-select:none;font:11px/1.3 system-ui,sans-serif;color:rgba(110,96,80,.75);background:rgba(250,247,242,.85);padding:1px 6px;border-radius:6px;white-space:pre;overflow:hidden;text-overflow:ellipsis");
       txt.className = "pc-build-label"; txt.setAttribute("aria-label", "App version");
-      var btn = h("button", "min-height:32px;padding:4px 11px;border-radius:8px;border:1px solid #d9cfc2;background:rgba(255,253,249,.95);color:#6e5a44;font:600 12px system-ui,sans-serif;cursor:pointer;touch-action:manipulation;white-space:nowrap", "Check for updates");
-      btn.type = "button"; btn.className = "pc-check-updates"; btn.onclick = openModal;
-      el.appendChild(txt); el.appendChild(btn); document.body.appendChild(el); document.documentElement.classList.add("pc-has-build");
-      if (!document.getElementById("pc-build-style")) { var st = document.createElement("style"); st.id = "pc-build-style"; st.textContent = ".pc-has-build .dashboard-shell::after{content:\"\";display:block;height:calc(44px + env(safe-area-inset-bottom,0px))}@media (pointer:coarse){.pc-check-updates{min-height:40px!important;font-size:13px!important}}"; document.head.appendChild(st); }
+      el.appendChild(txt); document.body.appendChild(el); document.documentElement.classList.add("pc-has-build");
     }
     var t = label(); if (txt.textContent !== t) txt.textContent = t;
+    var drive = document.querySelector(".dashboard-topbar [data-role=drive]");
+    var old = document.querySelector(".pc-check-updates");
+    if (!drive) { if (old) old.remove(); return; }
+    if (!old) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pc-header-btn pc-check-updates";
+      btn.setAttribute("aria-label", "Check for updates");
+      btn.title = "Check for updates";
+      btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10.03 0.71A7.6 7.6 0 0 1 13.97 0.71L14.03 3.26A5.2 5.2 0 0 1 15.13 3.90L17.37 2.68A7.6 7.6 0 0 1 19.34 6.08L17.16 7.42A5.2 5.2 0 0 1 17.16 8.68L19.34 10.02A7.6 7.6 0 0 1 17.37 13.42L15.13 12.20A5.2 5.2 0 0 1 14.03 12.84L13.97 15.39A7.6 7.6 0 0 1 10.03 15.39L9.97 12.84A5.2 5.2 0 0 1 8.87 12.20L6.63 13.42A7.6 7.6 0 0 1 4.66 10.02L6.84 8.68A5.2 5.2 0 0 1 6.84 7.42L4.66 6.08A7.6 7.6 0 0 1 6.63 2.68L8.87 3.90A5.2 5.2 0 0 1 9.97 3.26ZM11.15 4.85h1.7a.2.2 0 0 1 .2.2v2.85l1.35-1.2a.85.85 0 0 1 1.2 1.2L12.6 11.45a.85.85 0 0 1-1.2 0L8.4 7.9a.85.85 0 0 1 1.2-1.2l1.35 1.2V5.05a.2.2 0 0 1 .2-.2z"/><path fill="currentColor" d="M2.15 17.55a1.35 1.35 0 0 1 2.7 0v1.7c0 .85.7 1.55 1.55 1.55h11.2c.85 0 1.55-.7 1.55-1.55v-1.7a1.35 1.35 0 0 1 2.7 0v1.9a3.7 3.7 0 0 1-3.7 3.7H5.85a3.7 3.7 0 0 1-3.7-3.7v-1.9z"/></svg>';
+      btn.onclick = openModal;
+      drive.insertAdjacentElement("afterend", btn);
+    }
   }
   function start() {
     sync(); new MutationObserver(sync).observe(document.documentElement, { childList: true, subtree: true });

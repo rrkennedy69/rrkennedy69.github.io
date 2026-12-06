@@ -363,13 +363,26 @@
       P.outB.style.display = P.allB.style.display = P.resB.style.display = P.cleanB.style.display = on ? "" : "none";
       P.allB.disabled = P.resB.disabled = P.cleanB.disabled = !app();
     });
+    var DRIVE_ICON = '<svg class="pc-drive-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" d="M17.6 18.6H9.2a6.2 6.2 0 0 1-1.2-12.2A6.4 6.4 0 0 1 16.2 8a4.6 4.6 0 0 1 1.4 10.6z"/><g class="pc-drive-arrows" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 12.3a3.15 3.15 0 0 1 5.3-1.5"/><path d="M13.15 9.35l1.15 1.55-1.85.15"/><path d="M15.3 13.5a3.15 3.15 0 0 1-5.3 1.5"/><path d="M10.85 16.4l-1.15-1.55 1.85-.15"/></g></svg>';
     [].forEach.call(document.querySelectorAll("[data-printcad-header]"), function (w) {
       var status = w.querySelector("[data-role=status]"), drive = w.querySelector("[data-role=drive]");
       if (!status || !drive) return;
-      status.hidden = !on;
-      status.textContent = on ? (headerStatus[st] || statusText[st] || "Drive on") : "";
-      drive.textContent = on ? "Sync" : (rc ? "Reconnect" : "Sign in");
-      drive.setAttribute("aria-label", on ? "Sync to Google Drive" : (rc ? "Reconnect Google Drive" : "Sign in to Google Drive"));
+      var home = !!w.closest(".dashboard-topbar");
+      var tip = on ? (headerStatus[st] || statusText[st] || "Drive on") : (rc ? "Reconnect Google Drive" : "Sign in to Google Drive");
+      if (home) {
+        status.hidden = true;
+        if (!drive.querySelector(".pc-drive-ico")) drive.innerHTML = DRIVE_ICON;
+        drive.classList.toggle("is-on", !!on);
+        drive.classList.toggle("is-syncing", st === "saving" || st === "pending" || st === "connecting");
+      } else {
+        status.hidden = !on;
+        status.textContent = on ? (headerStatus[st] || statusText[st] || "Drive on") : "";
+        if (drive.querySelector("svg")) drive.textContent = "";
+        drive.textContent = on ? "Sync" : (rc ? "Reconnect" : "Sign in");
+        drive.classList.remove("is-on", "is-syncing");
+      }
+      drive.title = tip;
+      drive.setAttribute("aria-label", tip);
     });
   }
   function dialog(all) {
