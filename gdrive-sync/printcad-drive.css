@@ -16,3 +16,8 @@
 .pcd-home-sync[hidden]{display:none}
 html[data-palette="night"] .pcd-home-sync{border-color:#ff2a2a;border-top-color:transparent}
 @keyframes pcd-spin{to{transform:rotate(360deg)}}
+.pc-save-settings{margin:0 0 18px;padding-left:12px;border-left:3px solid #8A98A6}
+.pc-save-settings .workspace-toggle input,.pc-save-settings select{accent-color:#8A98A6}
+.pc-save-settings select{justify-self:end;max-width:180px;padding:6px 8px;border:1px solid #e4d8c8;border-radius:6px;background:#fffdf8;color:#543b21;font:inherit}
+.pc-save-now{margin-top:8px;padding:8px 14px;border:0;border-radius:6px;background:#8A98A6;color:#fff;font-weight:700;cursor:pointer}
+.pc-save-now:hover{filter:brightness(1.05)}
