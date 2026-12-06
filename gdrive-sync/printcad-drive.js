@@ -99,10 +99,11 @@
     if (window.PrintCADDrive) window.PrintCADDrive.syncEveryMs = saveSettings.intervalMs;
   }
   function paintSave() {
-    if (!savePanel) return;
-    var sel = savePanel.querySelector("select"); if (sel) sel.value = String(saveSettings.intervalMs);
-    ["saveEveryEdit", "onlyWhenChanged", "syncDrive", "saveOnHome", "saveOnLeave"].forEach(function (k) {
-      var el = savePanel.querySelector('[data-k="' + k + '"]'); if (el) el.checked = !!saveSettings[k];
+    [].forEach.call(document.querySelectorAll(".pc-save-settings"), function (panel) {
+      var sel = panel.querySelector("select"); if (sel) sel.value = String(saveSettings.intervalMs);
+      ["saveEveryEdit", "onlyWhenChanged", "syncDrive", "saveOnHome", "saveOnLeave"].forEach(function (k) {
+        var el = panel.querySelector('[data-k="' + k + '"]'); if (el) el.checked = !!saveSettings[k];
+      });
     });
   }
   window.PrintCADSaveSettings = {
@@ -306,20 +307,65 @@
   };
   function btn(label, fn, cls) { var b = document.createElement("button"); b.type = "button"; b.textContent = label; b.onclick = fn; if (cls) b.className = cls; return b; }
   var panels = [], lastSt = "signed-out";
+  var headerStatus = { "signed-in": "Drive on", pending: "Waiting…", saving: "Saving…", saved: "Saved", error: "Drive error", offline: "Offline", reconnect: "Paused" };
+  function syncHeader() {
+    actBegin("header-sync", "Syncing…");
+    return commitNow("now").then(function (did) {
+      if (!did && S.isSignedIn()) return flushAll();
+    }).then(function () { actEnd("header-sync", true); }, function () { actEnd("header-sync"); throw new Error("sync"); });
+  }
+  var openHomeSettings = function () {};
+  function openSettings() {
+    if (document.body.dataset.printcadView === "editor") {
+      window.dispatchEvent(new CustomEvent("layerling:open-workspace-settings"));
+      return;
+    }
+    openHomeSettings();
+  }
+  function makeHeaderCluster() {
+    var w = document.createElement("div"); w.className = "pc-header-sync"; w.setAttribute("data-printcad-header", "");
+    var status = document.createElement("span"); status.className = "pc-header-status"; status.setAttribute("data-role", "status");
+    var drive = document.createElement("button"); drive.type = "button"; drive.className = "pc-header-btn pc-header-drive"; drive.setAttribute("data-role", "drive");
+    drive.addEventListener("click", function () {
+      if (S.isSignedIn()) syncHeader().catch(function () {});
+      else (S.wantsDrive && S.wantsDrive() ? S.reconnect() : S.signIn()).catch(function (e) { console.warn("PrintCAD sign-in:", e); });
+    });
+    var settings = document.createElement("button"); settings.type = "button"; settings.className = "pc-header-btn pc-header-settings"; settings.textContent = "Settings"; settings.setAttribute("aria-label", "Settings");
+    settings.addEventListener("click", openSettings);
+    w.appendChild(status); w.appendChild(drive); w.appendChild(settings);
+    return w;
+  }
+  function placeHeaders() {
+    var added = false;
+    [].forEach.call(document.querySelectorAll(".dashboard-topbar-actions, .toolbar-title-row-actions"), function (bar) {
+      if (bar.querySelector("[data-printcad-header]")) return;
+      var theme = bar.querySelector(".theme-switch:not(.language-switch)") || bar.querySelector(".theme-switch");
+      var cluster = makeHeaderCluster();
+      if (theme) bar.insertBefore(cluster, theme); else bar.appendChild(cluster);
+      added = true;
+    });
+    if (added) render();
+  }
   function render(st) {
     lastSt = st = st || lastSt;
     var on = S.isSignedIn(), rc = !on && S.wantsDrive && S.wantsDrive();
     if (st === "signed-out" && rc) st = "reconnect";
-    var startPage = document.body.dataset.printcadView ? document.body.dataset.printcadView === "start" : !document.querySelector("canvas");
-    panels = panels.filter(function (P) { return P.corner || document.body.contains(P.w); });
+    panels = panels.filter(function (P) { return document.body.contains(P.w); });
     panels.forEach(function (P) {
-      P.w.className = (P.corner ? "pcs-w pcd-w pcd-corner pcs-" : "pcd-settings pcs-") + st;
+      P.w.className = "pcd-settings pcs-" + st;
       if (!P.busy) P.txt.textContent = statusText[st] || st;
       P.inB.style.display = on ? "none" : "";
       P.inB.textContent = rc ? "Reconnect Drive" : "Sign in with Google";
       P.outB.style.display = P.allB.style.display = P.resB.style.display = P.cleanB.style.display = on ? "" : "none";
       P.allB.disabled = P.resB.disabled = P.cleanB.disabled = !app();
-      if (P.corner) P.w.dataset.page = startPage ? "start" : "editor";
+    });
+    [].forEach.call(document.querySelectorAll("[data-printcad-header]"), function (w) {
+      var status = w.querySelector("[data-role=status]"), drive = w.querySelector("[data-role=drive]");
+      if (!status || !drive) return;
+      status.hidden = !on;
+      status.textContent = on ? (headerStatus[st] || statusText[st] || "Drive on") : "";
+      drive.textContent = on ? "Sync" : (rc ? "Reconnect" : "Sign in");
+      drive.setAttribute("aria-label", on ? "Sync to Google Drive" : (rc ? "Reconnect Google Drive" : "Sign in to Google Drive"));
     });
   }
   function dialog(all) {
@@ -390,9 +436,8 @@
     panels.push(P); return P;
   }
   function mount() {
-    if (panels.some(function (P) { return P.corner; })) return;
-    document.body.appendChild(makePanel(true).w);
     render("signed-out");
+    placeHeaders();
     /* Settings dialog: the app leaves an empty [data-printcad-drive-settings] slot to fill. */
     function row(title, hint, control) {
       var lab = document.createElement("label"); lab.className = "workspace-toggle";
@@ -429,6 +474,22 @@
       });
       savePanel = w; paintSave(); return w;
     }
+    openHomeSettings = function () {
+      if (document.querySelector(".pc-start-settings")) return;
+      var overlay = document.createElement("div"); overlay.className = "pc-start-settings";
+      var box = document.createElement("div"); box.className = "pc-start-settings-box";
+      box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Settings");
+      var head = document.createElement("div"); head.className = "pc-start-settings-head";
+      var title = document.createElement("strong"); title.textContent = "Settings";
+      var close = document.createElement("button"); close.type = "button"; close.className = "pc-header-btn"; close.textContent = "Close";
+      close.addEventListener("click", function () { overlay.remove(); });
+      head.appendChild(title); head.appendChild(close);
+      box.appendChild(head); box.appendChild(makeSaveSection()); box.appendChild(makePanel(false).w);
+      overlay.appendChild(box);
+      overlay.addEventListener("click", function (e) { if (e.target === overlay) overlay.remove(); });
+      document.body.appendChild(overlay);
+      render();
+    };
     function fill() {
       [].forEach.call(document.querySelectorAll("[data-printcad-drive-settings]"), function (slot) {
         var added = false;
@@ -437,7 +498,8 @@
         if (added) render();
       });
     }
-    new MutationObserver(fill).observe(document.body, { childList: true, subtree: true }); fill();
+    new MutationObserver(function () { placeHeaders(); fill(); }).observe(document.body, { childList: true, subtree: true });
+    fill();
   }
   S.onStatus(function (st) { render(st); if (st === "signed-in") { autoSync(); flushAll(); } });
   window.addEventListener("printcad:app-ready", function () { render(S.isSignedIn() ? "signed-in" : "signed-out"); autoSync(); });
