@@ -1,0 +1,570 @@
+/* Home and Settings only. Every rule is scoped so the editor chrome is untouched. */
+body[data-printcad-view="start"],
+.workspace-modal:not(.shortcuts-modal),
+.pc-start-settings {
+  --ios-bg: #000;
+  --ios-card: #1c1c1e;
+  --ios-side: #1c1c1e;
+  --ios-sep: #38383a;
+  --ios-text: #fff;
+  --ios-sub: #8e8e93;
+  --ios-accent: #0a84ff;
+  --ios-field: #2c2c2e;
+  --ios-switch: #39393d;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", system-ui, sans-serif;
+}
+html[data-theme="light"] body[data-printcad-view="start"],
+html[data-theme="light"] .workspace-modal:not(.shortcuts-modal),
+html[data-theme="light"] .pc-start-settings {
+  --ios-bg: #f2f2f7;
+  --ios-card: #fff;
+  --ios-side: #f2f2f7;
+  --ios-sep: #c6c6c8;
+  --ios-text: #000;
+  --ios-sub: #8e8e93;
+  --ios-accent: #007aff;
+  --ios-field: #e5e5ea;
+  --ios-switch: #e9e9eb;
+}
+
+/* ---------- Home ---------- */
+html[data-theme] body[data-printcad-view="start"],
+html[data-theme] body[data-printcad-view="start"] .dashboard-shell {
+  background: var(--ios-bg);
+  color: var(--ios-text);
+}
+body[data-printcad-view="start"] .dashboard-topbar {
+  background: var(--ios-bg);
+  color: var(--ios-text);
+  border-bottom: 1px solid var(--ios-sep);
+  box-shadow: none;
+}
+body[data-printcad-view="start"] .dashboard-brand,
+body[data-printcad-view="start"] .dashboard-brand-name,
+body[data-printcad-view="start"] .dashboard-section-header h1 {
+  color: var(--ios-text);
+}
+body[data-printcad-view="start"] .dashboard-tagline,
+body[data-printcad-view="start"] .dashboard-legal,
+body[data-printcad-view="start"] .dashboard-trademark {
+  color: var(--ios-sub);
+}
+body[data-printcad-view="start"] .dashboard-legal { border-top-color: var(--ios-sep); }
+body[data-printcad-view="start"] .dashboard-search {
+  background: var(--ios-field);
+  border: 0;
+  border-radius: 10px;
+  color: var(--ios-sub);
+  box-shadow: none;
+}
+body[data-printcad-view="start"] .dashboard-search input {
+  color: var(--ios-text);
+  background: transparent;
+}
+body[data-printcad-view="start"] .dashboard-search input::placeholder { color: var(--ios-sub); }
+body[data-printcad-view="start"] .theme-switch-button,
+body[data-printcad-view="start"] .pc-header-btn {
+  color: var(--ios-text);
+  background: transparent;
+  border-color: transparent;
+  border-radius: 10px;
+}
+body[data-printcad-view="start"] .theme-switch-button:hover,
+body[data-printcad-view="start"] .theme-switch-button.active,
+body[data-printcad-view="start"] .pc-header-btn:hover,
+body[data-printcad-view="start"] .pc-header-btn:focus-visible {
+  color: var(--ios-text);
+  background: var(--ios-field);
+}
+body[data-printcad-view="start"] .pc-header-drive {
+  color: var(--ios-accent);
+  border-color: transparent;
+}
+body[data-printcad-view="start"] .pc-header-status { color: var(--ios-sub); }
+
+html[data-theme] body[data-printcad-view="start"] .dashboard-actions-band {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 8px 0 22px;
+  background: var(--ios-card);
+  border-radius: 12px;
+  overflow: hidden;
+}
+body[data-printcad-view="start"] .dashboard-action-tile {
+  min-height: 44px;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 0 36px 0 14px;
+  text-align: left;
+  color: var(--ios-text);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  position: relative;
+  font-size: 17px;
+  font-weight: 400;
+}
+body[data-printcad-view="start"] .dashboard-action-tile + .dashboard-action-tile::before {
+  content: "";
+  position: absolute;
+  left: 54px;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--ios-sep);
+}
+body[data-printcad-view="start"] .dashboard-action-tile::after {
+  content: "›";
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ios-sub);
+  font-size: 20px;
+  font-weight: 400;
+}
+body[data-printcad-view="start"] .dashboard-action-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--ios-field);
+  color: var(--ios-text);
+  display: grid;
+  place-items: center;
+}
+body[data-printcad-view="start"] .dashboard-main.has-projects .dashboard-action-tile {
+  min-height: 44px;
+  flex-direction: row;
+  text-align: left;
+  padding: 0 36px 0 14px;
+}
+html[data-theme] body[data-printcad-view="start"] .dashboard-action-tile,
+html[data-theme] body[data-printcad-view="start"] .dashboard-action-tile span,
+html[data-theme] body[data-printcad-view="start"] .dashboard-main.has-projects .dashboard-action-tile,
+html[data-theme] body[data-printcad-view="start"] .dashboard-main.has-projects .dashboard-action-tile span {
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.2;
+  overflow-wrap: normal;
+}
+html[data-theme] body[data-printcad-view="start"] .dashboard-action-tile:hover,
+html[data-theme] body[data-printcad-view="start"] .project-card:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: transparent;
+}
+html[data-theme] body[data-printcad-view="start"] .dashboard-action-icon {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 7px;
+  background: var(--ios-field);
+  color: var(--ios-text);
+}
+
+html[data-theme] body[data-printcad-view="start"] .project-grid,
+html[data-theme] body[data-printcad-view="start"] .project-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: var(--ios-card);
+  border-radius: 12px;
+  overflow: hidden;
+}
+body[data-printcad-view="start"] .project-card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ios-text);
+  padding: 0 16px;
+  min-height: 58px;
+}
+body[data-printcad-view="start"] .project-card + .project-card::before {
+  content: "";
+  position: absolute;
+  left: 68px;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--ios-sep);
+}
+body[data-printcad-view="start"] .project-card-open {
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 0 12px;
+  min-height: 58px;
+  padding: 8px 28px 8px 0;
+}
+body[data-printcad-view="start"] .project-preview {
+  grid-row: 1 / span 2;
+  width: 44px;
+  height: 44px;
+  aspect-ratio: auto;
+  border-radius: 8px;
+  background: var(--ios-field);
+}
+body[data-printcad-view="start"] .project-thumbnail-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+body[data-printcad-view="start"] .preview-empty-mark {
+  font-size: 0;
+  color: transparent;
+  width: 22px;
+  height: 22px;
+  background: center / 18px 18px no-repeat url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='1.7'><rect x='4' y='5' width='16' height='14' rx='2'/><path d='M8 13l2.2-2.2a1 1 0 0 1 1.4 0L15 14'/><circle cx='9' cy='9' r='1'/></svg>");
+}
+body[data-printcad-view="start"] .project-card-title { color: var(--ios-text); font-size: 17px; font-weight: 400; }
+body[data-printcad-view="start"] .project-card-meta { color: var(--ios-sub); font-size: 13px; font-weight: 400; }
+body[data-printcad-view="start"] .project-card::after {
+  content: "›";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ios-sub);
+  font-size: 20px;
+  pointer-events: none;
+}
+body[data-printcad-view="start"] .project-menu-trigger {
+  top: 50%;
+  right: 32px;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  color: var(--ios-sub);
+  background: transparent;
+  border: 0;
+}
+body[data-printcad-view="start"] .dashboard-select,
+body[data-printcad-view="start"] .dashboard-backup-button,
+body[data-printcad-view="start"] .dashboard-new-on-server {
+  color: var(--ios-text);
+  background: var(--ios-card);
+  border: 0;
+  border-radius: 10px;
+}
+body[data-printcad-view="start"] .dashboard-update-notice,
+body[data-printcad-view="start"] .whats-new,
+body[data-printcad-view="start"] .whats-new-note {
+  background: var(--ios-card);
+  color: var(--ios-text);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+}
+body[data-printcad-view="start"] .whats-new-header,
+body[data-printcad-view="start"] .whats-new a { color: var(--ios-accent); }
+html[data-theme] body[data-printcad-view="start"] .install-app-hint,
+html[data-theme] body[data-printcad-view="start"] .browser-backup-note,
+html[data-theme] body[data-printcad-view="start"] .pc-build-bar {
+  background: var(--ios-card);
+  color: var(--ios-text);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+}
+body[data-printcad-view="start"] .pc-check-updates,
+body[data-printcad-view="start"] .install-app-hint-button {
+  background: var(--ios-accent) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+  border-radius: 10px;
+}
+body[data-printcad-view="start"] .pc-build-label {
+  color: var(--ios-sub) !important;
+  background: var(--ios-card) !important;
+}
+
+/* ---------- Settings dialog (editor) and Home Settings ---------- */
+.workspace-modal:not(.shortcuts-modal) {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", system-ui, sans-serif;
+}
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-modal-card,
+html[data-theme] .pc-start-settings .pc-start-settings-box,
+.workspace-modal:not(.shortcuts-modal) .workspace-modal-card,
+.pc-start-settings .pc-start-settings-box {
+  background: var(--ios-bg);
+  color: var(--ios-text);
+  border: 0;
+  box-shadow: none;
+  border-radius: 14px;
+}
+.pc-start-settings { background: rgba(0, 0, 0, .45); }
+html[data-theme="light"] .pc-start-settings { background: rgba(0, 0, 0, .25); }
+.workspace-modal:not(.shortcuts-modal) .workspace-modal-header,
+.pc-start-settings-head {
+  background: transparent;
+  color: var(--ios-text);
+  border: 0;
+}
+.workspace-modal:not(.shortcuts-modal) .workspace-modal-header strong,
+.pc-start-settings-head strong { color: var(--ios-text); font-weight: 700; }
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-modal-card {
+  width: min(920px, calc(100vw - 32px));
+}
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-modal-layout,
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-settings-nav {
+  background: var(--ios-side);
+  border: 0;
+}
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-modal-layout {
+  grid-template-columns: 248px minmax(0, 1fr);
+}
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-settings-nav {
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 56px;
+}
+.pc-sync-float {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ios-text, #fff);
+  font: 400 15px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pc-sync-float.is-on { background: var(--ios-accent, #0a84ff); color: #fff; }
+.pc-sync-float.is-on .pc-sync-nav-value { color: rgba(255,255,255,.85); }
+.pc-sync-float[hidden] { display: none; }
+html[data-theme="light"] .pc-sync-float { color: #000; }
+.pc-sync-float .pc-sync-nav-value { margin-left: auto; color: var(--ios-sub, #8e8e93); font-size: 13px; }
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-settings-nav button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ios-text);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1;
+  text-align: left;
+  white-space: nowrap;
+}
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-settings-nav button span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-settings-nav button svg {
+  flex: none;
+}
+@media (max-width: 640px) {
+  html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-modal-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-settings-nav {
+    grid-template-columns: minmax(0, 1fr);
+    border-bottom: 0;
+  }
+  html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-settings-nav button {
+    display: flex;
+    min-height: 44px;
+    font-size: 15px;
+  }
+}
+.workspace-modal:not(.shortcuts-modal) .workspace-settings-nav button.active,
+.workspace-modal:not(.shortcuts-modal) .workspace-settings-nav button[aria-current="page"] {
+  background: var(--ios-accent);
+  color: #fff;
+}
+.workspace-modal:not(.shortcuts-modal) .workspace-modal-body,
+.workspace-modal:not(.shortcuts-modal) .workspace-modal-content {
+  background: var(--ios-bg);
+  color: var(--ios-text);
+}
+.workspace-modal:not(.shortcuts-modal) .workspace-section-heading,
+.pc-start-settings .workspace-section-heading {
+  border: 0;
+  color: var(--ios-text);
+}
+.workspace-modal:not(.shortcuts-modal) .workspace-section-heading strong,
+.pc-start-settings .workspace-section-heading strong {
+  color: var(--ios-text);
+  font-size: 22px;
+}
+.workspace-modal:not(.shortcuts-modal) .workspace-section-heading span,
+.pc-start-settings .workspace-section-heading span,
+.workspace-modal:not(.shortcuts-modal) .workspace-toggle-copy small,
+.pc-start-settings .workspace-toggle-copy small {
+  color: var(--ios-sub);
+}
+.workspace-modal:not(.shortcuts-modal) .workspace-toggle,
+.pc-start-settings .workspace-toggle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 16px;
+  background: var(--ios-card);
+  color: var(--ios-text);
+  border: 0;
+  border-radius: 0;
+  font-size: 17px;
+  font-weight: 400;
+  position: relative;
+}
+.workspace-modal:not(.shortcuts-modal) .workspace-toggle + .workspace-toggle::before,
+.pc-start-settings .workspace-toggle + .workspace-toggle::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--ios-sep);
+}
+.workspace-modal:not(.shortcuts-modal) .workspace-toggle:not(.workspace-toggle + .workspace-toggle),
+.pc-start-settings .workspace-toggle:not(.workspace-toggle + .workspace-toggle) {
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+  margin-top: 14px;
+}
+.workspace-modal:not(.shortcuts-modal) .workspace-toggle:not(:has(+ .workspace-toggle)),
+.pc-start-settings .workspace-toggle:not(:has(+ .workspace-toggle)) {
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+  margin-bottom: 8px;
+}
+.workspace-modal:not(.shortcuts-modal) .workspace-toggle input[type="checkbox"],
+.pc-start-settings .workspace-toggle input[type="checkbox"] {
+  appearance: none;
+  width: 51px;
+  height: 31px;
+  margin: 0;
+  border-radius: 16px;
+  border: 0;
+  cursor: pointer;
+  background-color: var(--ios-switch);
+  background-image: radial-gradient(circle at 16px 50%, #fff 13px, transparent 14px);
+  background-repeat: no-repeat;
+}
+.workspace-modal:not(.shortcuts-modal) .workspace-toggle input[type="checkbox"]:checked,
+.pc-start-settings .workspace-toggle input[type="checkbox"]:checked {
+  background-color: var(--ios-accent);
+  background-image: radial-gradient(circle at 35px 50%, #fff 13px, transparent 14px);
+}
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .pc-save-settings select,
+html[data-theme] .pc-start-settings .pc-save-settings select,
+.workspace-modal:not(.shortcuts-modal) select,
+.pc-start-settings select,
+.workspace-modal:not(.shortcuts-modal) .pcd-settings,
+.pc-start-settings .pcd-settings {
+  background: var(--ios-card);
+  color: var(--ios-text);
+  border: 0;
+  border-radius: 12px;
+}
+.pc-start-settings .pc-save-now,
+.workspace-modal:not(.shortcuts-modal) .pc-save-now {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0 16px;
+  background: var(--ios-card);
+  color: var(--ios-accent);
+  border: 0;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 400;
+  text-align: left;
+}
+.workspace-modal:not(.shortcuts-modal) .pcd-settings button,
+.pc-start-settings .pcd-settings button {
+  color: var(--ios-accent);
+  background: transparent;
+  border: 0;
+}
+.workspace-modal:not(.shortcuts-modal) .workspace-modal-header button,
+.pc-start-settings-head .pc-header-btn {
+  color: var(--ios-accent);
+  background: transparent;
+  border: 0;
+}
+.workspace-modal:not(.shortcuts-modal):not([data-pc-sync-page="1"]) [data-printcad-drive-settings] { display: none; }
+.workspace-modal[data-pc-sync-page="1"] .workspace-modal-body > *:not([data-printcad-drive-settings]) { display: none; }
+.workspace-modal[data-pc-sync-page="1"] [data-printcad-drive-settings] { display: block; }
+.workspace-modal[data-pc-sync-page="1"] .workspace-settings-nav button.active:not([data-pc-sync-nav]) { background: transparent; color: var(--ios-text); }
+.workspace-modal[data-pc-sync-page="1"] [data-pc-sync-nav] { background: var(--ios-accent); color: #fff; }
+.workspace-modal[data-pc-sync-page="1"] [data-pc-sync-nav] .pc-sync-nav-value { color: rgba(255,255,255,.85); }
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .pc-save-settings,
+html[data-theme] .pc-start-settings .pc-save-settings {
+  border-left: 0;
+  padding-left: 0;
+  margin: 0 0 16px;
+}
+html[data-theme] .workspace-modal:not(.shortcuts-modal) [data-pc-sync-nav] .pc-sync-nav-value {
+  margin-left: auto;
+  color: var(--ios-sub);
+  font-size: 13px;
+  flex: none;
+}
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-settings-nav button.active .pc-sync-nav-value { color: rgba(255,255,255,.85); }
+.workspace-modal .pc-sync-nav-ico { width: 18px; height: 18px; flex: none; display: inline-block; background: currentColor;
+  -webkit-mask: center / 16px 16px no-repeat url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'><path d='M6.5 18h11a4 4 0 0 0 .4-8 6 6 0 0 0-11.6-1.6A3.5 3.5 0 0 0 6.5 18z'/></svg>");
+  mask: center / 16px 16px no-repeat url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'><path d='M6.5 18h11a4 4 0 0 0 .4-8 6 6 0 0 0-11.6-1.6A3.5 3.5 0 0 0 6.5 18z'/></svg>"); }
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-modal-footer {
+  background: transparent;
+  color: var(--ios-sub);
+  border-top: 0;
+  font-weight: 400;
+}
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-footer-buttons { display: flex; gap: 8px; }
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .make-default-button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ios-card);
+  color: var(--ios-accent);
+  font: 400 15px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+}
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-select {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin: 10px 0 0;
+  padding: 0 16px;
+  background: var(--ios-card);
+  color: var(--ios-text);
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 400;
+}
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-select select,
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .pc-save-settings select,
+html[data-theme] .pc-start-settings .pc-save-settings select {
+  height: 32px;
+  max-width: 160px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ios-field);
+  color: var(--ios-text);
+  font: 400 15px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+}

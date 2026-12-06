@@ -85,6 +85,7 @@ async function editorShot(page, name) {
   check(name + ' editor shows the controls beside the theme control', info.ok && info.drive === 'Sign in' && info.settings === 'Settings', JSON.stringify(info));
   await shot(page, name);
   await page.locator('.toolbar-title-row-actions [aria-label=Settings]').click();
+  await page.locator('[data-pc-sync-nav]').click();
   await page.waitForSelector('.workspace-modal-content .pc-save-settings', { timeout: 8000 });
   check(name + ' Settings opens the editor panel', await page.locator('.workspace-modal-content .pc-save-settings').count() === 1);
 }

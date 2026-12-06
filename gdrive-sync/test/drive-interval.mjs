@@ -123,10 +123,11 @@ await page.waitForFunction(() => document.body.dataset.printcadView === 'editor'
 await page.waitForTimeout(1500);
 const empty = page.locator('#empty-project-title');
 if (await empty.count()) await page.locator('button.dashboard-confirm-cancel').click();
-for (let i = 0; i < 5 && await page.locator('.pc-save-settings').count() === 0; i++) {
+for (let i = 0; i < 5 && await page.locator('.workspace-settings-nav').count() === 0; i++) {
   await page.evaluate(() => window.dispatchEvent(new Event('layerling:open-workspace-settings')));
   await page.waitForTimeout(400);
 }
+await page.locator('[data-pc-sync-nav]').click();
 await page.waitForSelector('.pc-save-settings', { timeout: 10000 });
 await page.locator('.pc-save-settings').scrollIntoViewIfNeeded();
 await mkdir('docs/shots/sync', { recursive: true });
