@@ -17,8 +17,8 @@ const browser = await chromium.launch({
 });
 await mkdir('docs/shots/home-icons', { recursive: true });
 
-async function open(viewport, theme) {
-  const ctx = await browser.newContext({ viewport, serviceWorkers: 'block' });
+async function open(viewport, theme, scale) {
+  const ctx = await browser.newContext({ viewport, serviceWorkers: 'block', deviceScaleFactor: scale || 1 });
   await ctx.addInitScript(({ theme, png }) => {
     localStorage.clear();
     localStorage.setItem('layerling.theme', theme);
@@ -43,6 +43,23 @@ async function shot(page, name) {
   await page.screenshot({ path: 'docs/shots/home-icons/' + name + '.png' });
 }
 
+async function iconCrop(page, name) {
+  const clip = await page.evaluate(() => {
+    const drive = document.querySelector('.dashboard-topbar [data-role=drive]');
+    const updates = document.querySelector('.dashboard-topbar .pc-check-updates');
+    const a = drive.getBoundingClientRect();
+    const b = updates.getBoundingClientRect();
+    const pad = 10;
+    return {
+      x: Math.max(0, a.x - pad),
+      y: Math.max(0, a.y - pad),
+      width: b.x + b.width - a.x + pad * 2,
+      height: Math.max(a.height, b.height) + pad * 2
+    };
+  });
+  await page.screenshot({ path: 'docs/shots/home-icons/' + name + '.png', clip });
+}
+
 const desk = { width: 1280, height: 800 };
 const ipad = { width: 1024, height: 768 };
 const page = await open(desk, 'dark');
@@ -51,15 +68,32 @@ const header = await page.evaluate(() => {
   const drive = document.querySelector('.dashboard-topbar [data-role=drive]');
   const floatBtn = document.querySelector('.pc-build-bar .pc-check-updates, .pc-build-bar button');
   const order = [...document.querySelector('.dashboard-topbar-actions').children].map((n) => n.className);
+  const svg = updates && updates.querySelector('svg');
+  const paint = svg ? [...svg.querySelectorAll('path')].map((p) => (p.getAttribute('fill') || '') + ' ' + (p.getAttribute('stroke') || '')) : [];
+  const driveSvg = drive && drive.querySelector('svg');
+  const updatesBox = updates.getBoundingClientRect();
+  const driveBox = drive.getBoundingClientRect();
+  const style = updates && getComputedStyle(updates);
+  const driveStyle = drive && getComputedStyle(drive);
   return {
-    updates: !!(updates && updates.getAttribute('aria-label') === 'Check for updates' && updates.querySelector('svg')),
+    updates: !!(updates && updates.getAttribute('aria-label') === 'Check for updates' && svg),
     beside: !!(updates && drive && updates.previousElementSibling === drive),
     noFloat: !floatBtn,
     cloud: !!(drive && drive.querySelector('.pc-drive-ico')),
-    label: drive && drive.getAttribute('aria-label')
+    label: drive && drive.getAttribute('aria-label'),
+    currentColor: paint.length > 0 && paint.every((v) => v.indexOf('currentColor') !== -1),
+    paint,
+    filter: style && style.filter,
+    color: style && style.color,
+    driveColor: driveStyle && driveStyle.color,
+    sameFrame: !!(style && driveStyle && style.borderRadius === driveStyle.borderRadius && style.backgroundColor === driveStyle.backgroundColor),
+    iconSize: driveSvg && svg ? [svg.getBoundingClientRect().width, driveSvg.getBoundingClientRect().width] : [],
+    buttonSize: [updatesBox.width, driveBox.width]
   };
 });
 check('updates button is in the header beside Drive', header.updates && header.beside, JSON.stringify(header));
+check('updates icon is an SVG painted with currentColor', header.currentColor && header.filter === 'none' && header.color === header.driveColor, JSON.stringify(header));
+check('the two icon buttons share a frame and the same icon size', header.sameFrame && Math.abs(header.iconSize[0] - header.iconSize[1]) < 0.5 && header.iconSize[0] >= 22, JSON.stringify(header));
 check('the floating update button is gone', header.noFloat);
 check('Drive uses the cloud icon and Sign in is still available', header.cloud && /Sign in/.test(header.label || ''), JSON.stringify(header));
 
@@ -83,7 +117,11 @@ const list = await page.evaluate(() => {
 check('list thumbnails are at least 56px tall', list >= 56, String(list));
 await shot(page, 'home-dark-list-desktop');
 
+const zoomDark = await open(desk, 'dark', 3);
+await iconCrop(zoomDark, 'header-icons-dark');
 const light = await open(desk, 'light');
+const zoomLight = await open(desk, 'light', 3);
+await iconCrop(zoomLight, 'header-icons-light');
 await light.locator('[aria-label="Grid view"]').click();
 await shot(light, 'home-light-grid-desktop');
 await light.locator('[aria-label="List view"]').click();

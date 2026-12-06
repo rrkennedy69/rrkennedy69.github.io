@@ -76,8 +76,9 @@ body[data-printcad-view="start"] .pc-header-btn:focus-visible {
   color: var(--ios-text);
   background: var(--ios-field);
 }
-body[data-printcad-view="start"] .pc-header-drive {
-  color: var(--ios-accent);
+body[data-printcad-view="start"] .pc-header-drive,
+body[data-printcad-view="start"] .pc-check-updates {
+  color: var(--ios-text);
   border-color: transparent;
 }
 body[data-printcad-view="start"] .pc-header-status { color: var(--ios-sub); }
@@ -327,22 +328,40 @@ body[data-printcad-view="start"] .install-app-hint-button {
   border-color: transparent !important;
   border-radius: 10px;
 }
-body[data-printcad-view="start"] .pc-header-drive,
-body[data-printcad-view="start"] .pc-check-updates {
+html[data-theme] body[data-printcad-view="start"] .dashboard-topbar .pc-header-drive,
+html[data-theme] body[data-printcad-view="start"] .dashboard-topbar .pc-check-updates {
   position: relative;
-  width: 32px;
-  height: 32px;
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
   padding: 0;
+  color: var(--ios-text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  filter: none;
 }
-body[data-printcad-view="start"] .pc-header-drive svg,
-body[data-printcad-view="start"] .pc-check-updates svg {
-  width: 22px;
-  height: 22px;
+html[data-theme] body[data-printcad-view="start"] .dashboard-topbar .pc-header-drive:hover,
+html[data-theme] body[data-printcad-view="start"] .dashboard-topbar .pc-header-drive:focus-visible,
+html[data-theme] body[data-printcad-view="start"] .dashboard-topbar .pc-check-updates:hover,
+html[data-theme] body[data-printcad-view="start"] .dashboard-topbar .pc-check-updates:focus-visible {
+  color: var(--ios-text);
+  background: var(--ios-field);
+  border-color: transparent;
+  filter: none;
+}
+html[data-theme] body[data-printcad-view="start"] .dashboard-topbar .pc-header-drive svg,
+html[data-theme] body[data-printcad-view="start"] .dashboard-topbar .pc-check-updates svg {
+  width: 24px;
+  height: 24px;
   display: block;
+  overflow: visible;
+  shape-rendering: geometricPrecision;
+  filter: none;
 }
-body[data-printcad-view="start"] .pc-drive-arrows { stroke: var(--ios-bg); }
 body[data-printcad-view="start"] .pc-header-drive.is-syncing .pc-drive-arrows {
-  transform-origin: 12px 12px;
+  transform-box: fill-box;
+  transform-origin: center;
   animation: pc-drive-spin .9s linear infinite;
 }
 body[data-printcad-view="start"] .pc-header-drive::after {
