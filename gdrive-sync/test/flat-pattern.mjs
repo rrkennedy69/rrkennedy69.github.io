@@ -23,6 +23,26 @@ function lengths(svg) {
 function hasLen(list, want) {
   return list.some((n) => Math.abs(n - want) < 0.15);
 }
+function svgAxis(svg) {
+  const cut = svg.split('id="tabs"')[0];
+  const pts = [];
+  let tilted = 0, straight = 0;
+  for (const d of cut.matchAll(/\bd="([^"]+)"/g)) {
+    const n = d[1].match(/-?\d+(?:\.\d+)?/g).map(Number);
+    for (let i = 0; i + 1 < n.length; i += 2) pts.push([n[i], n[i + 1]]);
+    for (let i = 2; i + 1 < n.length; i += 2) {
+      const dx = n[i] - n[i - 2], dy = n[i + 1] - n[i - 1], L = Math.hypot(dx, dy);
+      if (L < 8) continue;
+      let a = Math.abs(Math.atan2(dy, dx) * 180 / Math.PI) % 180;
+      const off = Math.min(a, Math.abs(a - 90), 180 - a);
+      if (off > 3) tilted++; else straight++;
+    }
+  }
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+  const short = Math.min(w, h), long = Math.max(w, h);
+  return { ok: tilted === 0 && short >= 58 && short <= 78 && long >= 78 && long <= 100 && long - short > 12, w, h, tilted, straight };
+}
 
 const browser = await chromium.launch({
   executablePath: '/usr/bin/google-chrome', headless: true,
@@ -66,6 +86,13 @@ const del = order.indexOf('deleteFace'), flat = order.indexOf('flatPattern');
 check('Flat pattern sits after Delete face in Modify', del >= 0 && flat === del + 1, order.join(','));
 const tip = await page.locator('[data-layerling-tool="flatPattern"]').getAttribute('title');
 check('the button tooltip names the tool', tip === 'Generate Flat Pattern', tip);
+const icon = await page.evaluate(() => {
+  const svg = document.querySelector('[data-layerling-tool="flatPattern"] svg');
+  const stroke = svg && (svg.getAttribute('stroke') || '');
+  const dashed = [...svg.querySelectorAll('path')].some((p) => p.getAttribute('stroke-dasharray'));
+  return { stroke, dashed };
+});
+check('the ribbon icon is a currentColor stroke net', icon.stroke === 'currentColor' && icon.dashed, JSON.stringify(icon));
 const noise = (e) => e.includes('Minified React error #418') || e.includes('window is not defined');
 check('editor load has no page errors', page._errors.filter((e) => !noise(e)).length === 0, page._errors.filter((e) => !noise(e)).join(' | '));
 
@@ -97,6 +124,17 @@ const size = await page.evaluate(() => {
 });
 const segs = lengths(svg);
 check('cut and fold lengths match the box', hasLen(segs, size.w) && hasLen(segs, size.h) && hasLen(segs, size.d), JSON.stringify(size));
+const aligned = svgAxis(svg);
+check('the 20 mm box net is axis-aligned, about 80 by 60 mm plus tabs', aligned.ok, JSON.stringify(aligned));
+const footer = await page.evaluate(() => {
+  const panel = document.querySelector('.pc-flat-panel').getBoundingClientRect();
+  const buttons = [...document.querySelectorAll('.pc-flat-panel .export-dialog-footer [data-export]')].map((n) => {
+    const r = n.getBoundingClientRect();
+    return { label: n.textContent, h: r.height, inside: r.top >= panel.top - 1 && r.bottom <= panel.bottom + 1 && r.left >= panel.left - 1 && r.right <= panel.right + 1 };
+  });
+  return { buttons };
+});
+check('export buttons sit inside the panel footer', footer.buttons.length === 2 && footer.buttons.every((b) => b.inside && b.h >= 30), JSON.stringify(footer));
 
 await page.locator('.pc-flat-panel [data-face="0"]').check();
 await page.locator('.pc-flat-panel [data-face="1"]').check();
