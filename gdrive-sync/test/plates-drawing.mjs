@@ -1,9 +1,21 @@
 /** Export selected plates, and a dimensioned drawing of the selection. Desktop Chromium and an iPad-sized viewport. */
 import { createRequire } from 'module';
+import { execFileSync } from 'child_process';
 import { mkdir, readFile, writeFile } from 'fs/promises';
 const require = createRequire('/tmp/pw/package.json');
 const { chromium } = require('playwright-core');
 const BASE = 'http://127.0.0.1:8765/';
+
+async function buttonsInside(page) {
+  const box = await page.evaluate(() => {
+    const panel = document.querySelector('[data-testid="export-plates-panel"]').getBoundingClientRect();
+    const all = document.querySelector('[data-role="all"]').getBoundingClientRect();
+    const none = document.querySelector('[data-role="none"]').getBoundingClientRect();
+    const inside = (r) => r.width > 40 && r.left >= panel.left - 1 && r.right <= panel.right + 1 && r.top >= panel.top - 1 && r.bottom <= panel.bottom + 1;
+    return { ok: inside(all) && inside(none), all: { x: all.x, y: all.y }, panel: { x: panel.x, y: panel.y, w: panel.width } };
+  });
+  return box.ok;
+}
 
 function check(name, ok, detail) {
   console.log((ok ? 'PASS' : 'FAIL') + ' ' + name + (detail ? ' — ' + detail : ''));
@@ -88,6 +100,40 @@ check('drawing switches to inches', sheetIn.includes('>' + inches + '<'), inches
 check('hidden lines toggle removes dashes', !sheetIn.includes('data-kind="hidden"') || sheetMm.includes('data-kind="hidden"'));
 check('title block names the unit', sheetIn.includes('inch'));
 await page.screenshot({ path: 'docs/shots/plates-drawing/drawing-inches.png' });
+await page.locator('[data-detail="unitSuffix"]').check();
+await page.locator('[data-detail="unit"]').selectOption('mm');
+await page.locator('[data-detail="hidden"]').check();
+await page.locator('[data-detail="balloons"]').check();
+await page.locator('[data-detail="flatness"]').check();
+await page.waitForTimeout(250);
+const suffMm = await page.locator('[data-testid="drawing-sheet"]').innerHTML();
+check('sheet suffix millimetres', suffMm.includes('>20 mm<') && suffMm.includes('>0.1 mm<'));
+await page.locator('[data-testid="drawing-panel"]').screenshot({ path: '/tmp/units-mm.png' });
+await page.locator('[data-detail="unit"]').selectOption('in');
+await page.waitForTimeout(250);
+const suffIn = await page.locator('[data-testid="drawing-sheet"]').innerHTML();
+check('sheet suffix inches', suffIn.includes('>0.787 in<') && suffIn.includes('>0.004 in<'));
+await page.locator('[data-testid="drawing-panel"]').screenshot({ path: '/tmp/units-in.png' });
+const [suffSvg] = await Promise.all([
+  page.waitForEvent('download'),
+  page.locator('[data-role="svg"]').click()
+]);
+check('svg keeps the unit suffix', (await readFile(await suffSvg.path(), 'utf8')).includes('0.787 in'));
+const [suffPdf] = await Promise.all([
+  page.waitForEvent('download'),
+  page.locator('[data-role="pdf"]').click()
+]);
+check('pdf keeps the unit suffix', (await readFile(await suffPdf.path())).toString('latin1').includes('0.787 in'));
+execFileSync('python3', ['-c', `
+from PIL import Image
+a = Image.open('/tmp/units-mm.png')
+b = Image.open('/tmp/units-in.png')
+w = max(a.width, b.width)
+out = Image.new('RGB', (w, a.height + b.height + 12), (255, 255, 255))
+out.paste(a, (0, 0))
+out.paste(b, (0, a.height + 12))
+out.save('docs/shots/plates-drawing/drawing-units-suffix.png')
+`]);
 
 const [svgDownload] = await Promise.all([
   page.waitForEvent('download'),
@@ -107,7 +153,7 @@ await page.locator('[data-role="none"]').click();
 check('export disabled with nothing ticked', await page.locator('[data-testid="plate-export-go"]').isDisabled());
 await page.locator('[data-role="all"]').click();
 check('export enabled when a plate is ticked', await page.locator('[data-testid="plate-export-go"]').isEnabled());
-await page.screenshot({ path: 'docs/shots/plates-drawing/plate-picker.png' });
+check('select buttons sit inside the panel', await buttonsInside(page));
 
 const [stlDownload] = await Promise.all([
   page.waitForEvent('download'),
@@ -128,6 +174,8 @@ await page.locator('[data-testid="export-plates-button"]').click();
 await page.waitForTimeout(200);
 rows = await page.locator('.pc-plate-row').allTextContents();
 check('second plate is listed', rows.some((t) => /Plate 2 — 0 objects/.test(t)) && rows.some((t) => /Plate 1 — 2 objects/.test(t)), rows.join(' | '));
+check('select buttons stay inside with two plates', await buttonsInside(page));
+await page.screenshot({ path: 'docs/shots/plates-drawing/plate-picker.png' });
 await page.locator('[data-testid="export-plates-panel"] [data-role="close"]').click();
 
 const moved = await page.evaluate(() => {
@@ -173,6 +221,12 @@ const ipad = await editor({ width: 1024, height: 768 }, {
   hasTouch: true, isMobile: true
 });
 await addShape(ipad, 'Box');
+await ipad.locator('[data-layerling-tool="add-plate"]').click();
+await ipad.waitForTimeout(200);
+await ipad.locator('[data-testid="export-plates-button"]').click();
+await ipad.waitForSelector('[data-testid="export-plates-panel"]:not([hidden])');
+check('iPad select buttons sit inside the panel', await buttonsInside(ipad));
+await ipad.locator('[data-testid="export-plates-panel"] [data-role="close"]').click();
 await ipad.locator('[data-layerling-tool="dimDrawing"]').click();
 await ipad.waitForSelector('[data-testid="drawing-sheet"]', { timeout: 15000 });
 const ipadBox = await ipad.locator('.pc-draw-overlay').boundingBox();

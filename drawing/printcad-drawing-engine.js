@@ -204,14 +204,16 @@
   }
 
   function fmtNumber(mm, opt) {
+    var text;
     if (opt.unit === "in") {
       var inch = mm / 25.4;
-      if (opt.fractions) return fractionInch(inch);
-      return inch.toFixed(3);
+      text = opt.fractions ? fractionInch(inch) : inch.toFixed(3);
+    } else {
+      var r = Math.round(mm * 10) / 10;
+      text = Math.abs(r - Math.round(r)) < 0.05 ? String(Math.round(r)) : r.toFixed(1);
     }
-    var r = Math.round(mm * 10) / 10;
-    if (Math.abs(r - Math.round(r)) < 0.05) return String(Math.round(r));
-    return r.toFixed(1);
+    if (opt.unitSuffix) text += opt.unit === "in" ? " in" : " mm";
+    return text;
   }
 
   function fractionInch(inch) {

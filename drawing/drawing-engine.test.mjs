@@ -42,6 +42,12 @@ check('svg sheet', cube.svg.includes('data-testid="drawing-sheet"') && cube.svg.
 
 const inches = generate([box(-10, 0, -10, 10, 20, 10)], Object.assign({}, base, { unit: 'in' }));
 check('inch 0.787', inches.texts.includes('0.787'), inches.texts.filter((t) => t.includes('.')).slice(0, 8).join(' '));
+const suffMm = generate([box(-10, 0, -10, 10, 20, 10)], Object.assign({}, base, { unitSuffix: true }));
+check('mm suffix', suffMm.texts.includes('20 mm') && !suffMm.texts.includes('20 mm mm'));
+const suffIn = generate([box(-10, 0, -10, 10, 20, 10)], Object.assign({}, base, { unit: 'in', unitSuffix: true }));
+check('inch suffix', suffIn.texts.includes('0.787 in'));
+const suffFlat = generate([box(-10, 0, -10, 10, 20, 10)], Object.assign({}, base, { unit: 'in', unitSuffix: true }));
+check('flatness follows the unit', suffFlat.texts.includes('0.004 in'));
 const frac = generate([box(0, 0, 0, 25.4, 12.7, 6.35)], Object.assign({}, base, { unit: 'in', fractions: true }));
 check('inch fractions', frac.texts.includes('1') && frac.texts.includes('1/2'), frac.texts.join(' | '));
 
@@ -61,6 +67,10 @@ const holes = [box(-40, 0, -30, 40, 6, 30)];
 [[-20, -12], [-20, 12], [20, -12], [20, 12]].forEach(([x, z]) => holes.push(cylinder(x, z, 4.5, 0, 6)));
 const holed = generate(holes, base);
 check('four holes', holed.texts.some((t) => t.replace(/\s/g, '') === '4×ø9' || t === '4× ø9'), holed.texts.filter((t) => t.includes('ø') || t.includes('×')).join(','));
+const holedSuff = generate(holes, Object.assign({}, base, { unitSuffix: true, balloons: false, datums: false, flatness: false }));
+check('callout suffix', holedSuff.texts.includes('4× ø9 mm'), holedSuff.texts.filter((t) => t.includes('ø')).join(','));
+const fracSuff = generate([box(0, 0, 0, 19.05, 25.4, 10)], Object.assign({}, base, { unit: 'in', fractions: true, unitSuffix: true, balloons: false, datums: false, flatness: false }));
+check('fraction suffix', fracSuff.texts.includes('3/4 in') && fracSuff.texts.includes('1 in'), fracSuff.texts.join(' | '));
 
 const frontOnly = generate([box(0, 0, 0, 20, 10, 30)], Object.assign({}, base, { views: { top: false, front: true, right: false, iso: false }, datums: false, flatness: false, balloons: false }));
 check('one view', frontOnly.texts.includes('FRONT') && !frontOnly.texts.includes('TOP') && !frontOnly.texts.includes('RIGHT'));

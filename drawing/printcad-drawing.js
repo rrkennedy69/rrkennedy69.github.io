@@ -3,7 +3,7 @@
   var enginePromise = null;
   var state = {
     top: true, front: true, right: true, iso: false,
-    hidden: true, centerlines: true, overall: true, features: true, callouts: true,
+    hidden: true, centerlines: true, overall: true, features: true, callouts: true, unitSuffix: false,
     datums: true, balloons: true, flatness: true, title: true,
     unit: "mm", fractions: false, paper: "a4", orientation: "landscape"
   };
@@ -67,7 +67,7 @@
       last = engine.generate(meshes, {
         views: { top: state.top, front: state.front, right: state.right, iso: state.iso },
         hidden: state.hidden, centerlines: state.centerlines, overall: state.overall,
-        features: state.features, callouts: state.callouts, datums: state.datums,
+        features: state.features, callouts: state.callouts, unitSuffix: state.unitSuffix, datums: state.datums,
         balloons: state.balloons, flatness: state.flatness, title: state.title,
         unit: state.unit, fractions: state.fractions, paper: state.paper,
         orientation: state.orientation, name: name,
@@ -116,7 +116,7 @@
       + '</fieldset><fieldset><legend>Details</legend>'
       + box("hidden", "Hidden lines") + box("centerlines", "Centrelines")
       + box("overall", "Overall dimensions") + box("features", "Feature and hole dimensions")
-      + box("callouts", "Hole callouts") + box("datums", "Datum boxes")
+      + box("callouts", "Hole callouts") + box("unitSuffix", "Show units on dimensions") + box("datums", "Datum boxes")
       + box("balloons", "Balloons") + box("flatness", "Flatness frame")
       + box("title", "Title block")
       + '</fieldset><fieldset><legend>Sheet</legend>'
