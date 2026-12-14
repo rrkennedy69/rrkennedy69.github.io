@@ -195,7 +195,7 @@ export function buildNet(m: Mesh, raw: RawIsland[], o: NetOptions): Net {
     isl.cuts = chain(segs[i].filter(([a, b]) => !tabbed.has(cutEdgeKey(i, a, b))).map(s => [s[0], s[1]]));
     const pts: number[] = []; isl.tri.forEach(p => pts.push(...p)); isl.tabs.forEach(t => t.forEach(q => pts.push(q[0], q[1])));
     isl.hull = convexHull(pts); const bb = bboxOf(pts); isl.c = [(bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2];
-    isl.rot = bestRotation(isl.hull, isl.c);
+    isl.rot = islandRotation(isl);
   });
   const net: Net = { islands, failedKeys, flatCuts, pairs: n, tabsPlaced: placedTabs, tabsSkipped: skipped, scale: s };
   arrange(net, o);
@@ -276,13 +276,33 @@ export function chain(polys: Pt[][]): Pt[][] {
   }
   return out;
 }
-function bestRotation(hull: Pt[], c: Pt): number {
+/** Minimum-area bounding rectangle: for a convex hull one side lies on a hull edge (rotating calipers). */
+function minAreaRotation(hull: Pt[], c: Pt): number {
   let best = 0, bestA = Infinity;
   const cands = new Set<number>([0]);
   for (let i = 0; i < hull.length; i++) { const a = hull[i], b = hull[(i + 1) % hull.length]; cands.add(-Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI); }
-  for (const r of cands) { const [w, h] = rotBox(hull, c, r); const area = w * h + (h > w ? 1e-9 : 0); if (area < bestA - 1e-6) { bestA = area; best = r; } }
-  const [w, h] = rotBox(hull, c, best); if (h > w) best += 90;
+  for (const r of cands) { const [w, h] = rotBox(hull, c, r); const area = w * h; if (area < bestA - 1e-6) { bestA = area; best = r; } }
   return ((best % 360) + 360) % 360;
+}
+function longestStraightAngle(isl: Island): number {
+  let bestL = 0, best = 0;
+  const consider = (a: Pt, b: Pt) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+    if (L > bestL + 1e-6) { bestL = L; best = Math.atan2(dy, dx); }
+  };
+  for (const c of isl.cuts) for (let i = 1; i < c.length; i++) consider(c[i - 1], c[i]);
+  for (const f of isl.folds) if (f.kind !== 'tab') consider(f.a, f.b);
+  return best;
+}
+/** Caliper orientation, then snap so the longest cut or fold is horizontal or vertical. */
+function islandRotation(isl: Island): number {
+  const caliper = minAreaRotation(isl.hull, isl.c);
+  const edge = longestStraightAngle(isl) * 180 / Math.PI;
+  const horiz = -edge, vert = horiz + 90;
+  const norm = (a: number) => ((a % 360) + 360) % 360;
+  const dist = (a: number, b: number) => { let d = Math.abs(norm(a) - norm(b)) % 360; if (d > 180) d = 360 - d; return d; };
+  const pick = dist(horiz, caliper) <= dist(vert, caliper) ? horiz : vert;
+  return norm(pick);
 }
 function rotBox(hull: Pt[], c: Pt, r: number): [number, number, number, number, number, number] {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
