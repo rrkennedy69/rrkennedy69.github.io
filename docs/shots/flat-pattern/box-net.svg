@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="210mm" height="297mm" viewBox="0 0 210 297">
+  <title>Untitled design 1 net</title>
+  <desc>Net Forge unfold of Untitled design 1; scale 1 mm per model unit; 1 piece(s); red = cut, blue = score/fold, green = glue tabs (cut), black = edge numbers</desc>
+  <g id="cut" inkscape:label="Cut" inkscape:groupmode="layer" fill="none" stroke="#FF0000" stroke-width="0.1">
+    <path d="M33.3083 42.7466L38.2758 62.1198"/>
+    <path d="M52.6816 37.779L72.0548 32.8115L91.4281 27.844L86.4606 8.4708"/>
+    <path d="M28.3408 23.3733L23.3733 4L4 8.9675L8.9675 28.3408"/>
+  </g>
+  <g id="score" inkscape:label="Score" inkscape:groupmode="layer" fill="none" stroke="#0000FF" stroke-width="0.1" stroke-dasharray="2 1">
+    <path d="M33.3083 42.7466L52.6816 37.779"/>
+    <path d="M28.3408 23.3733L33.3083 42.7466"/>
+    <path d="M52.6816 37.779L47.7141 18.4058"/>
+    <path d="M28.3408 23.3733L8.9675 28.3408"/>
+    <path d="M67.0873 13.4383L72.0548 32.8115"/>
+    <path d="M47.7141 18.4058L28.3408 23.3733"/>
+    <path d="M13.935 47.7141L33.3083 42.7466"/>
+    <path d="M8.9675 28.3408L13.935 47.7141"/>
+    <path d="M57.6491 57.1523L52.6816 37.779"/>
+    <path d="M38.2758 62.1198L57.6491 57.1523"/>
+    <path d="M67.0873 13.4383L47.7141 18.4058"/>
+    <path d="M86.4606 8.4708L67.0873 13.4383"/>
+  </g>
+  <g id="tabs" inkscape:label="Tabs" inkscape:groupmode="layer" fill="none" stroke="#00A000" stroke-width="0.1">
+    <path d="M47.7141 18.4058L40.993 13.935L32.0813 16.2201L28.3408 23.3733"/>
+    <path d="M13.935 47.7141L20.6561 52.1848L29.5678 49.8998L33.3083 42.7466"/>
+    <path d="M8.9675 28.3408L4.4968 35.0618L6.7818 43.9735L13.935 47.7141"/>
+    <path d="M57.6491 57.1523L62.1198 50.4313L59.8348 41.5196L52.6816 37.779"/>
+    <path d="M38.2758 62.1198L44.9968 66.5906L53.9085 64.3055L57.6491 57.1523"/>
+    <path d="M67.0873 13.4383L60.3663 8.9675L51.4546 11.2526L47.7141 18.4058"/>
+    <path d="M86.4606 8.4708L79.7396 4L70.8279 6.2851L67.0873 13.4383"/>
+  </g>
+  <g id="labels" inkscape:label="Labels" inkscape:groupmode="layer" fill="#000000" stroke="none" font-family="Arial, Helvetica, sans-serif">
+    <text x="38.6484" y="23.3112" transform="rotate(165.6186 38.6484 23.3112)" font-size="3" text-anchor="middle" dominant-baseline="central">1</text>
+    <text x="23.4354" y="14.3076" transform="rotate(255.6186 23.4354 14.3076)" font-size="3" text-anchor="middle" dominant-baseline="central">1</text>
+    <text x="23.0007" y="42.8086" transform="rotate(345.6186 23.0007 42.8086)" font-size="3" text-anchor="middle" dominant-baseline="central">2</text>
+    <text x="38.2137" y="51.8123" transform="rotate(75.6186 38.2137 51.8123)" font-size="3" text-anchor="middle" dominant-baseline="central">2</text>
+    <text x="13.8729" y="37.4065" transform="rotate(75.6186 13.8729 37.4065)" font-size="3" text-anchor="middle" dominant-baseline="central">3</text>
+    <text x="86.5227" y="18.7783" transform="rotate(255.6186 86.5227 18.7783)" font-size="3" text-anchor="middle" dominant-baseline="central">3</text>
+    <text x="52.7437" y="48.0866" transform="rotate(255.6186 52.7437 48.0866)" font-size="3" text-anchor="middle" dominant-baseline="central">4</text>
+    <text x="61.7473" y="32.8736" transform="rotate(345.6186 61.7473 32.8736)" font-size="3" text-anchor="middle" dominant-baseline="central">4</text>
+    <text x="47.3415" y="57.2144" transform="rotate(345.6186 47.3415 57.2144)" font-size="3" text-anchor="middle" dominant-baseline="central">5</text>
+    <text x="81.1205" y="27.9061" transform="rotate(345.6186 81.1205 27.9061)" font-size="3" text-anchor="middle" dominant-baseline="central">5</text>
+    <text x="58.0216" y="18.3437" transform="rotate(165.6186 58.0216 18.3437)" font-size="3" text-anchor="middle" dominant-baseline="central">6</text>
+    <text x="14.3076" y="8.9054" transform="rotate(165.6186 14.3076 8.9054)" font-size="3" text-anchor="middle" dominant-baseline="central">6</text>
+    <text x="77.3949" y="13.3762" transform="rotate(165.6186 77.3949 13.3762)" font-size="3" text-anchor="middle" dominant-baseline="central">7</text>
+    <text x="8.9054" y="18.0332" transform="rotate(75.6186 8.9054 18.0332)" font-size="3" text-anchor="middle" dominant-baseline="central">7</text>
+  </g>
+</svg>
