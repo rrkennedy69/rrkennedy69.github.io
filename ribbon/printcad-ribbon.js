@@ -1,0 +1,491 @@
+/* Word-style ribbon over the existing editor toolbar. Buttons stay in place; only visibility, order and chrome change. */
+(function () {
+  var TABS = [
+    { id: "home", label: "Home" },
+    { id: "create", label: "Create" },
+    { id: "modify", label: "Modify" },
+    { id: "arrange", label: "Arrange" },
+    { id: "export", label: "Export" },
+    { id: "view", label: "View" }
+  ];
+  var LISTS = {
+    home: ["home-dash", "paste", "copy", "duplicate", "delete", "|", "undo", "redo", "history", "|", "add-shape", "|", "outliner", "toggle-hidden", "visibility-options", "|", "group", "bundle", "ungroup", "|", "command-search", "guide", "shortcuts", "interactive-help", "ai"],
+    create: ["add-shape", "|", "shape:Box", "shape:Rounded Box", "shape:Cylinder", "shape:Sphere", "shape:Cone", "shape:Torus", "|", "sketch-mode", "loftSketches", "|", "shape:Counterbore", "shape:Countersink", "shape:Thread", "shape:Spring", "|", "shape:Text", "shape:Name tag", "shape:Icon tag", "shape:QR code", "|", "note", "import"],
+    modify: ["mirror", "pivot", "array", "holePattern", "|", "faceTool", "split", "flexi", "cookieCutter", "|", "chamfer", "fillet", "|", "hollow", "offset", "deleteFace", "|", "flatPattern", "dimDrawing", "|", "simplify", "surfaceTexture"],
+    arrange: ["align", "snap", "drop", "layFlat", "mateFaces", "center", "|", "group", "bundle", "ungroup", "|", "intersect", "cutOut", "hull", "intersect-preview"],
+    export: ["import", "export", "exportPlates", "attachments", "|", "flatPattern", "dimDrawing", "|", "slice", "layers", "bambu", "|", "note"],
+    view: ["outliner", "toggle-hidden", "visibility-options", "|", "collision", "gravity", "add-plate", "|", "fullscreen", "|", "settings"]
+  };
+  var NAMES = {
+    "home-dash": "Dashboard",
+    "add-shape": "Add shape",
+    outliner: "Object list",
+    "toggle-hidden": "Hide selected",
+    "visibility-options": "",
+    "command-search": "Search",
+    guide: "Guide",
+    shortcuts: "Shortcuts",
+    "interactive-help": "Help",
+    ai: "AI",
+    pivot: "Pivot",
+    array: "Pattern",
+    holePattern: "Hole pattern",
+    faceTool: "Face",
+    flexi: "Flexi joints",
+    cookieCutter: "Cookie cutter",
+    deleteFace: "Delete face",
+    flatPattern: "Flat pattern",
+    dimDrawing: "Drawing",
+    simplify: "Simplify",
+    surfaceTexture: "Texture",
+    snap: "Snap to grid",
+    drop: "Drop",
+    layFlat: "Lay flat",
+    mateFaces: "Align faces",
+    center: "Center",
+    intersect: "Intersect",
+    cutOut: "Cut out",
+    "intersect-preview": "Common part",
+    exportPlates: "Plates",
+    slice: "Slice",
+    layers: "Layers",
+    bambu: "To Bambu",
+    "add-plate": "Add plate",
+    fullscreen: "Full screen",
+    settings: "Settings",
+    loftSketches: "Loft sketches",
+    "sketch-mode": "Sketch"
+  };
+  var TAB_KEY = "printcaddy.ribbonTab";
+  var COLLAPSE_KEY = "printcaddy.ribbonCollapsed";
+  var tab = "home";
+  var collapsed = false;
+  try {
+    var saved = localStorage.getItem(TAB_KEY);
+    if (LISTS[saved]) tab = saved;
+    collapsed = localStorage.getItem(COLLAPSE_KEY) === "1";
+  } catch (e) {}
+
+  function svg(body) {
+    return '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + body + "</svg>";
+  }
+  var SHAPE_ICON = {
+    Box: svg("<rect x='4' y='4' width='16' height='16'/>"),
+    "Rounded Box": svg("<rect x='4' y='4' width='16' height='16' rx='4'/>"),
+    Cylinder: svg("<ellipse cx='12' cy='6' rx='7' ry='3'/><path d='M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6'/>"),
+    Sphere: svg("<circle cx='12' cy='12' r='8'/><ellipse cx='12' cy='12' rx='8' ry='3'/>"),
+    Cone: svg("<ellipse cx='12' cy='18' rx='7' ry='2.5'/><path d='M5 18 L12 4 L19 18'/>"),
+    Torus: svg("<ellipse cx='12' cy='12' rx='8' ry='3.2'/><ellipse cx='12' cy='12' rx='3' ry='1.2'/>"),
+    Counterbore: svg("<circle cx='12' cy='12' r='4'/><circle cx='12' cy='12' r='8'/>"),
+    Countersink: svg("<path d='M4 16 L12 6 L20 16'/><path d='M8 16h8'/>"),
+    Thread: svg("<path d='M8 4h8M7 8h10M8 12h8M7 16h10M8 20h8'/>"),
+    Spring: svg("<path d='M8 4c6 2 6 4 0 6s-6 4 0 6 6 4 0 6'/>"),
+    Text: svg("<path d='M5 6h14M12 6v12M8 18h8'/>"),
+    "Name tag": svg("<rect x='3' y='7' width='18' height='12' rx='2'/><path d='M8 7v-2h8v2'/>"),
+    "Icon tag": svg("<rect x='4' y='4' width='16' height='16' rx='2'/><circle cx='12' cy='12' r='3'/>"),
+    "QR code": svg("<path d='M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z'/>")
+  };
+  var SKETCH_ICON = svg("<path d='M4 16l8-8 4 4-8 8H4v-4z'/><path d='M12 8l3-3 4 4-3 3'/>");
+
+  function keyOf(btn) {
+    var id = btn.getAttribute("data-layerling-tool");
+    if (id === "exportPlates") return "exportPlates";
+    if (id) return id;
+    var label = (btn.getAttribute("aria-label") || "").trim();
+    var map = {
+      "Add shape": "add-shape",
+      "Visibility options": "visibility-options",
+      "Note": "note",
+      "Import": "import",
+      "Export": "export",
+      "Attachments": "attachments",
+      "Slice": "slice",
+      "Layer view": "layers",
+      "Send to Bambu Studio": "bambu",
+      "AI helper": "ai",
+      "Workspace settings": "settings",
+      "Quick guide": "guide",
+      "Keyboard shortcuts": "shortcuts",
+      "Home dashboard": "home-dash"
+    };
+    return map[label] || "";
+  }
+
+  function plan(mode) {
+    var order = {};
+    var group = {};
+    var used = {};
+    TABS.forEach(function (t) {
+      var g = 0, n = 0;
+      (LISTS[t.id] || []).forEach(function (item) {
+        if (item === "|") { g++; return; }
+        if (!order[item]) order[item] = {};
+        order[item][t.id] = n++;
+        group[item] = group[item] || {};
+        group[item][t.id] = g;
+        used[item] = true;
+      });
+    });
+    return { order: order, group: group, used: used };
+  }
+
+  function buttons(mode) {
+    return Array.prototype.slice.call(mode.querySelectorAll("button")).filter(function (btn) {
+      if (btn.closest(".pc-ribbon-tabs, .pc-ribbon-more-menu, .shape-menu-dropdown, .visibility-dropdown")) return false;
+      if (btn.classList.contains("pc-ribbon-extra") || btn.classList.contains("pc-ribbon-more")) return false;
+      return btn.classList.contains("toolbar-icon") || btn.classList.contains("action-icon-button") || btn.classList.contains("shape-menu-trigger");
+    });
+  }
+
+  function ensureExtras(mode) {
+    var host = mode.querySelector(".pc-ribbon-extras");
+    if (!host) {
+      host = document.createElement("div");
+      host.className = "pc-ribbon-extras";
+      mode.appendChild(host);
+    }
+    if (host.childElementCount) return host;
+    function add(key, label, icon, onClick) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "toolbar-icon pc-ribbon-extra";
+      btn.dataset.pcKey = key;
+      btn.setAttribute("aria-label", label);
+      btn.innerHTML = icon + '<span class="toolbar-short-label">' + label + "</span>";
+      btn.addEventListener("click", onClick);
+      host.appendChild(btn);
+    }
+    Object.keys(SHAPE_ICON).forEach(function (name) {
+      add("shape:" + name, name, SHAPE_ICON[name], function () { pickShape(name); });
+    });
+    add("sketch-mode", "Sketch", SKETCH_ICON, function () {
+      var tabs = document.querySelectorAll(".toolbar-workspace-tabs button");
+      if (tabs[1] && !tabs[1].disabled) tabs[1].click();
+    });
+    return host;
+  }
+
+  function pickShape(name) {
+    var trigger = document.querySelector(".toolbar-mode-content .shape-menu-trigger");
+    if (!trigger) return;
+    document.documentElement.setAttribute("data-pc-shape-quiet", "1");
+    if (!document.querySelector(".shape-menu-dropdown")) trigger.click();
+    var tries = 0;
+    var timer = setInterval(function () {
+      var item = Array.prototype.slice.call(document.querySelectorAll(".shape-menu-item")).filter(function (b) {
+        return (b.getAttribute("aria-label") || "").trim() === name;
+      })[0];
+      tries++;
+      if (item) {
+        clearInterval(timer);
+        item.click();
+        document.documentElement.removeAttribute("data-pc-shape-quiet");
+      } else if (tries > 20) {
+        clearInterval(timer);
+        document.documentElement.removeAttribute("data-pc-shape-quiet");
+        if (document.querySelector(".shape-menu-dropdown")) trigger.click();
+      }
+    }, 40);
+  }
+
+  function ensureChrome(mode) {
+    var bar = mode.parentElement;
+    if (!bar) return;
+    var tabs = bar.querySelector(".pc-ribbon-tabs");
+    if (!tabs) {
+      tabs = document.createElement("div");
+      tabs.className = "pc-ribbon-tabs";
+      tabs.setAttribute("role", "tablist");
+      tabs.setAttribute("aria-label", "Ribbon");
+      TABS.forEach(function (t) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "pc-ribbon-tab";
+        b.dataset.pcTab = t.id;
+        b.setAttribute("role", "tab");
+        b.textContent = t.label;
+        b.addEventListener("click", function () { setTab(t.id); });
+        tabs.appendChild(b);
+      });
+      var chevron = document.createElement("button");
+      chevron.type = "button";
+      chevron.className = "pc-ribbon-chevron";
+      chevron.innerHTML = svg("<path d='M6 14l6-6 6 6'/>");
+      chevron.addEventListener("click", function () { setCollapsed(!collapsed); });
+      tabs.appendChild(chevron);
+      bar.appendChild(tabs);
+    }
+    var more = mode.querySelector(":scope > .pc-ribbon-more");
+    if (!more) {
+      more = document.createElement("button");
+      more.type = "button";
+      more.className = "toolbar-icon pc-ribbon-more";
+      more.setAttribute("aria-label", "More tools");
+      more.innerHTML = svg("<circle cx='6' cy='12' r='1.2'/><circle cx='12' cy='12' r='1.2'/><circle cx='18' cy='12' r='1.2'/>") + '<span class="toolbar-short-label">More</span>';
+      more.addEventListener("click", function (e) {
+        e.stopPropagation();
+        toggleMore(mode, more);
+      });
+      mode.appendChild(more);
+    }
+    ensureExtras(mode);
+  }
+
+  function setTab(id) {
+    if (!LISTS[id]) return;
+    tab = id;
+    try { localStorage.setItem(TAB_KEY, id); } catch (e) {}
+    apply();
+  }
+  function setCollapsed(on) {
+    collapsed = !!on;
+    try { localStorage.setItem(COLLAPSE_KEY, collapsed ? "1" : "0"); } catch (e) {}
+    apply();
+  }
+
+  function labelFor(btn, key) {
+    if (Object.prototype.hasOwnProperty.call(NAMES, key)) return NAMES[key];
+    var span = btn.querySelector(".toolbar-short-label");
+    if (span && span.textContent) return span.textContent.trim();
+    var aria = (btn.getAttribute("aria-label") || "").trim();
+    return aria.replace(/\s*\([^)]*\)\s*$/, "");
+  }
+
+  function applyLabels(btn, key) {
+    var span = btn.querySelector(".toolbar-short-label");
+    var name = Object.prototype.hasOwnProperty.call(NAMES, key) ? NAMES[key] : "";
+    if (!name && (!span || !span.textContent.trim())) name = (btn.getAttribute("aria-label") || "").replace(/\s*\([^)]*\)\s*$/, "");
+    if (!name) return;
+    if (!span) {
+      span = document.createElement("span");
+      span.className = "toolbar-short-label";
+      btn.appendChild(span);
+    }
+    if (span.dataset.pcRibbonLabel === name) return;
+    span.textContent = name;
+    span.dataset.pcRibbonLabel = name;
+  }
+
+  var placed = {};
+  function apply() {
+    var mode = document.querySelector(".toolbar-mode-content");
+    if (!mode) return;
+    document.documentElement.dataset.pcRibbon = "on";
+    var sketch = mode.classList.contains("sketch");
+    document.documentElement.dataset.pcRibbonMode = sketch ? "sketch" : "geometry";
+    document.documentElement.dataset.pcRibbonCollapsed = collapsed ? "1" : "0";
+    ensureChrome(mode);
+    var tabs = mode.parentElement.querySelector(".pc-ribbon-tabs");
+    if (tabs) {
+      tabs.hidden = sketch;
+      Array.prototype.forEach.call(tabs.querySelectorAll(".pc-ribbon-tab"), function (b) {
+        var on = b.dataset.pcTab === tab;
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      var chevron = tabs.querySelector(".pc-ribbon-chevron");
+      if (chevron) {
+        chevron.setAttribute("aria-expanded", collapsed ? "false" : "true");
+        chevron.setAttribute("aria-label", collapsed ? "Expand ribbon" : "Collapse ribbon");
+        chevron.classList.toggle("is-collapsed", collapsed);
+      }
+    }
+    var spec = plan();
+    var seen = {};
+    buttons(mode).concat(Array.prototype.slice.call(mode.querySelectorAll(".pc-ribbon-extra"))).forEach(function (btn) {
+      var key = btn.dataset.pcKey || keyOf(btn);
+      if (!key) return;
+      btn.dataset.pcKey = key;
+      applyLabels(btn, key);
+      if (sketch) {
+        var extra = btn.classList.contains("pc-ribbon-extra");
+        btn.dataset.pcOn = !extra && !collapsed ? "1" : "0";
+        btn.hidden = false;
+        btn.dataset.pcOverflow = "0";
+        btn.style.order = "";
+        btn.classList.remove("pc-ribbon-split");
+        return;
+      }
+      var show = !!(spec.order[key] && spec.order[key][tab] !== undefined) && !collapsed;
+      btn.dataset.pcOn = show ? "1" : "0";
+      btn.hidden = false;
+      btn.dataset.pcOverflow = "0";
+      if (show) {
+        btn.style.order = String(spec.order[key][tab]);
+        btn.classList.toggle("pc-ribbon-split", spec.group[key][tab] > 0 && spec.order[key][tab] === firstInGroup(spec, key));
+      } else btn.classList.remove("pc-ribbon-split");
+      if (!seen[key]) {
+        seen[key] = true;
+        var homes = [];
+        TABS.forEach(function (t) { if (spec.order[key] && spec.order[key][t.id] !== undefined) homes.push(t.id); });
+        if (!homes.length) homes = leftoverTab(btn);
+        placed[key] = { label: labelFor(btn, key), tabs: homes };
+      }
+    });
+    var more = mode.querySelector(":scope > .pc-ribbon-more");
+    if (more) {
+      more.hidden = true;
+      more.dataset.pcOn = "1";
+      more.style.order = "10000";
+    }
+    closeMore();
+    if (!sketch && !collapsed) fitOverflow(mode);
+    placeShapeMenu();
+    document.documentElement.style.setProperty("--editor-toolbar-tools-height", mode.offsetHeight + "px");
+  }
+
+  function firstInGroup(spec, key) {
+    var g = spec.group[key][tab];
+    var best = spec.order[key][tab];
+    Object.keys(spec.order).forEach(function (other) {
+      if (!spec.group[other] || spec.group[other][tab] !== g) return;
+      if (spec.order[other][tab] < best) best = spec.order[other][tab];
+    });
+    return best;
+  }
+
+  function leftoverTab(btn) {
+    var section = btn.closest(".toolbar-section");
+    var g = section ? section.getAttribute("data-group") : "";
+    var id = { home: "home", clipboard: "home", history: "home", shapes: "create", visibility: "view", combine: "arrange", modify: "modify", arrange: "arrange", manage: "export", help: "home" }[g] || "view";
+    return [id];
+  }
+
+  function fitOverflow(mode) {
+    var more = mode.querySelector(":scope > .pc-ribbon-more");
+    var items = Array.prototype.slice.call(mode.querySelectorAll('[data-pc-on="1"]')).filter(function (b) {
+      return !b.classList.contains("pc-ribbon-more");
+    });
+    items.forEach(function (b) { b.dataset.pcOverflow = "0"; });
+    if (more) { more.hidden = true; more.dataset.pcOverflow = "0"; }
+    items.sort(function (a, b) { return (parseInt(a.style.order, 10) || 0) - (parseInt(b.style.order, 10) || 0); });
+    function past() {
+      var limit = mode.getBoundingClientRect().right - 6;
+      var over = items.filter(function (b) { return b.dataset.pcOverflow !== "1" && b.getBoundingClientRect().right > limit; });
+      if (more && !more.hidden && more.getBoundingClientRect().right > limit) over.push(more);
+      return over;
+    }
+    if (!past().length || !more) return;
+    more.hidden = false;
+    for (var i = items.length - 1; i >= 0 && past().length; i--) items[i].dataset.pcOverflow = "1";
+    if (!items.some(function (b) { return b.dataset.pcOverflow === "1"; })) more.hidden = true;
+  }
+
+  var moreMenu = null;
+  function toggleMore(mode, anchor) {
+    if (moreMenu) { closeMore(); return; }
+    var items = Array.prototype.slice.call(mode.querySelectorAll('[data-pc-overflow="1"]'));
+    if (!items.length) return;
+    moreMenu = document.createElement("div");
+    moreMenu.className = "pc-ribbon-more-menu";
+    moreMenu.setAttribute("role", "menu");
+    items.forEach(function (src) {
+      var item = document.createElement("button");
+      item.type = "button";
+      item.className = "pc-ribbon-more-item";
+      item.disabled = src.disabled || src.classList.contains("disabled") || src.getAttribute("aria-disabled") === "true";
+      item.textContent = labelFor(src, src.dataset.pcKey || "");
+      item.addEventListener("click", function () {
+        closeMore();
+        src.dataset.pcOverflow = "0";
+        src.click();
+        src.dataset.pcOverflow = "1";
+      });
+      moreMenu.appendChild(item);
+    });
+    document.body.appendChild(moreMenu);
+    var r = anchor.getBoundingClientRect();
+    moreMenu.style.top = Math.round(r.bottom + 6) + "px";
+    moreMenu.style.left = Math.max(8, Math.round(Math.min(r.left, window.innerWidth - moreMenu.offsetWidth - 8))) + "px";
+  }
+  function closeMore() {
+    if (moreMenu) { moreMenu.remove(); moreMenu = null; }
+  }
+
+  function placeShapeMenu() {
+    var menu = document.querySelector(".shape-menu-dropdown");
+    var btn = null;
+    Array.prototype.forEach.call(document.querySelectorAll(".toolbar-mode-content .shape-menu-trigger"), function (candidate) {
+      if (!candidate.hidden && candidate.getBoundingClientRect().width > 40) btn = candidate;
+    });
+    if (!menu || !btn) return;
+    if (document.documentElement.hasAttribute("data-pc-shape-quiet")) {
+      menu.style.visibility = "hidden";
+      return;
+    }
+    var r = btn.getBoundingClientRect();
+    menu.style.position = "fixed";
+    menu.style.visibility = "visible";
+    menu.style.top = Math.round(r.bottom + 6) + "px";
+    menu.style.left = Math.max(8, Math.min(Math.round(r.left), window.innerWidth - Math.min(menu.offsetWidth || 360, window.innerWidth - 16) - 8)) + "px";
+    menu.style.zIndex = "80";
+  }
+
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () { scheduled = false; apply(); });
+  }
+
+  function boot() {
+    var css = document.getElementById("pc-ribbon-style");
+    if (!css) {
+      css = document.createElement("style");
+      css.id = "pc-ribbon-style";
+      css.textContent = [
+        "html[data-pc-ribbon]{--editor-toolbar-tools-height:70px}",
+        "html[data-pc-ribbon-collapsed='1']{--editor-toolbar-tools-height:30px}",
+        "html[data-pc-ribbon] .toolbar-mode-content{display:flex !important;flex-flow:row nowrap !important;align-items:center !important;align-content:center !important;height:70px !important;min-height:70px !important;max-height:70px !important;overflow:hidden !important;padding:30px 6px 0 !important;column-gap:2px !important;row-gap:0 !important}",
+        "html[data-pc-ribbon-collapsed='1'] .toolbar-mode-content{height:30px !important;min-height:30px !important;max-height:30px !important}",
+        "html[data-pc-ribbon] .toolbar-mode-content .tool-group,html[data-pc-ribbon] .toolbar-mode-content .toolbar-section,html[data-pc-ribbon] .toolbar-mode-content .toolbar-section-tools,html[data-pc-ribbon] .toolbar-mode-content .action-buttons,html[data-pc-ribbon] .pc-ribbon-extras{display:contents !important}",
+        "html[data-pc-ribbon] .toolbar-mode-content .toolbar-section-label,html[data-pc-ribbon] .toolbar-mode-content .toolbar-row-break,html[data-pc-ribbon] .toolbar-mode-content .toolbar-spacer{display:none !important;flex-basis:0 !important;width:0 !important;height:0 !important;margin:0 !important;padding:0 !important;order:0 !important}",
+        "html[data-pc-ribbon] .visibility-trigger-wrap{display:contents !important}",
+        "html[data-pc-ribbon] .pc-ribbon-tabs{position:absolute;top:var(--editor-toolbar-title-height);left:0;right:0;z-index:4;display:flex;align-items:stretch;height:30px;padding:0 8px 0 10px;background:var(--toolbar-bg);border-bottom:1px solid var(--toolbar-edge)}",
+        "html[data-pc-ribbon-mode='sketch'] .pc-ribbon-tabs{display:none !important}",
+        "html[data-pc-ribbon-mode='sketch']{--editor-toolbar-tools-height:40px}html[data-pc-ribbon-mode='sketch'] .toolbar-mode-content{height:40px !important;min-height:40px !important;max-height:40px !important;padding-top:0 !important}",
+        "html[data-pc-ribbon] .pc-ribbon-tab{appearance:none;background:transparent;border:0;color:#8A98A6;font:600 13px/1 var(--font-ui, Arial, sans-serif);padding:0 12px;cursor:pointer;border-radius:0}",
+        "html[data-pc-ribbon] .pc-ribbon-tab[aria-selected='true']{color:#fff;box-shadow:inset 0 -2px 0 #0A84FF}",
+        "html[data-pc-ribbon]:not([data-theme=dark]) .pc-ribbon-tab[aria-selected='true']{color:#0A84FF}",
+        "html[data-pc-ribbon] .pc-ribbon-chevron{margin-left:auto;display:grid;width:28px;height:28px;place-items:center;align-self:center;background:transparent;border:0;color:#8A98A6;cursor:pointer;border-radius:6px}",
+        "html[data-pc-ribbon] .pc-ribbon-chevron:hover{background:rgba(138,152,166,.16);color:#d5dde4}",
+        "html[data-pc-ribbon] .pc-ribbon-chevron.is-collapsed svg{transform:scaleY(-1)}",
+        "html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon,html[data-pc-ribbon] .toolbar-mode-content .action-icon-button,html[data-pc-ribbon] .toolbar-mode-content .shape-menu-trigger{display:inline-flex !important;flex:0 0 auto !important;flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;gap:6px !important;width:auto !important;min-width:max-content !important;max-width:none !important;height:32px !important;min-height:0 !important;padding:0 8px !important;margin:0 !important;color:#8A98A6 !important;background:transparent !important;border-radius:6px !important;box-shadow:none !important;overflow:visible !important}",
+        "html[data-pc-ribbon]:not([data-theme=dark]) .toolbar-mode-content .toolbar-icon,html[data-pc-ribbon]:not([data-theme=dark]) .toolbar-mode-content .action-icon-button,html[data-pc-ribbon]:not([data-theme=dark]) .toolbar-mode-content .shape-menu-trigger{color:#5c6a78 !important}",
+        "html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon:hover:not(.disabled):not([aria-disabled='true']),html[data-pc-ribbon] .toolbar-mode-content .action-icon-button:hover:not(.disabled),html[data-pc-ribbon] .toolbar-mode-content .shape-menu-trigger:hover{background:rgba(138,152,166,.16) !important;color:#d5dde4 !important}",
+        "html[data-pc-ribbon]:not([data-theme=dark]) .toolbar-mode-content .toolbar-icon:hover:not(.disabled),html[data-pc-ribbon]:not([data-theme=dark]) .toolbar-mode-content .action-icon-button:hover,html[data-pc-ribbon]:not([data-theme=dark]) .toolbar-mode-content .shape-menu-trigger:hover{background:rgba(15,23,32,.06) !important;color:#243140 !important}",
+        "html[data-pc-ribbon] .toolbar-mode-content [data-pc-on='0'],html[data-pc-ribbon] .toolbar-mode-content [data-pc-overflow='1']{display:none !important}",
+        "html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon.disabled,html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon[aria-disabled='true'],html[data-pc-ribbon] .toolbar-mode-content .action-icon-button[aria-disabled='true']{opacity:.38 !important}",
+        "html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon.active,html[data-pc-ribbon] .toolbar-mode-content .shape-menu-trigger.active{background:rgba(10,132,255,.18) !important;color:#9ec4ff !important}",
+        "html[data-pc-ribbon] .toolbar-mode-content svg,html[data-pc-ribbon] .toolbar-mode-content img{width:18px !important;height:18px !important;flex:none}",
+        "html[data-pc-ribbon] .toolbar-mode-content .toolbar-short-label{display:inline !important;margin:0 !important;max-width:none !important;width:auto !important;font-size:12.5px !important;font-weight:600 !important;line-height:1 !important;white-space:nowrap !important;text-align:left !important;color:inherit !important}",
+        "html[data-pc-ribbon] .toolbar-mode-content [data-pc-key='visibility-options'] .toolbar-short-label{display:none !important}",
+        "html[data-pc-ribbon] .toolbar-mode-content [data-pc-key='visibility-options']{padding-inline:4px !important}",
+        "html[data-pc-ribbon] .pc-ribbon-split{box-shadow:inset 1px 0 0 rgba(138,152,166,.45) !important;margin-left:6px !important}",
+        "html[data-pc-ribbon] .shape-menu-dropdown{position:fixed !important;z-index:80 !important}",
+        "html[data-pc-shape-quiet] .shape-menu-dropdown{visibility:hidden !important}",
+        "html[data-pc-ribbon] .pc-ribbon-more-menu{position:fixed;z-index:85;display:grid;gap:2px;min-width:180px;max-height:70vh;overflow:auto;padding:6px;background:var(--toolbar-bg,#2b2116);color:#d5dde4;border:1px solid var(--toolbar-edge,#544434);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.35)}",
+        "html[data-pc-ribbon] .pc-ribbon-more-item{display:block;width:100%;text-align:left;background:transparent;border:0;color:inherit;font:600 13px/1.2 var(--font-ui,Arial,sans-serif);padding:7px 8px;border-radius:6px;cursor:pointer}",
+        "html[data-pc-ribbon] .pc-ribbon-more-item:hover:not(:disabled){background:rgba(138,152,166,.16)}",
+        "html[data-pc-ribbon] .pc-ribbon-more-item:disabled{opacity:.4;cursor:default}"
+      ].join("");
+      document.head.appendChild(css);
+    }
+    apply();
+    var root = document.querySelector(".layerling-editor") || document.body;
+    new MutationObserver(schedule).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "aria-disabled", "disabled"] });
+    document.addEventListener("click", function (e) {
+      if (moreMenu && !moreMenu.contains(e.target) && !(e.target.closest && e.target.closest(".pc-ribbon-more"))) closeMore();
+    });
+    window.addEventListener("resize", schedule);
+  }
+
+  window.PrintCADRibbon = {
+    setTab: setTab,
+    setCollapsed: setCollapsed,
+    mapping: function () { apply(); return placed; },
+    tab: function () { return tab; }
+  };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
