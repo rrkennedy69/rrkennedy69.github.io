@@ -65,6 +65,19 @@ async function rowOk(page) {
 
 const page = await editor(1440, 900);
 check('header is still the title row', await page.locator('.toolbar-title-row').isVisible() && await page.locator('.toolbar-workspace-tabs').isVisible());
+async function canvasFills(p) {
+  return p.evaluate(() => {
+    const c = document.querySelector('canvas');
+    const host = document.querySelector('.three-workplane-host');
+    const foot = document.querySelector('footer');
+    if (!c || !host || !foot) return { ok: false };
+    const gap = foot.getBoundingClientRect().top - c.getBoundingClientRect().bottom;
+    const hostGap = host.clientHeight - c.clientHeight;
+    return { ok: Math.abs(gap) <= 2 && Math.abs(hostGap) <= 2, gap: Math.round(gap), hostGap: Math.round(hostGap) };
+  });
+}
+await page.waitForTimeout(400);
+check('canvas fills to the footer', (await canvasFills(page)).ok, JSON.stringify(await canvasFills(page)));
 const tabs = await page.locator('.pc-ribbon-tab').allTextContents();
 check('six tabs', tabs.join(',') === 'Home,Create,Modify,Arrange,Export,View', tabs.join(','));
 check('home row', (await rowOk(page)).ok, JSON.stringify(await rowOk(page)));
@@ -94,6 +107,8 @@ const collapsed = await page.evaluate(() => {
   return { h: Math.round(mode.height), tools: tools.length, flag: document.documentElement.dataset.pcRibbonCollapsed };
 });
 check('ribbon collapses', collapsed.flag === '1' && collapsed.tools === 0 && collapsed.h <= 36, JSON.stringify(collapsed));
+await page.waitForTimeout(300);
+check('collapsed canvas still fills', (await canvasFills(page)).ok, JSON.stringify(await canvasFills(page)));
 await page.screenshot({ path: 'docs/shots/ribbon/collapsed.png' });
 await page.locator('.pc-ribbon-chevron').click();
 await page.waitForTimeout(150);
@@ -125,6 +140,13 @@ check('undo enables after the shape', await page.locator('[data-pc-key="undo"]:n
 const ipad = await editor(1024, 768);
 const ipadState = await rowOk(ipad);
 check('iPad row fits', ipadState.ok, JSON.stringify(ipadState));
+await ipad.waitForTimeout(400);
+check('iPad canvas fills', (await canvasFills(ipad)).ok, JSON.stringify(await canvasFills(ipad)));
+await ipad.locator('.pc-ribbon-chevron').click();
+await ipad.waitForTimeout(300);
+check('iPad collapsed canvas fills', (await canvasFills(ipad)).ok, JSON.stringify(await canvasFills(ipad)));
+await ipad.locator('.pc-ribbon-chevron').click();
+await ipad.waitForTimeout(200);
 await ipad.screenshot({ path: 'docs/shots/ribbon/ipad.png' });
 await ipad.locator('.pc-ribbon-tab', { hasText: 'Create' }).click();
 await ipad.waitForTimeout(200);

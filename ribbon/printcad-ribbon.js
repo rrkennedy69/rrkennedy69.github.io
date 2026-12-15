@@ -331,6 +331,32 @@
     if (!sketch && !collapsed) fitOverflow(mode);
     placeShapeMenu();
     document.documentElement.style.setProperty("--editor-toolbar-tools-height", mode.offsetHeight + "px");
+    syncViewSoon();
+  }
+
+  var viewObserver = null;
+  function syncView() {
+    var host = document.querySelector(".three-workplane-host");
+    var canvas = host && host.querySelector("canvas");
+    if (!host || !canvas) return;
+    if (Math.abs(host.clientHeight - canvas.clientHeight) <= 1 && Math.abs(host.clientWidth - canvas.clientWidth) <= 1) return;
+    window.dispatchEvent(new Event("resize"));
+  }
+  function syncViewSoon() {
+    syncView();
+    requestAnimationFrame(function () {
+      syncView();
+      requestAnimationFrame(syncView);
+    });
+    watchViewport();
+  }
+  function watchViewport() {
+    var host = document.querySelector(".three-workplane-host");
+    var body = document.querySelector(".editor-body");
+    if (!host || !body || viewObserver) return;
+    viewObserver = new ResizeObserver(syncView);
+    viewObserver.observe(host);
+    viewObserver.observe(body);
   }
 
   function firstInGroup(spec, key) {
