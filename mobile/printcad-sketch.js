@@ -86,7 +86,8 @@
     st.hint = el("div", "pcsk-hint", stage);
     // reference: the plate and the objects already in the design
     st.plate = b.plate ? b.plate() : { width: 200, depth: 200 };
-    st.refs = (b.footprints ? b.footprints() : []) || [];
+    refreshRefs();
+    loadOutlines().then(function () { if (!st) return; refreshRefs(); render(); });
     var on = function (t, f) { st.svg.addEventListener(t, f); };
     on("pointerdown", down); on("pointermove", move); on("pointerup", up); on("pointercancel", up);
     // iPad trackpad: two-finger scroll pans, pinch (ctrl+wheel or Safari gesture) zooms; a mouse wheel elsewhere zooms.
@@ -114,6 +115,28 @@
     home(); tool("draw");
   }
   function close() { if (!st) return; removeEventListener("keydown", st.onKey, true); removeEventListener("resize", st.onResize); st.root.remove(); st = null; }
+  var outlinesPromise = null;
+  function loadOutlines() {
+    if (window.PrintCADSketchOutlines) return Promise.resolve();
+    if (outlinesPromise) return outlinesPromise;
+    outlinesPromise = new Promise(function (resolve) {
+      var s = document.createElement("script");
+      s.src = "/mobile/printcad-sketch-outlines.js?v=202612160001-outlines";
+      s.onload = function () { resolve(); };
+      s.onerror = function () { resolve(); };
+      document.head.appendChild(s);
+    });
+    return outlinesPromise;
+  }
+  function refreshRefs() {
+    if (!st) return;
+    var scene = window.__pcScene, engine = window.PrintCADSketchOutlines;
+    if (engine && scene && scene.shapes) {
+      try { st.refs = engine.footprints(scene.shapes) || []; return; } catch (e) {}
+    }
+    var b = bridge();
+    st.refs = (b && b.footprints ? b.footprints() : []) || [];
+  }
   function tool(t) { if (st.cur && t !== st.tool) st.cur = null; st.tool = t; [["draw", st.tDraw], ["poly", st.tPoly], ["edit", st.tEdit]].forEach(function (x) { x[1].setAttribute("aria-pressed", String(x[0] === t)); }); render(); }
   function push() { st.undo.push(clone(st.shapes)); if (st.undo.length > 100) st.undo.shift(); st.redo = []; }
   function undoFn() { if (st.cur) { st.cur = null; render(); return; } if (!st.undo.length) return; st.redo.push(clone(st.shapes)); st.shapes = st.undo.pop(); st.sel = Math.min(st.sel, st.shapes.length - 1); render(); }
@@ -196,7 +219,7 @@
     var o = toS([0, 0]); h("path", { d: "M" + (o[0] - 8) + " " + o[1] + "h16M" + o[0] + " " + (o[1] - 8) + "v16", stroke: "#5b8fc7", "stroke-width": 1.2 }, g);
     // reference objects, faint
     var r = st.gRef; r.innerHTML = "";
-    st.refs.forEach(function (f) { if (f.pts && f.pts.length > 2) h("path", { d: pathD(f.pts, true), fill: "rgba(120,130,150,.10)", stroke: "rgba(90,100,120,.45)", "stroke-width": 1, "stroke-dasharray": "3 3" }, r); });
+    st.refs.forEach(function (f) { var d = refPath(f); if (d) h("path", { d: d, fill: "rgba(120,130,150,.12)", stroke: "rgba(90,100,120,.75)", "stroke-width": 1.25, "fill-rule": "evenodd", "stroke-linejoin": "round" }, r); });
     // shapes
     var s = st.gShapes; s.innerHTML = "";
     st.shapes.forEach(function (sh, i) { h("path", { d: pathD(sh.pts, true), fill: st.hole ? "rgba(140,150,160,.35)" : "rgba(125,185,240,.45)", stroke: i === st.sel ? "#1d4ed8" : "#2f80d8", "stroke-width": i === st.sel ? 2.4 : 1.8, "stroke-linejoin": "round" }, s); });
@@ -217,6 +240,10 @@
       "Drag a point to move it, drag a shape to move it all. Two fingers or the wheel to zoom.";
   }
   function pathD(pts, closed) { return pts.map(function (p, i) { var q = toS(p); return (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1); }).join("") + (closed ? "Z" : ""); }
+  function refPath(f) {
+    var rings = f.loops && f.loops.length ? f.loops : (f.pts && f.pts.length > 2 ? [f.pts] : []);
+    return rings.filter(function (p) { return p && p.length > 2; }).map(function (p) { return pathD(p, true); }).join("");
+  }
   function dims(pts, g) {
     if (pts.length < 2) return; var b = bbox(pts), w = b[2] - b[0], d = b[3] - b[1]; if (w < 0.01 && d < 0.01) return;
     var tl = toS([b[0], b[1]]), br = toS([b[2], b[3]]), off = 16, c = "#1d4ed8";
