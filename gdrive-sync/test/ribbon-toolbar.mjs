@@ -79,11 +79,11 @@ async function canvasFills(p) {
 await page.waitForTimeout(400);
 check('canvas fills to the footer', (await canvasFills(page)).ok, JSON.stringify(await canvasFills(page)));
 const tabs = await page.locator('.pc-ribbon-tab').allTextContents();
-check('six tabs', tabs.join(',') === 'Home,Create,Modify,Arrange,Export,View', tabs.join(','));
+check('six tabs', tabs.join(',') === 'Home,Create,Modify,Arrange,Manage,View', tabs.join(','));
 check('home row', (await rowOk(page)).ok, JSON.stringify(await rowOk(page)));
 await page.screenshot({ path: 'docs/shots/ribbon/home.png' });
 
-for (const name of ['Create', 'Modify', 'Arrange', 'Export', 'View']) {
+for (const name of ['Create', 'Modify', 'Arrange', 'Manage', 'View']) {
   await page.locator('.pc-ribbon-tab', { hasText: name }).click();
   await page.waitForTimeout(200);
   const state = await rowOk(page);

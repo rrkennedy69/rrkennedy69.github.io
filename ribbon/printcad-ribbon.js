@@ -5,7 +5,7 @@
     { id: "create", label: "Create" },
     { id: "modify", label: "Modify" },
     { id: "arrange", label: "Arrange" },
-    { id: "export", label: "Export" },
+    { id: "export", label: "Manage" }, // id stays "export" so a saved Export tab still opens this one
     { id: "view", label: "View" }
   ];
   var LISTS = {
