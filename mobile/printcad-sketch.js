@@ -88,17 +88,19 @@
     st.plate = b.plate ? b.plate() : { width: 200, depth: 200 };
     refreshRefs();
     loadOutlines().then(function () { if (!st) return; refreshRefs(); render(); });
-    var on = function (t, f) { st.svg.addEventListener(t, f); };
+    var on = function (t, f) { st.svg.addEventListener(t, f, { passive: false }); };
     on("pointerdown", down); on("pointermove", move); on("pointerup", up); on("pointercancel", up);
     // iPad trackpad: two-finger scroll pans, pinch (ctrl+wheel or Safari gesture) zooms; a mouse wheel elsewhere zooms.
     var padOS = navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent);
+    var pinchBridge = window.__pcPinch && window.__pcPinch.add;
     on("wheel", function (e) { e.preventDefault();
       if (padOS && !e.ctrlKey) { st.view.cx += e.deltaX / st.view.s; st.view.cy += e.deltaY / st.view.s; render(); return; }
       zoomAt(Math.pow(e.ctrlKey ? 1.01 : 1.0015, -e.deltaY), e.clientX, e.clientY); });
     var gs = 1;
     on("gesturestart", function (e) { e.preventDefault(); gs = 1; });
-    on("gesturechange", function (e) { e.preventDefault(); if (e.scale > 0) { var r = st.svg.getBoundingClientRect(); zoomAt(e.scale / gs, e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2); gs = e.scale; } });
+    on("gesturechange", function (e) { e.preventDefault(); if (pinchBridge) return; if (e.scale > 0) { var r = st.svg.getBoundingClientRect(); zoomAt(e.scale / gs, e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2); gs = e.scale; } });
     on("gestureend", function (e) { e.preventDefault(); });
+    if (pinchBridge) st.pinchOff = pinchBridge(st.svg, function (scale, x, y) { zoomAt(scale, x, y); });
     on("contextmenu", function (e) { e.preventDefault(); });
     on("dblclick", function () { if (st.tool === "poly" && st.cur) closeCur(); });
     st.onKey = function (e) {
@@ -114,7 +116,7 @@
     st.onResize = function () { render(); }; addEventListener("resize", st.onResize);
     home(); tool("draw");
   }
-  function close() { if (!st) return; removeEventListener("keydown", st.onKey, true); removeEventListener("resize", st.onResize); st.root.remove(); st = null; }
+  function close() { if (!st) return; if (st.pinchOff) st.pinchOff(); removeEventListener("keydown", st.onKey, true); removeEventListener("resize", st.onResize); st.root.remove(); st = null; }
   var outlinesPromise = null;
   function loadOutlines() {
     if (window.PrintCADSketchOutlines) return Promise.resolve();
