@@ -5,15 +5,14 @@
     { id: "create", label: "Create" },
     { id: "modify", label: "Modify" },
     { id: "arrange", label: "Arrange" },
-    { id: "export", label: "Manage" }, // id stays "export" so a saved Export tab still opens this one
     { id: "view", label: "View" }
   ];
+  var PINNED = ["import", "export", "exportPlates", "attachments", "flatPattern", "dimDrawing", "slice", "layers", "bambu", "note"];
   var LISTS = {
-    home: ["home-dash", "paste", "copy", "duplicate", "delete", "|", "undo", "redo", "history", "|", "add-shape", "|", "outliner", "toggle-hidden", "visibility-options", "|", "group", "bundle", "ungroup", "|", "command-search", "guide", "shortcuts", "interactive-help", "ai"],
-    create: ["add-shape", "|", "shape:Box", "shape:Rounded Box", "shape:Cylinder", "shape:Sphere", "shape:Cone", "shape:Torus", "|", "sketch-mode", "loftSketches", "|", "shape:Counterbore", "shape:Countersink", "shape:Thread", "shape:Spring", "|", "shape:Text", "shape:Name tag", "shape:Icon tag", "shape:QR code", "|", "note", "import"],
-    modify: ["mirror", "pivot", "array", "holePattern", "|", "faceTool", "split", "flexi", "cookieCutter", "|", "chamfer", "fillet", "|", "hollow", "offset", "deleteFace", "|", "flatPattern", "dimDrawing", "|", "simplify", "surfaceTexture"],
+    home: ["home-dash", "paste", "copy", "duplicate", "delete", "|", "history", "|", "add-shape", "|", "outliner", "toggle-hidden", "visibility-options", "|", "group", "bundle", "ungroup", "|", "command-search", "guide", "shortcuts", "interactive-help", "ai"],
+    create: ["add-shape", "|", "shape:Box", "shape:Rounded Box", "shape:Cylinder", "shape:Sphere", "shape:Cone", "shape:Torus", "|", "sketch-mode", "loftSketches", "|", "shape:Counterbore", "shape:Countersink", "shape:Thread", "shape:Spring", "|", "shape:Text", "shape:Name tag", "shape:Icon tag", "shape:QR code"],
+    modify: ["mirror", "pivot", "array", "holePattern", "|", "faceTool", "split", "flexi", "cookieCutter", "|", "chamfer", "fillet", "|", "hollow", "offset", "deleteFace", "|", "simplify", "surfaceTexture"],
     arrange: ["align", "snap", "drop", "layFlat", "mateFaces", "center", "|", "group", "bundle", "ungroup", "|", "intersect", "cutOut", "hull", "intersect-preview"],
-    export: ["import", "export", "exportPlates", "attachments", "|", "flatPattern", "dimDrawing", "|", "slice", "layers", "bambu", "|", "note"],
     view: ["outliner", "toggle-hidden", "visibility-options", "|", "collision", "gravity", "add-plate", "|", "fullscreen", "|", "settings"]
   };
   var NAMES = {
@@ -62,7 +61,8 @@
   var collapsed = false;
   try {
     var saved = localStorage.getItem(TAB_KEY);
-    if (LISTS[saved]) tab = saved;
+    if (saved === "export" || saved === "manage") tab = "home";
+    else if (LISTS[saved]) tab = saved;
     collapsed = localStorage.getItem(COLLAPSE_KEY) === "1";
   } catch (e) {}
 
@@ -212,6 +212,35 @@
       chevron.className = "pc-ribbon-chevron";
       chevron.innerHTML = svg("<path d='M6 14l6-6 6 6'/>");
       chevron.addEventListener("click", function () { setCollapsed(!collapsed); });
+      var pins = document.createElement("div");
+      pins.className = "pc-ribbon-pins";
+      var split = document.createElement("span");
+      split.className = "pc-ribbon-pin-split";
+      split.setAttribute("aria-hidden", "true");
+      pins.appendChild(split);
+      PINNED.forEach(function (key) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pc-ribbon-pin";
+        btn.dataset.pcPin = key;
+        btn.addEventListener("click", function () {
+          var src = sourceButton(key);
+          if (src && !isOff(src)) src.click();
+        });
+        pins.appendChild(btn);
+      });
+      var pinMore = document.createElement("button");
+      pinMore.type = "button";
+      pinMore.className = "pc-ribbon-pin-more";
+      pinMore.setAttribute("aria-label", "More tools");
+      pinMore.textContent = "More";
+      pinMore.hidden = true;
+      pinMore.addEventListener("click", function (e) {
+        e.stopPropagation();
+        togglePinMenu(pinMore);
+      });
+      pins.appendChild(pinMore);
+      tabs.appendChild(pins);
       tabs.appendChild(chevron);
       bar.appendChild(tabs);
     }
@@ -241,6 +270,118 @@
     collapsed = !!on;
     try { localStorage.setItem(COLLAPSE_KEY, collapsed ? "1" : "0"); } catch (e) {}
     apply();
+  }
+
+  function sourceButton(key) {
+    var mode = document.querySelector(".toolbar-mode-content");
+    if (!mode) return null;
+    var found = null;
+    Array.prototype.forEach.call(mode.querySelectorAll("button"), function (btn) {
+      if (!found && (btn.dataset.pcKey || keyOf(btn)) === key) found = btn;
+    });
+    return found;
+  }
+  function isOff(btn) {
+    return !btn || btn.disabled || btn.classList.contains("disabled") || btn.getAttribute("aria-disabled") === "true";
+  }
+  function copyFace(dest, src, key) {
+    if (!src) return;
+    var icon = src.querySelector("svg, img");
+    var label = labelFor(src, key);
+    dest.setAttribute("aria-label", src.getAttribute("aria-label") || label);
+    dest.title = src.getAttribute("title") || label;
+    dest.disabled = isOff(src);
+    var face = (icon ? icon.outerHTML : "") + (label ? '<span class="toolbar-short-label">' + label + "</span>" : "");
+    if (dest.dataset.pcFace !== face) {
+      dest.innerHTML = face;
+      dest.dataset.pcFace = face;
+    }
+  }
+  function syncHistory() {
+    var name = document.querySelector(".toolbar-project-name");
+    if (!name || !name.parentElement) return;
+    var box = name.parentElement.querySelector(".pc-header-history");
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "pc-header-history";
+      ["undo", "redo"].forEach(function (key) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pc-header-history-btn";
+        btn.dataset.pcHistory = key;
+        btn.addEventListener("click", function () {
+          var src = sourceButton(key);
+          if (src && !isOff(src)) src.click();
+        });
+        box.appendChild(btn);
+      });
+      name.insertAdjacentElement("afterend", box);
+    }
+    ["undo", "redo"].forEach(function (key) {
+      copyFace(box.querySelector('[data-pc-history="' + key + '"]'), sourceButton(key), key);
+    });
+  }
+  var pinMenu = null;
+  function closePinMenu() {
+    if (pinMenu) { pinMenu.remove(); pinMenu = null; }
+  }
+  function syncPins() {
+    var tabs = document.querySelector(".pc-ribbon-tabs");
+    if (!tabs) return;
+    var pins = tabs.querySelector(".pc-ribbon-pins");
+    if (!pins) return;
+    PINNED.forEach(function (key) {
+      var btn = pins.querySelector('[data-pc-pin="' + key + '"]');
+      if (btn) copyFace(btn, sourceButton(key), key);
+    });
+  }
+  function fitPins() {
+    var tabs = document.querySelector(".pc-ribbon-tabs");
+    if (!tabs || tabs.hidden) return;
+    var pins = tabs.querySelector(".pc-ribbon-pins");
+    var chevron = tabs.querySelector(".pc-ribbon-chevron");
+    if (!pins || !chevron) return;
+    var more = pins.querySelector(".pc-ribbon-pin-more");
+    var items = Array.prototype.slice.call(pins.querySelectorAll(".pc-ribbon-pin"));
+    items.forEach(function (b) { b.hidden = false; });
+    more.hidden = true;
+    var limit = chevron.getBoundingClientRect().left - 6;
+    function over() {
+      var hit = items.some(function (b) { return !b.hidden && b.getBoundingClientRect().right > limit; });
+      if (!more.hidden && more.getBoundingClientRect().right > limit) hit = true;
+      return hit;
+    }
+    if (!over()) return;
+    more.hidden = false;
+    for (var i = items.length - 1; i >= 0 && over(); i--) items[i].hidden = true;
+  }
+  function togglePinMenu(anchor) {
+    if (pinMenu) { closePinMenu(); return; }
+    var pins = document.querySelector(".pc-ribbon-pins");
+    if (!pins) return;
+    var hidden = Array.prototype.slice.call(pins.querySelectorAll(".pc-ribbon-pin[hidden]"));
+    if (!hidden.length) return;
+    pinMenu = document.createElement("div");
+    pinMenu.className = "pc-ribbon-more-menu";
+    pinMenu.setAttribute("role", "menu");
+    hidden.forEach(function (pin) {
+      var key = pin.dataset.pcPin;
+      var src = sourceButton(key);
+      var item = document.createElement("button");
+      item.type = "button";
+      item.className = "pc-ribbon-more-item";
+      item.disabled = isOff(src);
+      item.textContent = labelFor(src || pin, key);
+      item.addEventListener("click", function () {
+        closePinMenu();
+        if (src && !isOff(src)) src.click();
+      });
+      pinMenu.appendChild(item);
+    });
+    document.body.appendChild(pinMenu);
+    var r = anchor.getBoundingClientRect();
+    pinMenu.style.top = Math.round(r.bottom + 6) + "px";
+    pinMenu.style.left = Math.max(8, Math.round(Math.min(r.left, window.innerWidth - pinMenu.offsetWidth - 8))) + "px";
   }
 
   function labelFor(btn, key) {
@@ -296,6 +437,18 @@
       if (!key) return;
       btn.dataset.pcKey = key;
       applyLabels(btn, key);
+      if (key === "undo" || key === "redo" || PINNED.indexOf(key) >= 0) {
+        btn.dataset.pcOn = "0";
+        btn.hidden = false;
+        btn.dataset.pcOverflow = "0";
+        btn.style.order = "";
+        btn.classList.remove("pc-ribbon-split");
+        if (!seen[key]) {
+          seen[key] = true;
+          placed[key] = { label: labelFor(btn, key), tabs: key === "undo" || key === "redo" ? ["header"] : ["pin"] };
+        }
+        return;
+      }
       if (sketch) {
         var extra = btn.classList.contains("pc-ribbon-extra");
         btn.dataset.pcOn = !extra && !collapsed ? "1" : "0";
@@ -329,6 +482,9 @@
     }
     closeMore();
     if (!sketch && !collapsed) fitOverflow(mode);
+    syncHistory();
+    syncPins();
+    fitPins();
     placeShapeMenu();
     document.documentElement.style.setProperty("--editor-toolbar-tools-height", mode.offsetHeight + "px");
     syncViewSoon();
@@ -473,6 +629,24 @@
         "html[data-pc-ribbon] .pc-ribbon-tab[aria-selected='true']{color:#fff;box-shadow:inset 0 -2px 0 #0A84FF}",
         "html[data-pc-ribbon]:not([data-theme=dark]) .pc-ribbon-tab[aria-selected='true']{color:#0A84FF}",
         "html[data-pc-ribbon] .pc-ribbon-chevron{margin-left:auto;display:grid;width:28px;height:28px;place-items:center;align-self:center;background:transparent;border:0;color:#8A98A6;cursor:pointer;border-radius:6px}",
+        "html[data-pc-ribbon] .pc-ribbon-pins{display:flex;align-items:center;min-width:0;flex:1 1 auto;overflow:hidden}",
+        "html[data-pc-ribbon] .pc-ribbon-pin-split{width:1px;height:16px;margin:0 8px 0 4px;background:rgba(138,152,166,.5);flex:0 0 auto}",
+        "html[data-pc-ribbon] .pc-ribbon-pin,html[data-pc-ribbon] .pc-ribbon-pin-more{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;height:26px;padding:0 7px;border:0;border-radius:6px;background:transparent;color:#8A98A6;font:600 12px/1 var(--font-ui,Arial,sans-serif);cursor:pointer;white-space:nowrap}",
+        "html[data-pc-ribbon]:not([data-theme=dark]) .pc-ribbon-pin,html[data-pc-ribbon]:not([data-theme=dark]) .pc-ribbon-pin-more{color:#5c6a78}",
+        "html[data-pc-ribbon] .pc-ribbon-pin:hover:not(:disabled),html[data-pc-ribbon] .pc-ribbon-pin-more:hover{background:rgba(138,152,166,.16);color:#d5dde4}",
+        "html[data-pc-ribbon]:not([data-theme=dark]) .pc-ribbon-pin:hover:not(:disabled),html[data-pc-ribbon]:not([data-theme=dark]) .pc-ribbon-pin-more:hover{background:rgba(15,23,32,.06);color:#243140}",
+        "html[data-pc-ribbon] .pc-ribbon-pin:disabled{opacity:.38;cursor:default}",
+        "html[data-pc-ribbon] .pc-ribbon-pin[hidden],html[data-pc-ribbon] .pc-ribbon-pin-more[hidden]{display:none !important}",
+        "html[data-pc-ribbon] .pc-ribbon-pin svg,html[data-pc-ribbon] .pc-ribbon-pin img{width:16px;height:16px;flex:none}",
+        "html[data-pc-ribbon] .pc-ribbon-pin .toolbar-short-label{display:inline !important;font-size:12px;font-weight:600;color:inherit;white-space:nowrap}",
+        "html[data-pc-ribbon] .pc-header-history{display:inline-flex;align-items:center;gap:2px;margin-left:6px;flex:0 0 auto}",
+        "html[data-pc-ribbon] .pc-header-history-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;color:#8A98A6;cursor:pointer}",
+        "html[data-pc-ribbon]:not([data-theme=dark]) .pc-header-history-btn{color:#5c6a78}",
+        "html[data-pc-ribbon] .pc-header-history-btn:hover:not(:disabled){background:rgba(138,152,166,.16);color:#d5dde4}",
+        "html[data-pc-ribbon]:not([data-theme=dark]) .pc-header-history-btn:hover:not(:disabled){background:rgba(15,23,32,.06);color:#243140}",
+        "html[data-pc-ribbon] .pc-header-history-btn:disabled{opacity:.38;cursor:default}",
+        "html[data-pc-ribbon] .pc-header-history-btn svg,html[data-pc-ribbon] .pc-header-history-btn img{width:18px;height:18px}",
+        "html[data-pc-ribbon] .pc-header-history-btn .toolbar-short-label{display:none}",
         "html[data-pc-ribbon] .pc-ribbon-chevron:hover{background:rgba(138,152,166,.16);color:#d5dde4}",
         "html[data-pc-ribbon] .pc-ribbon-chevron.is-collapsed svg{transform:scaleY(-1)}",
         "html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon,html[data-pc-ribbon] .toolbar-mode-content .action-icon-button,html[data-pc-ribbon] .toolbar-mode-content .shape-menu-trigger{display:inline-flex !important;flex:0 0 auto !important;flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;gap:6px !important;width:auto !important;min-width:max-content !important;max-width:none !important;height:32px !important;min-height:0 !important;padding:0 8px !important;margin:0 !important;color:#8A98A6 !important;background:transparent !important;border-radius:6px !important;box-shadow:none !important;overflow:visible !important}",
@@ -501,6 +675,7 @@
     new MutationObserver(schedule).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "aria-disabled", "disabled"] });
     document.addEventListener("click", function (e) {
       if (moreMenu && !moreMenu.contains(e.target) && !(e.target.closest && e.target.closest(".pc-ribbon-more"))) closeMore();
+      if (pinMenu && !pinMenu.contains(e.target) && !(e.target.closest && e.target.closest(".pc-ribbon-pin-more"))) closePinMenu();
     });
     window.addEventListener("resize", schedule);
   }

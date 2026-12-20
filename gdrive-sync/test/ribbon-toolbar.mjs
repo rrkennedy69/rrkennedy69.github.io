@@ -79,11 +79,11 @@ async function canvasFills(p) {
 await page.waitForTimeout(400);
 check('canvas fills to the footer', (await canvasFills(page)).ok, JSON.stringify(await canvasFills(page)));
 const tabs = await page.locator('.pc-ribbon-tab').allTextContents();
-check('six tabs', tabs.join(',') === 'Home,Create,Modify,Arrange,Manage,View', tabs.join(','));
+check('five tabs', tabs.join(',') === 'Home,Create,Modify,Arrange,View', tabs.join(','));
 check('home row', (await rowOk(page)).ok, JSON.stringify(await rowOk(page)));
 await page.screenshot({ path: 'docs/shots/ribbon/home.png' });
 
-for (const name of ['Create', 'Modify', 'Arrange', 'Manage', 'View']) {
+for (const name of ['Create', 'Modify', 'Arrange', 'View']) {
   await page.locator('.pc-ribbon-tab', { hasText: name }).click();
   await page.waitForTimeout(200);
   const state = await rowOk(page);
@@ -135,7 +135,7 @@ await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 await page.waitForTimeout(400);
 const after = await page.evaluate(() => (window.__pcScene && window.__pcScene.shapes || []).length);
 check('box shortcut adds a shape', after === before + 1, before + ' -> ' + after);
-check('undo enables after the shape', await page.locator('[data-pc-key="undo"]:not(.disabled)').count() === 1);
+check('undo enables after the shape', await page.locator('[data-pc-history="undo"]:not(:disabled)').count() === 1);
 
 const ipad = await editor(1024, 768);
 const ipadState = await rowOk(ipad);
