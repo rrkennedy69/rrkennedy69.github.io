@@ -103,14 +103,11 @@ async function drag(page, kind) {
 }
 
 const page = await editor({ width: 1440, height: 900 }, 'light');
-await page.locator('.pc-ribbon-tab', { hasText: 'Manage' }).click();
 await page.waitForTimeout(250);
 const tabs = await page.locator('.pc-ribbon-tab').allTextContents();
-check('ribbon reads Manage', tabs.join(',') === 'Home,Create,Modify,Arrange,Manage,View', tabs.join(','));
-const selected = await page.locator('.pc-ribbon-tab[aria-selected="true"]').textContent();
-check('Manage tab is selected', selected === 'Manage', selected);
-const tools = await page.evaluate(() => [...document.querySelectorAll('.toolbar-mode-content [data-pc-on="1"]')].map((b) => (b.getAttribute('aria-label') || b.textContent || '').trim()).filter(Boolean));
-check('Manage keeps Import and Export', tools.some((t) => t === 'Import') && tools.some((t) => t === 'Export'), tools.join(' | '));
+check('ribbon has no Manage tab', tabs.join(',') === 'Home,Create,Modify,Arrange,View', tabs.join(','));
+const tools = await page.evaluate(() => [...document.querySelectorAll('.pc-ribbon-pin')].filter((b) => !b.hidden).map((b) => (b.getAttribute('aria-label') || b.textContent || '').trim()).filter(Boolean));
+check('pinned row keeps Import and Export', tools.some((t) => t === 'Import') && tools.some((t) => t === 'Export'), tools.join(' | '));
 await page.screenshot({ path: 'docs/shots/drag-drop/manage-light.png' });
 execFileSync('cp', ['docs/shots/drag-drop/manage-light.png', '/opt/cursor/artifacts/manage-tab-light.png']);
 
@@ -169,12 +166,11 @@ check('canvas still fills to the footer', canvas.ok, JSON.stringify(canvas));
 check('no new page errors', page._errors.length === 0, page._errors.join(' | '));
 
 const remembered = await editor({ width: 1280, height: 800 }, 'light', 'export');
-check('a saved Export tab opens Manage', (await remembered.locator('.pc-ribbon-tab[aria-selected="true"]').textContent()) === 'Manage');
+check('a saved Export tab falls back to Home', (await remembered.locator('.pc-ribbon-tab[aria-selected="true"]').textContent()) === 'Home');
 
 const ipad = await editor({ width: 1024, height: 768 }, 'light');
-await ipad.locator('.pc-ribbon-tab', { hasText: 'Manage' }).click();
 await ipad.waitForTimeout(200);
-check('iPad shows Manage', (await ipad.locator('.pc-ribbon-tab[aria-selected="true"]').textContent()) === 'Manage');
+check('iPad has no Manage tab', (await ipad.locator('.pc-ribbon-tab').allTextContents()).join(',') === 'Home,Create,Modify,Arrange,View');
 await ipad.screenshot({ path: 'docs/shots/drag-drop/manage-ipad.png' });
 
 const dark = await editor({ width: 1280, height: 800 }, 'dark');
