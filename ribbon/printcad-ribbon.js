@@ -9,7 +9,7 @@
   ];
   var PINNED = ["import", "export", "exportPlates", "attachments", "flatPattern", "dimDrawing", "slice", "layers", "bambu", "note"];
   var LISTS = {
-    home: ["home-dash", "paste", "copy", "duplicate", "delete", "|", "history", "|", "add-shape", "|", "outliner", "toggle-hidden", "visibility-options", "|", "group", "bundle", "ungroup", "|", "command-search", "guide", "shortcuts", "interactive-help", "ai"],
+    home: ["home-dash", "paste", "copy", "duplicate", "|", "history", "|", "outliner", "toggle-hidden", "visibility-options", "|", "group", "bundle", "ungroup", "|", "command-search", "guide", "shortcuts", "interactive-help", "ai"],
     create: ["add-shape", "|", "shape:Box", "shape:Rounded Box", "shape:Cylinder", "shape:Sphere", "shape:Cone", "shape:Torus", "|", "sketch-mode", "loftSketches", "|", "shape:Counterbore", "shape:Countersink", "shape:Thread", "shape:Spring", "|", "shape:Text", "shape:Name tag", "shape:Icon tag", "shape:QR code"],
     modify: ["mirror", "pivot", "array", "holePattern", "|", "faceTool", "split", "flexi", "cookieCutter", "|", "chamfer", "fillet", "|", "hollow", "offset", "deleteFace", "|", "simplify", "surfaceTexture"],
     arrange: ["align", "snap", "drop", "layFlat", "mateFaces", "center", "|", "group", "bundle", "ungroup", "|", "intersect", "cutOut", "hull", "intersect-preview"],
@@ -297,6 +297,7 @@
       dest.dataset.pcFace = face;
     }
   }
+  var HEADER = ["delete", "add-shape", "undo", "redo"];
   function syncHistory() {
     var name = document.querySelector(".toolbar-project-name");
     if (!name || !name.parentElement) return;
@@ -304,7 +305,12 @@
     if (!box) {
       box = document.createElement("div");
       box.className = "pc-header-history";
-      ["undo", "redo"].forEach(function (key) {
+      name.insertAdjacentElement("afterend", box);
+    }
+    var have = Array.prototype.map.call(box.children, function (b) { return b.dataset.pcHistory; }).join(",");
+    if (have !== HEADER.join(",")) {
+      box.textContent = "";
+      HEADER.forEach(function (key) {
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "pc-header-history-btn";
@@ -315,9 +321,8 @@
         });
         box.appendChild(btn);
       });
-      name.insertAdjacentElement("afterend", box);
     }
-    ["undo", "redo"].forEach(function (key) {
+    HEADER.forEach(function (key) {
       copyFace(box.querySelector('[data-pc-history="' + key + '"]'), sourceButton(key), key);
     });
   }
@@ -437,7 +442,7 @@
       if (!key) return;
       btn.dataset.pcKey = key;
       applyLabels(btn, key);
-      if (key === "undo" || key === "redo" || PINNED.indexOf(key) >= 0) {
+      if (key === "undo" || key === "redo" || key === "delete" || PINNED.indexOf(key) >= 0) {
         btn.dataset.pcOn = "0";
         btn.hidden = false;
         btn.dataset.pcOverflow = "0";
@@ -445,7 +450,7 @@
         btn.classList.remove("pc-ribbon-split");
         if (!seen[key]) {
           seen[key] = true;
-          placed[key] = { label: labelFor(btn, key), tabs: key === "undo" || key === "redo" ? ["header"] : ["pin"] };
+          placed[key] = { label: labelFor(btn, key), tabs: key === "undo" || key === "redo" || key === "delete" ? ["header"] : ["pin"] };
         }
         return;
       }
@@ -639,8 +644,10 @@
         "html[data-pc-ribbon] .pc-ribbon-pin[hidden],html[data-pc-ribbon] .pc-ribbon-pin-more[hidden]{display:none !important}",
         "html[data-pc-ribbon] .pc-ribbon-pin svg,html[data-pc-ribbon] .pc-ribbon-pin img{width:16px;height:16px;flex:none}",
         "html[data-pc-ribbon] .pc-ribbon-pin .toolbar-short-label{display:inline !important;font-size:12px;font-weight:600;color:inherit;white-space:nowrap}",
-        "html[data-pc-ribbon] .toolbar-project-name{min-width:196px}",
-        "html[data-pc-ribbon] .toolbar-project-name input{min-width:168px}",
+        "html[data-pc-ribbon] .toolbar-title-row{flex-wrap:nowrap}",
+        "html[data-pc-ribbon] .toolbar-project-name{min-width:168px;flex:0 1 220px}",
+        "html[data-pc-ribbon] .toolbar-project-name input{min-width:0;width:100%}",
+        "@media (max-width:1100px){html[data-pc-ribbon] .toolbar-brand-text{display:none}html[data-pc-ribbon] .toolbar-brand{padding-inline:8px;gap:0}html[data-pc-ribbon] .toolbar-workspace-tabs button{padding-inline:8px}html[data-pc-ribbon] .theme-switch-label{display:none}html[data-pc-ribbon] .theme-switch-button,html[data-pc-ribbon] .language-switch button{padding-inline:6px}html[data-pc-ribbon] .toolbar-project-name{flex:0 0 180px;min-width:180px}html[data-pc-ribbon] .toolbar-project-name input{padding-inline:8px}}",
         "html[data-pc-ribbon] .pc-header-history{display:inline-flex;align-items:center;gap:4px;margin-left:8px;margin-right:18px;flex:0 0 auto}",
         "html[data-pc-ribbon] .pc-header-history-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;height:32px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:#8A98A6;cursor:pointer;font:600 13px/1 var(--font-ui,Arial,sans-serif)}",
         "html[data-pc-ribbon]:not([data-theme=dark]) .pc-header-history-btn{color:#5c6a78}",
