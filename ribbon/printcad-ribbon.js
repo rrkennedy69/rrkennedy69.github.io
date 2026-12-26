@@ -530,6 +530,7 @@
     var modal = document.querySelector(".workspace-modal:not(.shortcuts-modal)");
     if (!modal) { headerPage = false; return; }
     ensureHeaderPicker(modal);
+    if (modal.dataset.pcLangPage === "1" || modal.dataset.pcPencilPage === "1") headerPage = false;
     if (headerPage) modal.dataset.pcHeaderPage = "1";
     else delete modal.dataset.pcHeaderPage;
   }
