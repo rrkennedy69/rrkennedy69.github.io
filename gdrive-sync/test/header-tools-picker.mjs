@@ -1,0 +1,184 @@
+/** Settings picker for pinned top header tools, version 1.0.15. */
+import { createRequire } from 'module';
+import { mkdir } from 'fs/promises';
+const require = createRequire('/tmp/pw/package.json');
+const { chromium } = require('playwright-core');
+const BASE = 'http://127.0.0.1:8765/';
+
+function check(name, ok, detail) {
+  console.log((ok ? 'PASS' : 'FAIL') + ' ' + name + (detail ? ' — ' + detail : ''));
+  if (!ok) process.exitCode = 1;
+}
+
+const browser = await chromium.launch({
+  executablePath: '/usr/bin/google-chrome', headless: true,
+  args: ['--no-sandbox', '--disable-dev-shm-usage']
+});
+await mkdir('docs/shots/header-tools-picker', { recursive: true });
+
+async function editor(viewport, theme) {
+  const ctx = await browser.newContext({ viewport, serviceWorkers: 'block' });
+  await ctx.addInitScript((mode) => {
+    localStorage.setItem('layerling.theme', mode);
+    localStorage.setItem('layerling.welcomeHidden', '1');
+    localStorage.setItem('layerling.updateDismissed', '1');
+    localStorage.setItem('layerling.lastSeenVersion', '1.120.0');
+    localStorage.setItem('layerling.installHintDismissed', '1');
+    localStorage.setItem('printcaddy.ribbonTab', 'home');
+  }, theme);
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => {
+    const text = String(e);
+    if (text.includes('Minified React error #418') || text.includes('window is not defined')) return;
+    errors.push(text);
+  });
+  page._errors = errors;
+  await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  page._homeText = await page.evaluate(() => document.body.innerText);
+  await page.locator('button', { hasText: 'Create new 3D design' }).click();
+  await page.waitForSelector('.three-workplane-host canvas', { timeout: 20000 });
+  await page.waitForSelector('.pc-header-history-btn', { timeout: 10000 });
+  await page.waitForTimeout(400);
+  return page;
+}
+
+async function headerKeys(page) {
+  return page.evaluate(() => [...document.querySelectorAll('.pc-header-history [data-pc-history]:not([hidden])')].map((b) => b.dataset.pcHistory));
+}
+
+async function headerStyle(page) {
+  return page.evaluate(() => {
+    const buttons = [...document.querySelectorAll('.pc-header-history [data-pc-history]:not([hidden])')];
+    const gaps = [];
+    for (let i = 1; i < buttons.length; i++) {
+      gaps.push(Math.round(buttons[i].getBoundingClientRect().left - buttons[i - 1].getBoundingClientRect().right));
+    }
+    const icons = buttons.map((b) => Math.round((b.querySelector('svg') || { getBoundingClientRect: () => ({ width: 0 }) }).getBoundingClientRect().width));
+    const labels = buttons.map((b) => (b.textContent || '').trim());
+    const redo = buttons[buttons.length - 1].getBoundingClientRect();
+    const drive = document.querySelector('.pc-header-drive').getBoundingClientRect();
+    const name = document.querySelector('.toolbar-project-name').getBoundingClientRect();
+    const actions = document.querySelector('.toolbar-title-row-actions').getBoundingClientRect();
+    const first = buttons[0].getBoundingClientRect();
+    return {
+      gaps, icons, labels,
+      driveGap: Math.round(drive.left - redo.right),
+      clearOfName: first.left >= name.right - 1,
+      clearOfActions: redo.right <= actions.left + 1,
+      oneRow: buttons.every((b) => Math.abs(b.getBoundingClientRect().top - first.top) < 2)
+    };
+  });
+}
+
+async function closeSettings(page) {
+  const close = page.locator('.workspace-modal:not(.shortcuts-modal) button[aria-label="Close"], .workspace-modal:not(.shortcuts-modal) .workspace-modal-close, .workspace-modal:not(.shortcuts-modal) button[title="Close"]');
+  if (await close.count()) await close.first().click();
+  else await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  if (await page.locator('.workspace-modal:not(.shortcuts-modal)').count()) {
+    await page.evaluate(() => {
+      const modal = document.querySelector('.workspace-modal:not(.shortcuts-modal)');
+      const btn = modal && [...modal.querySelectorAll('button')].find((b) => /close/i.test(b.getAttribute('aria-label') || b.title || b.textContent || ''));
+      if (btn) btn.click();
+    });
+    await page.waitForTimeout(200);
+  }
+}
+
+async function openPicker(page) {
+  await page.locator('.pc-header-settings').click();
+  await page.waitForSelector('.workspace-modal:not(.shortcuts-modal)');
+  await page.locator('[data-pc-header-nav]').click();
+  await page.waitForSelector('.pc-header-tools');
+  await page.waitForTimeout(200);
+}
+
+const light = await editor({ width: 1440, height: 900 }, 'light');
+check('default header matches 1.0.14', (await headerKeys(light)).join(',') === 'delete,add-shape,undo,redo', (await headerKeys(light)).join(','));
+check('home screen shows version 1.0.15', light._homeText.includes('Version 1.0.15'));
+await openPicker(light);
+const catalog = await light.evaluate(() => {
+  const groups = [...document.querySelectorAll('.pc-header-tools-group')].map((g) => g.textContent);
+  const tools = [...document.querySelectorAll('.pc-header-tools-row')].map((r) => r.dataset.pcTool);
+  return { groups, tools, search: !!document.querySelector('.pc-header-tools-search'), reset: !!document.querySelector('.pc-header-tools-reset') };
+});
+check('picker lists ribbon and Manage groups', ['Home', 'Create', 'Modify', 'Arrange', 'View', 'Manage'].every((g) => catalog.groups.includes(g)), catalog.groups.join(','));
+check('picker includes tools from several tabs', ['mirror', 'align', 'import', 'slice', 'settings', 'shape:Box'].every((k) => catalog.tools.includes(k)), catalog.tools.slice(0, 12).join(','));
+check('picker has filter and reset', catalog.search && catalog.reset);
+await light.screenshot({ path: 'docs/shots/header-tools-picker/settings-light.png' });
+
+await light.locator('.pc-header-tools-search').fill('mirror');
+await light.waitForTimeout(100);
+const filtered = await light.evaluate(() => [...document.querySelectorAll('.pc-header-tools-row')].map((r) => r.dataset.pcTool));
+check('filter narrows the tool list', filtered.length >= 1 && filtered.every((k) => /mirror/i.test(k) || k === 'mirror'), filtered.join(','));
+await light.locator('.pc-header-tools-search').fill('');
+await light.locator('.pc-header-tools-row[data-pc-tool="command-search"]').click();
+await light.locator('.pc-header-tools-row[data-pc-tool="import"]').click();
+await light.waitForTimeout(200);
+const pinned = await headerKeys(light);
+check('pinning updates the header live', pinned.includes('command-search') && pinned.includes('import'), pinned.join(','));
+const style = await headerStyle(light);
+check('pinned tools keep 20px icons, labels, and equal gaps', style.icons.every((n) => n === 20) && style.labels.every((t) => t.length > 0) && style.gaps.every((g) => g === 4), JSON.stringify(style));
+await closeSettings(light);
+await light.locator('.pc-ribbon-tab', { hasText: 'Create' }).click();
+await light.waitForTimeout(150);
+await light.locator('[data-pc-history="command-search"]').click();
+await light.waitForTimeout(250);
+const searchOpen = await light.evaluate(() => !!document.querySelector('[role="dialog"] input, .command-search, input[placeholder*="Search"], input[aria-label*="Search"]'));
+check('header Search runs while Create is showing', searchOpen);
+await light.keyboard.press('Escape');
+await light.mouse.move(700, 500);
+await light.waitForTimeout(1200);
+await light.evaluate(() => document.querySelectorAll('.pc-activity-label').forEach((el) => { el.textContent = ''; }));
+await light.screenshot({ path: 'docs/shots/header-tools-picker/desktop-light.png' });
+
+await light.reload({ waitUntil: 'domcontentloaded' });
+await light.waitForSelector('.pc-header-history-btn', { timeout: 15000 });
+await light.waitForTimeout(400);
+const afterReload = await headerKeys(light);
+check('pinned tools survive a reload', afterReload.includes('command-search') && afterReload.includes('import'), afterReload.join(','));
+await openPicker(light);
+await light.locator('.pc-header-tools-reset').click();
+await light.waitForTimeout(200);
+check('reset restores the default header', (await headerKeys(light)).join(',') === 'delete,add-shape,undo,redo', (await headerKeys(light)).join(','));
+check('desktop page errors', light._errors.length === 0, light._errors.join(' | '));
+
+const ipad = await editor({ width: 1024, height: 768 }, 'light');
+await openPicker(ipad);
+for (const key of ['mirror', 'align', 'import', 'export', 'slice', 'note', 'duplicate', 'group']) {
+  await ipad.locator('.pc-header-tools-search').fill(key);
+  await ipad.waitForTimeout(50);
+  const row = ipad.locator('.pc-header-tools-row[data-pc-tool="' + key + '"]');
+  if (await row.count()) await row.click();
+}
+await closeSettings(ipad);
+await ipad.waitForTimeout(250);
+const ipadFit = await headerStyle(ipad);
+const ipadMore = await ipad.evaluate(() => {
+  const more = document.querySelector('.pc-header-more');
+  return { more: !!(more && !more.hidden), actionsRight: Math.round(document.querySelector('.toolbar-title-row-actions').getBoundingClientRect().right) };
+});
+check('iPad header stays on one row and clear of the name and Drive', ipadFit.oneRow && ipadFit.clearOfName && (ipadFit.clearOfActions || ipadMore.more), JSON.stringify({ ipadFit, ipadMore }));
+check('iPad header actions stay on screen', ipadMore.actionsRight <= 1024, String(ipadMore.actionsRight));
+await ipad.evaluate(() => {
+  const d = document.querySelector('.pc-header-drive');
+  if (d && d.textContent.trim() === 'Sign in') d.textContent = 'Drive';
+  document.querySelectorAll('.pc-activity-label').forEach((el) => { el.textContent = ''; });
+});
+await ipad.screenshot({ path: 'docs/shots/header-tools-picker/ipad-light.png' });
+check('iPad page errors', ipad._errors.length === 0, ipad._errors.join(' | '));
+
+const dark = await editor({ width: 1440, height: 900 }, 'dark');
+await openPicker(dark);
+await dark.locator('.pc-header-tools-row[data-pc-tool="duplicate"]').click();
+await dark.waitForTimeout(150);
+await dark.screenshot({ path: 'docs/shots/header-tools-picker/desktop-dark.png' });
+check('dark picker pins a tool', (await headerKeys(dark)).includes('duplicate'));
+check('dark page errors', dark._errors.length === 0, dark._errors.join(' | '));
+
+const version = await light.evaluate(async () => fetch('/version.json', { cache: 'no-store' }).then((r) => r.json()));
+check('version.json is 1.0.15', version.version === '1.0.15' && version.build === '202612261800-v1015', JSON.stringify(version));
+
+await browser.close();
+console.log(process.exitCode ? 'failed' : 'all passed');

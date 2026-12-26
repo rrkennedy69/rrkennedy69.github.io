@@ -297,7 +297,39 @@
       dest.dataset.pcFace = face;
     }
   }
-  var HEADER = ["delete", "add-shape", "undo", "redo"];
+  var HEADER_DEFAULT = ["delete", "add-shape", "undo", "redo"];
+  var HEADER_KEY = "printcaddy.headerTools";
+  var headerMore = null;
+  var headerPage = false;
+  function knownTool(key) {
+    if (key === "delete" || key === "undo" || key === "redo") return true;
+    if (PINNED.indexOf(key) >= 0) return true;
+    return TABS.some(function (t) { return LISTS[t.id].indexOf(key) >= 0; });
+  }
+  function readHeader() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(HEADER_KEY) || "null");
+      if (Array.isArray(raw)) {
+        var seen = {};
+        return raw.filter(function (key) {
+          if (typeof key !== "string" || !knownTool(key) || seen[key]) return false;
+          seen[key] = true;
+          return true;
+        });
+      }
+    } catch (e) {}
+    return HEADER_DEFAULT.slice();
+  }
+  function writeHeader(keys) {
+    try { localStorage.setItem(HEADER_KEY, JSON.stringify(keys)); } catch (e) {}
+    syncHistory();
+    fitHeader();
+    renderHeaderPicker();
+  }
+  function invokeTool(key) {
+    var src = sourceButton(key);
+    if (src && !isOff(src)) src.click();
+  }
   function syncHistory() {
     var name = document.querySelector(".toolbar-project-name");
     if (!name || !name.parentElement) return;
@@ -307,24 +339,192 @@
       box.className = "pc-header-history";
       name.insertAdjacentElement("afterend", box);
     }
-    var have = Array.prototype.map.call(box.children, function (b) { return b.dataset.pcHistory; }).join(",");
-    if (have !== HEADER.join(",")) {
+    var keys = readHeader();
+    var have = Array.prototype.map.call(box.querySelectorAll("[data-pc-history]"), function (b) { return b.dataset.pcHistory; }).join(",");
+    if (have !== keys.join(",")) {
       box.textContent = "";
-      HEADER.forEach(function (key) {
+      keys.forEach(function (key) {
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "pc-header-history-btn";
         btn.dataset.pcHistory = key;
-        btn.addEventListener("click", function () {
-          var src = sourceButton(key);
-          if (src && !isOff(src)) src.click();
-        });
+        btn.addEventListener("click", function () { invokeTool(key); });
         box.appendChild(btn);
       });
+      var more = document.createElement("button");
+      more.type = "button";
+      more.className = "pc-header-history-btn pc-header-more";
+      more.setAttribute("aria-label", "More header tools");
+      more.textContent = "More";
+      more.hidden = true;
+      more.addEventListener("click", function (e) {
+        e.stopPropagation();
+        toggleHeaderMore(more);
+      });
+      box.appendChild(more);
     }
-    HEADER.forEach(function (key) {
+    keys.forEach(function (key) {
       copyFace(box.querySelector('[data-pc-history="' + key + '"]'), sourceButton(key), key);
     });
+  }
+  function closeHeaderMore() {
+    if (headerMore) { headerMore.remove(); headerMore = null; }
+  }
+  function toggleHeaderMore(anchor) {
+    if (headerMore) { closeHeaderMore(); return; }
+    var hidden = Array.prototype.slice.call(document.querySelectorAll(".pc-header-history [data-pc-history][hidden]"));
+    if (!hidden.length) return;
+    headerMore = document.createElement("div");
+    headerMore.className = "pc-ribbon-more-menu";
+    headerMore.setAttribute("role", "menu");
+    hidden.forEach(function (src) {
+      var item = document.createElement("button");
+      item.type = "button";
+      item.className = "pc-ribbon-more-item";
+      item.disabled = src.disabled;
+      item.textContent = (src.textContent || "").trim();
+      item.addEventListener("click", function () {
+        closeHeaderMore();
+        invokeTool(src.dataset.pcHistory);
+      });
+      headerMore.appendChild(item);
+    });
+    document.body.appendChild(headerMore);
+    var r = anchor.getBoundingClientRect();
+    headerMore.style.top = Math.round(r.bottom + 6) + "px";
+    headerMore.style.left = Math.max(8, Math.round(Math.min(r.left, window.innerWidth - headerMore.offsetWidth - 8))) + "px";
+  }
+  function fitHeader() {
+    var box = document.querySelector(".pc-header-history");
+    var actions = document.querySelector(".toolbar-title-row-actions");
+    var name = document.querySelector(".toolbar-project-name");
+    if (!box || !actions || !name) return;
+    var more = box.querySelector(".pc-header-more");
+    var items = Array.prototype.slice.call(box.querySelectorAll("[data-pc-history]"));
+    items.forEach(function (b) { b.hidden = false; });
+    if (more) more.hidden = true;
+    function over() {
+      var limit = window.innerWidth - actions.getBoundingClientRect().width - 18;
+      var hit = items.some(function (b) { return !b.hidden && b.getBoundingClientRect().right > limit; });
+      if (more && !more.hidden && more.getBoundingClientRect().right > limit) hit = true;
+      if (box.getBoundingClientRect().left < name.getBoundingClientRect().right + 4) hit = true;
+      if (actions.getBoundingClientRect().right > window.innerWidth + 1) hit = true;
+      return hit;
+    }
+    if (!over() || !more) return;
+    more.hidden = false;
+    for (var i = items.length - 1; i >= 0 && over(); i--) items[i].hidden = true;
+    if (!items.some(function (b) { return b.hidden; })) more.hidden = true;
+  }
+  function toolGroups() {
+    var seen = {};
+    var groups = [];
+    function add(id, label, keys) {
+      var list = [];
+      keys.forEach(function (key) {
+        if (!key || key === "|" || seen[key] || !knownTool(key)) return;
+        seen[key] = true;
+        list.push(key);
+      });
+      if (list.length) groups.push({ id: id, label: label, keys: list });
+    }
+    TABS.forEach(function (t) { add(t.id, t.label, LISTS[t.id]); });
+    add("manage", "Manage", PINNED);
+    add("header", "Header", ["delete", "undo", "redo"]);
+    return groups;
+  }
+  function toolLabel(key) {
+    var src = sourceButton(key);
+    if (src) return labelFor(src, key) || key;
+    if (NAMES[key]) return NAMES[key];
+    return key;
+  }
+  function renderHeaderPicker() {
+    var panel = document.querySelector(".pc-header-tools");
+    if (!panel) return;
+    var pinned = readHeader();
+    var query = (panel.querySelector(".pc-header-tools-search") || {}).value || "";
+    query = query.trim().toLowerCase();
+    var list = panel.querySelector(".pc-header-tools-list");
+    if (!list) return;
+    list.textContent = "";
+    toolGroups().forEach(function (group) {
+      var keys = group.keys.filter(function (key) {
+        return !query || toolLabel(key).toLowerCase().indexOf(query) >= 0 || key.toLowerCase().indexOf(query) >= 0;
+      });
+      if (!keys.length) return;
+      var head = document.createElement("div");
+      head.className = "pc-header-tools-group";
+      head.textContent = group.label;
+      list.appendChild(head);
+      keys.forEach(function (key) {
+        var row = document.createElement("button");
+        row.type = "button";
+        row.className = "pc-header-tools-row";
+        row.dataset.pcTool = key;
+        row.setAttribute("aria-pressed", pinned.indexOf(key) >= 0 ? "true" : "false");
+        var src = sourceButton(key);
+        var icon = src && src.querySelector("svg, img");
+        row.innerHTML = (icon ? icon.outerHTML : "") + "<span>" + toolLabel(key) + "</span><i aria-hidden=\"true\"></i>";
+        row.addEventListener("click", function () {
+          var next = readHeader();
+          var at = next.indexOf(key);
+          if (at >= 0) next.splice(at, 1);
+          else next.push(key);
+          writeHeader(next);
+        });
+        list.appendChild(row);
+      });
+    });
+  }
+  function ensureHeaderPicker(modal) {
+    var nav = modal.querySelector(".workspace-settings-nav");
+    var content = modal.querySelector(".workspace-modal-content");
+    if (!nav || !content) return;
+    if (!nav.querySelector("[data-pc-header-nav]")) {
+      var navBtn = document.createElement("button");
+      navBtn.type = "button";
+      navBtn.dataset.pcHeaderNav = "1";
+      navBtn.textContent = "Header tools";
+      navBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        headerPage = true;
+        modal.dataset.pcHeaderPage = "1";
+        Array.prototype.forEach.call(nav.querySelectorAll("button"), function (b) {
+          b.classList.toggle("active", b === navBtn);
+          if (b === navBtn) b.setAttribute("aria-current", "page");
+          else b.removeAttribute("aria-current");
+        });
+        renderHeaderPicker();
+      });
+      nav.appendChild(navBtn);
+      nav.addEventListener("click", function (e) {
+        var btn = e.target.closest && e.target.closest("button");
+        if (btn && !btn.dataset.pcHeaderNav) { headerPage = false; delete modal.dataset.pcHeaderPage; }
+      });
+    }
+    if (!content.querySelector(".pc-header-tools")) {
+      var panel = document.createElement("section");
+      panel.className = "pc-header-tools";
+      panel.innerHTML = '<div class="workspace-section-heading"><strong>Top header tools</strong><span>Pin any ribbon or Manage tool beside the project name.</span></div>'
+        + '<input class="pc-header-tools-search" type="search" placeholder="Filter tools" aria-label="Filter tools">'
+        + '<div class="pc-header-tools-list"></div>'
+        + '<button type="button" class="pc-header-tools-reset">Reset to defaults</button>';
+      panel.querySelector(".pc-header-tools-search").addEventListener("input", renderHeaderPicker);
+      panel.querySelector(".pc-header-tools-reset").addEventListener("click", function () {
+        writeHeader(HEADER_DEFAULT.slice());
+      });
+      content.appendChild(panel);
+      renderHeaderPicker();
+    }
+  }
+  function syncSettings() {
+    var modal = document.querySelector(".workspace-modal:not(.shortcuts-modal)");
+    if (!modal) { headerPage = false; return; }
+    ensureHeaderPicker(modal);
+    if (headerPage) modal.dataset.pcHeaderPage = "1";
+    else delete modal.dataset.pcHeaderPage;
   }
   var pinMenu = null;
   function closePinMenu() {
@@ -490,6 +690,8 @@
     syncHistory();
     syncPins();
     fitPins();
+    fitHeader();
+    syncSettings();
     placeShapeMenu();
     document.documentElement.style.setProperty("--editor-toolbar-tools-height", mode.offsetHeight + "px");
     syncViewSoon();
@@ -656,6 +858,7 @@
         "html[data-pc-ribbon] .pc-header-history-btn:disabled{opacity:.38;cursor:default}",
         "html[data-pc-ribbon] .pc-header-history-btn svg,html[data-pc-ribbon] .pc-header-history-btn img{width:20px;height:20px;flex:none}",
         "html[data-pc-ribbon] .pc-header-history-btn .toolbar-short-label{display:inline !important;font-size:13px;font-weight:600;color:inherit;white-space:nowrap}",
+        "html[data-pc-ribbon] .pc-header-history-btn[hidden],html[data-pc-ribbon] .pc-header-more[hidden]{display:none !important}",
         "html[data-pc-ribbon] .pc-ribbon-chevron:hover{background:rgba(138,152,166,.16);color:#d5dde4}",
         "html[data-pc-ribbon] .pc-ribbon-chevron.is-collapsed svg{transform:scaleY(-1)}",
         "html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon,html[data-pc-ribbon] .toolbar-mode-content .action-icon-button,html[data-pc-ribbon] .toolbar-mode-content .shape-menu-trigger{display:inline-flex !important;flex:0 0 auto !important;flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;gap:6px !important;width:auto !important;min-width:max-content !important;max-width:none !important;height:32px !important;min-height:0 !important;padding:0 8px !important;margin:0 !important;color:#8A98A6 !important;background:transparent !important;border-radius:6px !important;box-shadow:none !important;overflow:visible !important}",
@@ -685,6 +888,7 @@
     document.addEventListener("click", function (e) {
       if (moreMenu && !moreMenu.contains(e.target) && !(e.target.closest && e.target.closest(".pc-ribbon-more"))) closeMore();
       if (pinMenu && !pinMenu.contains(e.target) && !(e.target.closest && e.target.closest(".pc-ribbon-pin-more"))) closePinMenu();
+      if (headerMore && !headerMore.contains(e.target) && !(e.target.closest && e.target.closest(".pc-header-more"))) closeHeaderMore();
     });
     window.addEventListener("resize", schedule);
   }
