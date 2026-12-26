@@ -88,6 +88,30 @@ html[data-pc-ribbon]:not(.printcad-phone) .toolbar-mode-content > * {
   position: relative;
   z-index: 1;
 }
+/* Ribbon wrappers use display:contents, so the tray overlay would otherwise cover the buttons. */
+html[data-pc-ribbon] .toolbar-mode-content button,
+html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon,
+html[data-pc-ribbon] .toolbar-mode-content .action-icon-button,
+html[data-pc-ribbon] .toolbar-mode-content .shape-menu-trigger,
+html[data-pc-ribbon] .pc-ribbon-more,
+html[data-pc-ribbon] .pc-ribbon-extra {
+  position: relative !important;
+  z-index: 1 !important;
+}
+html[data-pc-ribbon] .toolbar-mode-content .toolbar-short-label,
+html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon,
+html[data-pc-ribbon] .toolbar-mode-content .action-icon-button,
+html[data-pc-ribbon] .toolbar-mode-content .shape-menu-trigger {
+  color: var(--neu-text) !important;
+}
+html[data-pc-ribbon] body .toolbar-mode-content button:disabled,
+html[data-pc-ribbon] body .toolbar-mode-content button.disabled,
+html[data-pc-ribbon] body .toolbar-mode-content button[aria-disabled="true"],
+html[data-pc-ribbon] body .toolbar-mode-content .toolbar-icon.disabled,
+html[data-pc-ribbon] body .pc-ribbon-pin:disabled,
+html[data-pc-ribbon] body .pc-header-history-btn:disabled {
+  opacity: 0.62 !important;
+}
 html[data-pc-ribbon]:not(.printcad-phone)[data-pc-ribbon-collapsed="1"] .toolbar-mode-content {
   height: 44px !important;
   min-height: 44px !important;
@@ -472,6 +496,21 @@ html[data-theme="dark"] .view-cube .cube-face {
   background: #2a3140 !important;
   border-color: #3d4656 !important;
   color: #e7edf6 !important;
+}
+
+/* Overflow menus keep cool slate labels on the neumorphic surface. */
+html .pc-ribbon-more-menu {
+  background: var(--neu-bg) !important;
+  color: var(--neu-text) !important;
+  border-color: transparent !important;
+  box-shadow: var(--neu-raise) !important;
+}
+html .pc-ribbon-more-item {
+  color: var(--neu-text) !important;
+  background: transparent !important;
+}
+html .pc-ribbon-more-item:hover:not(:disabled) {
+  background: var(--neu-btn) !important;
 }
 
 /* Icon and label wrappers must not paint their own box. */
