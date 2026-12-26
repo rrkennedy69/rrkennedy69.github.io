@@ -227,6 +227,12 @@ async function audit(viewport, theme) {
         aria: slot.getAttribute('aria-label'),
         label: (label && label.textContent || '').trim(),
         svg: slot.querySelectorAll('svg').length,
+        icon: (() => {
+          const icon = slot.querySelector('svg');
+          if (!icon) return 0;
+          const box = icon.getBoundingClientRect();
+          return Math.round(Math.min(box.width, box.height));
+        })(),
         x: Math.round(r.left + r.width / 2),
         y: Math.round(r.top + r.height / 2),
         left: r.left,
@@ -286,7 +292,7 @@ async function audit(viewport, theme) {
       slots,
       convex: !!(mid && slots.length >= 3 && mid.y < slots[0].y - 6 && mid.y < slots[slots.length - 1].y - 6),
       spreadX: slots.length ? Math.max(...slots.map((s) => s.x)) - Math.min(...slots.map((s) => s.x)) : 0,
-      icons: slots.every((s) => s.svg === 1 && s.label && s.aria && s.upright),
+      icons: slots.every((s) => s.svg === 1 && s.icon >= 26 && s.label && s.aria && s.upright),
       overlaps,
       onArc,
       pathMidY: pathMid && Math.round(pathMid.y),
@@ -311,6 +317,7 @@ async function audit(viewport, theme) {
       await page.evaluate(() => document.querySelector('.pc-quick-slot[data-pc-quick="more"]').click());
       await page.waitForTimeout(60);
     }
+    await page.screenshot({ path: '/opt/cursor/artifacts/v1017-arc-quick-menu-light-icons.png' });
     await page.screenshot({ path: '/opt/cursor/artifacts/v1017-arc-quick-menu-light.png' });
   }
   if (theme === 'dark' && viewport.width === 1024) {

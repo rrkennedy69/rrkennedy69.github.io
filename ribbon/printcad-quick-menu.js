@@ -179,7 +179,7 @@
   }
 
   function svgIcon(key) {
-    return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">' + (QUICK_ICONS[key] || QUICK_ICONS.more) + "</svg>";
+    return '<svg viewBox="0 0 24 24" width="27" height="27" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">' + (QUICK_ICONS[key] || QUICK_ICONS.more) + "</svg>";
   }
   function polar(cx, cy, r, theta) {
     return { x: cx + r * Math.cos(theta), y: cy + r * Math.sin(theta) };
@@ -210,7 +210,7 @@
     var maxHalf = Math.max(120, Math.min(vw / 2 - leftBound, rightBound - vw / 2));
     var maxRadius = Math.floor((maxHalf * 2) / (2 * Math.sin(sweep / 2) + 0.22));
     radius = Math.max(168, Math.min(radius, maxRadius, 340));
-    var stroke = vw < 1100 ? 90 : 98;
+    var stroke = vw < 1100 ? 104 : 112;
     var shadow = 48;
     var pad = Math.ceil(stroke / 2 + shadow);
     var start = -Math.PI / 2 - sweep / 2;
