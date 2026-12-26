@@ -73,7 +73,7 @@ async function closeSettings(page) {
 function settingsPad(page) {
   return page.evaluate(() => {
     const modal = document.querySelector('.workspace-modal:not(.shortcuts-modal)');
-    const rows = [...modal.querySelectorAll('.workspace-toggle, .workspace-select, .pc-header-tools-row, .pc-language-row, .pc-quick-tools-row, .pc-pencil-toggle')].filter((el) => {
+    const rows = [...modal.querySelectorAll('.workspace-toggle, .workspace-select, .pc-header-tools-row, .pc-language-row, .pc-quick-tools-row, .pc-quick-order-row, .pc-pencil-toggle')].filter((el) => {
       const cs = getComputedStyle(el);
       const box = el.getBoundingClientRect();
       return cs.display !== 'none' && cs.visibility !== 'hidden' && box.height >= 8 && box.width >= 8;
@@ -85,7 +85,9 @@ function settingsPad(page) {
     }).map((el) => (el.textContent || '').trim().slice(0, 32));
     const visible = rows.filter((el) => {
       const box = el.getBoundingClientRect();
-      return box.height > 8 && box.bottom > 0 && box.top < innerHeight;
+      const modalBox = modal.getBoundingClientRect();
+      const clip = (el.closest('.pc-quick-order, .pc-quick-tools-list, .pc-language-list') || modal).getBoundingClientRect();
+      return box.height > 8 && box.bottom > modalBox.top && box.top < modalBox.bottom && box.bottom > clip.top + 2 && box.top < clip.bottom - 2 && box.bottom > 0 && box.top < innerHeight;
     });
     const overlaps = [];
     for (let i = 0; i < visible.length; i++) {
@@ -174,7 +176,7 @@ async function audit(viewport, theme) {
   await page.locator('.pc-quick-tools-search').fill('align');
   await page.waitForTimeout(80);
   const filtered = await page.evaluate(() => [...document.querySelectorAll('.pc-quick-tools-row')].map((r) => r.dataset.pcQuickTool));
-  check(tag + ' Quick Menu filter narrows the list', filtered.length >= 1 && filtered.every((k) => /align/i.test(k)), filtered.join(','));
+  check(tag + ' Quick Menu filter narrows the list', filtered.length >= 1 && filtered.every((k) => /align/i.test(k) || k === 'mateFaces'), filtered.join(','));
   await page.locator('.pc-quick-tools-search').fill('');
   await page.locator('.pc-quick-tools-row[data-pc-quick-tool="copy"]').click();
   await page.waitForTimeout(80);
@@ -211,8 +213,7 @@ async function audit(viewport, theme) {
 
   const hold = page.locator('.pc-quick-hold');
   const box = await hold.boundingBox();
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await page.waitForTimeout(250);
   const menu = await page.evaluate(() => {
     const el = document.querySelector('.pc-quick-menu');
@@ -301,7 +302,7 @@ async function audit(viewport, theme) {
       stroke
     };
   });
-  check(tag + ' holding the button opens a centered Quick Menu', menu.open && Math.abs(menu.cx - viewport.width / 2) < 40 && Math.abs(menu.cy - viewport.height / 2) < 80, JSON.stringify({ cx: menu.cx, cy: menu.cy, open: menu.open }));
+  check(tag + ' tapping the button opens a centered Quick Menu', menu.open && Math.abs(menu.cx - viewport.width / 2) < 40 && Math.abs(menu.cy - viewport.height / 2) < 80, JSON.stringify({ cx: menu.cx, cy: menu.cy, open: menu.open }));
   check(tag + ' Quick Menu is a centered convex arc', !!menu.path && menu.path.includes('A ') && menu.cap === 'round' && menu.sweep >= 75 && menu.sweep <= 95 && menu.convex && menu.spreadX > 220 && menu.scrim && menu.inspectorClear, JSON.stringify({ path: menu.path, sweep: menu.sweep, convex: menu.convex, spreadX: menu.spreadX, scrim: menu.scrim, inspectorClear: menu.inspectorClear }));
   check(tag + ' every arc slot has an SVG icon and a short label', menu.icons && menu.slots.length >= 2 && menu.overlaps.length === 0, JSON.stringify({ slots: menu.slots, overlaps: menu.overlaps }));
   check(tag + ' every slot sits on the frosted arc centerline', menu.onArc.every((s) => s.insideTrack && s.delta <= 6) && menu.pathMidY < menu.slots[0].y && menu.path.includes(' 0 0 1 '), JSON.stringify({ onArc: menu.onArc, pathMidY: menu.pathMidY, firstY: menu.slots[0].y, path: menu.path, trackTop: menu.trackTop, trackBottom: menu.trackBottom }));
@@ -328,47 +329,43 @@ async function audit(viewport, theme) {
     await page.screenshot({ path: '/opt/cursor/artifacts/v1017-arc-quick-menu-dark-ipad.png' });
   }
 
-  await page.mouse.up();
   await page.waitForTimeout(250);
-  check(tag + ' releasing the hold button closes the Quick Menu', await page.locator('.pc-quick-menu.is-open').count() === 0);
+  check(tag + ' Quick Menu stays open after the tap ends', await page.locator('.pc-quick-menu.is-open').count() === 1);
 
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.waitForTimeout(200);
   await page.evaluate(() => document.querySelector('.pc-quick-slot[data-pc-quick="undo"]').click());
   await page.waitForTimeout(250);
   check(tag + ' choosing a Quick Menu action dismisses the menu', await page.locator('.pc-quick-menu.is-open').count() === 0);
-  await page.mouse.up();
 
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await page.waitForTimeout(200);
   await page.keyboard.press('Escape');
   await page.waitForTimeout(200);
   check(tag + ' Escape closes the Quick Menu', await page.locator('.pc-quick-menu.is-open').count() === 0);
-  await page.mouse.up();
 
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await page.waitForTimeout(200);
   await page.evaluate(() => document.querySelector('.pc-quick-backdrop').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 7 })));
   await page.waitForTimeout(200);
   check(tag + ' clicking outside the arc closes the Quick Menu', await page.locator('.pc-quick-menu.is-open').count() === 0);
-  await page.mouse.up();
+
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForTimeout(200);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForTimeout(200);
+  check(tag + ' tapping the button again closes the Quick Menu', await page.locator('.pc-quick-menu.is-open').count() === 0);
 
   await page.locator('.pc-header-settings').click();
   await page.locator('[data-pc-pencil-nav]').click();
   await page.locator('.pc-quick-tools-row[data-pc-quick-tool="copy"]').click();
   await closeSettings(page);
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await page.waitForTimeout(200);
   if (await page.locator('.pc-quick-slot[data-pc-quick="more"]').count()) {
     await page.evaluate(() => document.querySelector('.pc-quick-slot[data-pc-quick="more"]').click());
     await page.waitForTimeout(80);
   }
   check(tag + ' Settings customization appears on the arc', await page.locator('.pc-quick-menu [data-pc-quick="copy"]').count() === 1);
-  await page.mouse.up();
+  await page.keyboard.press('Escape');
   await page.waitForTimeout(200);
   await page.locator('.pc-header-settings').click();
   await page.locator('[data-pc-pencil-nav]').click();
@@ -392,7 +389,7 @@ await audit({ width: 1024, height: 768 }, 'dark');
 const versionPage = await browser.newPage();
 await versionPage.goto(BASE, { waitUntil: 'domcontentloaded' });
 const versionInfo = await versionPage.evaluate(async () => fetch('/version.json', { cache: 'no-store' }).then((r) => r.json()));
-check('version.json is 1.0.17', versionInfo.version === '1.0.17' && versionInfo.build === '202612262000-v1017', JSON.stringify(versionInfo));
+check('version.json is 1.0.18', versionInfo.version === '1.0.18' && versionInfo.build === '202612262130-v1018', JSON.stringify(versionInfo));
 await versionPage.close();
 
 await browser.close();

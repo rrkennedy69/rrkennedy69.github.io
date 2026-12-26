@@ -654,7 +654,7 @@ body[data-printcad-view="start"] .language-switch {
 /* Bottom-left Apple Pencil hold button and centered Quick Menu. */
 .pc-quick-hold {
   position: fixed;
-  z-index: 46;
+  z-index: 92;
   left: 64px;
   bottom: 52px;
   width: 56px;
@@ -725,11 +725,9 @@ html[data-pc-pencil="1"] .pc-quick-hold {
   overflow: visible !important;
   pointer-events: none;
 }
-.pc-quick-arc-edge {
+.pc-quick-arc-track {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.22);
-  stroke-width: 1.4;
-  stroke-linecap: round;
+  stroke: transparent;
 }
 .pc-quick-slot,
 .pc-quick-overflow-item {

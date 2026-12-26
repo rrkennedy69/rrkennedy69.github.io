@@ -1,68 +1,105 @@
-/* Version 1.0.17: Settings language, Apple Pencil Quick Menu, and Z-lift stays in CSS. */
+/* Version 1.0.18: tap-to-open Quick Menu, full tool catalog, and reorder. */
 (function () {
   var PENCIL_KEY = "printcaddy.applePencilQuickMenu";
   var QUICK_KEY = "printcaddy.quickMenu";
   var QUICK_DEFAULT = ["undo", "redo", "delete", "duplicate", "group", "ungroup", "add-shape", "align", "toggle-hidden"];
-  var QUICK_LABELS = {
-    undo: "Undo",
-    redo: "Redo",
-    delete: "Delete",
-    duplicate: "Duplicate",
-    group: "Group",
-    ungroup: "Ungroup",
-    "add-shape": "Add shape",
-    align: "Align",
-    "toggle-hidden": "Hide selected",
-    copy: "Copy",
-    paste: "Paste",
-    mirror: "Mirror",
-    drop: "Drop",
-    "layFlat": "Lay flat"
-  };
-  var QUICK_SHORT = {
-    undo: "Undo",
-    redo: "Redo",
-    delete: "Delete",
-    duplicate: "Duplicate",
-    group: "Group",
-    ungroup: "Ungroup",
-    "add-shape": "Add",
-    align: "Align",
-    "toggle-hidden": "Hide",
-    copy: "Copy",
-    paste: "Paste",
-    mirror: "Mirror",
-    drop: "Drop",
-    "layFlat": "Lay flat"
-  };
-  var QUICK_ICONS = {
-    undo: "<path d='M9 8H5V4'/><path d='M5 8a7 7 0 1 1 1.4 7.2'/>",
-    redo: "<path d='M15 8h4V4'/><path d='M19 8a7 7 0 1 0-1.4 7.2'/>",
-    delete: "<path d='M5 7h14'/><path d='M9 7V5h6v2'/><path d='M8 7l1 12h6l1-12'/>",
-    duplicate: "<rect x='8' y='8' width='11' height='11' rx='2'/><path d='M5 16V6a2 2 0 0 1 2-2h10'/>",
-    group: "<rect x='4' y='4' width='7' height='7' rx='1.4'/><rect x='13' y='13' width='7' height='7' rx='1.4'/><path d='M11 7.5h2.5V10'/>",
-    ungroup: "<rect x='4' y='4' width='7' height='7' rx='1.4'/><rect x='13' y='13' width='7' height='7' rx='1.4'/>",
-    "add-shape": "<rect x='5' y='5' width='14' height='14' rx='2'/><path d='M12 9v6M9 12h6'/>",
-    align: "<path d='M4 6h16M4 12h10M4 18h13'/>",
-    "toggle-hidden": "<path d='M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z'/><circle cx='12' cy='12' r='2.4'/><path d='M4 4l16 16'/>",
-    copy: "<rect x='8' y='8' width='11' height='11' rx='2'/><path d='M5 15V6a2 2 0 0 1 2-2h9'/>",
-    paste: "<path d='M8 5h8v3H8z'/><rect x='6' y='7' width='12' height='13' rx='2'/>",
-    mirror: "<path d='M12 4v16'/><path d='M8 8L4 12l4 4'/><path d='M16 8l4 4-4 4'/>",
-    drop: "<path d='M12 4v12'/><path d='M8 12l4 4 4-4'/><path d='M5 20h14'/>",
-    layFlat: "<path d='M4 16h16'/><path d='M7 16l5-9 5 9'/>",
-    more: "<circle cx='6' cy='12' r='1.5'/><circle cx='12' cy='12' r='1.5'/><circle cx='18' cy='12' r='1.5'/>"
-  };
+  var QUICK_TOOLS = [
+    { key: "undo", label: "Undo", short: "Undo", group: "Header", icon: "<path d='M9 8H5V4'/><path d='M5 8a7 7 0 1 1 1.4 7.2'/>" },
+    { key: "redo", label: "Redo", short: "Redo", group: "Header", icon: "<path d='M15 8h4V4'/><path d='M19 8a7 7 0 1 0-1.4 7.2'/>" },
+    { key: "delete", label: "Delete", short: "Delete", group: "Header", icon: "<path d='M5 7h14'/><path d='M9 7V5h6v2'/><path d='M8 7l1 12h6l1-12'/>" },
+    { key: "home-dash", label: "Dashboard", short: "Home", group: "Home", icon: "<path d='M4 11.5L12 5l8 6.5'/><path d='M7 10.5V19h10v-8.5'/>" },
+    { key: "paste", label: "Paste", short: "Paste", group: "Home", icon: "<path d='M8 5h8v3H8z'/><rect x='6' y='7' width='12' height='13' rx='2'/>" },
+    { key: "copy", label: "Copy", short: "Copy", group: "Home", icon: "<rect x='8' y='8' width='11' height='11' rx='2'/><path d='M5 15V6a2 2 0 0 1 2-2h9'/>" },
+    { key: "duplicate", label: "Duplicate", short: "Duplicate", group: "Home", icon: "<rect x='8' y='8' width='11' height='11' rx='2'/><path d='M5 16V6a2 2 0 0 1 2-2h10'/>" },
+    { key: "outliner", label: "Object list", short: "List", group: "Home", icon: "<path d='M8 7h12M8 12h12M8 17h12'/><circle cx='5' cy='7' r='1'/><circle cx='5' cy='12' r='1'/><circle cx='5' cy='17' r='1'/>" },
+    { key: "toggle-hidden", label: "Hide selected", short: "Hide", group: "Home", icon: "<path d='M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z'/><circle cx='12' cy='12' r='2.4'/><path d='M4 4l16 16'/>" },
+    { key: "visibility-options", label: "Visibility", short: "View", group: "Home", icon: "<path d='M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z'/><circle cx='12' cy='12' r='2.4'/>" },
+    { key: "group", label: "Group", short: "Group", group: "Home", icon: "<rect x='4' y='4' width='7' height='7' rx='1.4'/><rect x='13' y='13' width='7' height='7' rx='1.4'/><path d='M11 7.5h2.5V10'/>" },
+    { key: "bundle", label: "Bundle", short: "Bundle", group: "Home", icon: "<rect x='5' y='8' width='14' height='11' rx='2'/><path d='M8 8V6h8v2'/>" },
+    { key: "ungroup", label: "Ungroup", short: "Ungroup", group: "Home", icon: "<rect x='4' y='4' width='7' height='7' rx='1.4'/><rect x='13' y='13' width='7' height='7' rx='1.4'/>" },
+    { key: "command-search", label: "Search", short: "Search", group: "Home", icon: "<circle cx='11' cy='11' r='6'/><path d='M16 16l4 4'/>" },
+    { key: "guide", label: "Guide", short: "Guide", group: "Home", icon: "<path d='M6 5h9a3 3 0 0 1 3 3v11H9a3 3 0 0 0-3 3V5z'/><path d='M6 19a3 3 0 0 1 3-3h9'/>" },
+    { key: "shortcuts", label: "Shortcuts", short: "Keys", group: "Home", icon: "<rect x='3' y='7' width='18' height='10' rx='2'/><path d='M7 12h2M11 12h2M15 12h2'/>" },
+    { key: "interactive-help", label: "Help", short: "Help", group: "Home", icon: "<circle cx='12' cy='12' r='8'/><path d='M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.8.4-1.4 1-1.4 1.9'/><circle cx='12' cy='16.5' r='0.7'/>" },
+    { key: "ai", label: "AI", short: "AI", group: "Home", icon: "<path d='M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6z'/>" },
+    { key: "add-shape", label: "Add shape", short: "Add", group: "Create", icon: "<rect x='5' y='5' width='14' height='14' rx='2'/><path d='M12 9v6M9 12h6'/>" },
+    { key: "shape:Box", label: "Box", short: "Box", group: "Create", icon: "<rect x='4' y='4' width='16' height='16'/>" },
+    { key: "shape:Rounded Box", label: "Rounded Box", short: "Round", group: "Create", icon: "<rect x='4' y='4' width='16' height='16' rx='4'/>" },
+    { key: "shape:Cylinder", label: "Cylinder", short: "Cylinder", group: "Create", icon: "<ellipse cx='12' cy='6' rx='7' ry='3'/><path d='M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6'/>" },
+    { key: "shape:Sphere", label: "Sphere", short: "Sphere", group: "Create", icon: "<circle cx='12' cy='12' r='8'/><ellipse cx='12' cy='12' rx='8' ry='3'/>" },
+    { key: "shape:Cone", label: "Cone", short: "Cone", group: "Create", icon: "<ellipse cx='12' cy='18' rx='7' ry='2.5'/><path d='M5 18 L12 4 L19 18'/>" },
+    { key: "shape:Torus", label: "Torus", short: "Torus", group: "Create", icon: "<ellipse cx='12' cy='12' rx='8' ry='3.2'/><ellipse cx='12' cy='12' rx='3' ry='1.2'/>" },
+    { key: "sketch-mode", label: "Sketch", short: "Sketch", group: "Create", icon: "<path d='M4 16l8-8 4 4-8 8H4v-4z'/><path d='M12 8l3-3 4 4-3 3'/>" },
+    { key: "loftSketches", label: "Loft sketches", short: "Loft", group: "Create", icon: "<path d='M5 16c3-8 11-8 14 0'/><path d='M7 8c2 4 8 4 10 0'/>" },
+    { key: "shape:Counterbore", label: "Counterbore", short: "Cbore", group: "Create", icon: "<circle cx='12' cy='12' r='4'/><circle cx='12' cy='12' r='8'/>" },
+    { key: "shape:Countersink", label: "Countersink", short: "Csink", group: "Create", icon: "<path d='M4 16 L12 6 L20 16'/><path d='M8 16h8'/>" },
+    { key: "shape:Thread", label: "Thread", short: "Thread", group: "Create", icon: "<path d='M8 4h8M7 8h10M8 12h8M7 16h10M8 20h8'/>" },
+    { key: "shape:Spring", label: "Spring", short: "Spring", group: "Create", icon: "<path d='M8 4c6 2 6 4 0 6s-6 4 0 6 6 4 0 6'/>" },
+    { key: "shape:Text", label: "Text", short: "Text", group: "Create", icon: "<path d='M5 6h14M12 6v12M8 18h8'/>" },
+    { key: "shape:Name tag", label: "Name tag", short: "Name", group: "Create", icon: "<rect x='3' y='7' width='18' height='12' rx='2'/><path d='M8 7v-2h8v2'/>" },
+    { key: "shape:Icon tag", label: "Icon tag", short: "Icon", group: "Create", icon: "<rect x='4' y='4' width='16' height='16' rx='2'/><circle cx='12' cy='12' r='3'/>" },
+    { key: "shape:QR code", label: "QR code", short: "QR", group: "Create", icon: "<path d='M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z'/>" },
+    { key: "mirror", label: "Mirror", short: "Mirror", group: "Modify", icon: "<path d='M12 4v16'/><path d='M8 8L4 12l4 4'/><path d='M16 8l4 4-4 4'/>" },
+    { key: "pivot", label: "Pivot", short: "Pivot", group: "Modify", icon: "<circle cx='12' cy='12' r='2'/><path d='M12 4v4M12 16v4M4 12h4M16 12h4'/>" },
+    { key: "array", label: "Pattern", short: "Pattern", group: "Modify", icon: "<rect x='4' y='4' width='6' height='6'/><rect x='14' y='4' width='6' height='6'/><rect x='4' y='14' width='6' height='6'/><rect x='14' y='14' width='6' height='6'/>" },
+    { key: "holePattern", label: "Hole pattern", short: "Holes", group: "Modify", icon: "<circle cx='7' cy='7' r='2.2'/><circle cx='17' cy='7' r='2.2'/><circle cx='7' cy='17' r='2.2'/><circle cx='17' cy='17' r='2.2'/>" },
+    { key: "faceTool", label: "Face", short: "Face", group: "Modify", icon: "<path d='M5 8l7-4 7 4v8l-7 4-7-4z'/>" },
+    { key: "split", label: "Split", short: "Split", group: "Modify", icon: "<path d='M12 4v16'/><path d='M5 8h5M14 16h5'/>" },
+    { key: "flexi", label: "Flexi joints", short: "Flexi", group: "Modify", icon: "<path d='M4 12h4l2-4 4 8 2-4h4'/>" },
+    { key: "cookieCutter", label: "Cookie cutter", short: "Cutter", group: "Modify", icon: "<circle cx='12' cy='12' r='7'/><path d='M8 12h8'/>" },
+    { key: "chamfer", label: "Chamfer", short: "Chamfer", group: "Modify", icon: "<path d='M5 19V9l6-4h8v14z'/>" },
+    { key: "fillet", label: "Fillet", short: "Fillet", group: "Modify", icon: "<path d='M5 19V11a6 6 0 0 1 6-6h8'/>" },
+    { key: "hollow", label: "Hollow", short: "Hollow", group: "Modify", icon: "<rect x='4' y='4' width='16' height='16' rx='2'/><rect x='8' y='8' width='8' height='8' rx='1'/>" },
+    { key: "offset", label: "Offset", short: "Offset", group: "Modify", icon: "<rect x='7' y='7' width='10' height='10'/><rect x='4' y='4' width='16' height='16'/>" },
+    { key: "deleteFace", label: "Delete face", short: "Face-", group: "Modify", icon: "<path d='M5 8l7-4 7 4v8l-7 4-7-4z'/><path d='M9 9l6 6M15 9l-6 6'/>" },
+    { key: "simplify", label: "Simplify", short: "Simple", group: "Modify", icon: "<path d='M5 16l4-8 4 5 6-9'/>" },
+    { key: "surfaceTexture", label: "Texture", short: "Texture", group: "Modify", icon: "<path d='M5 7h14M5 12h14M5 17h14'/>" },
+    { key: "align", label: "Align", short: "Align", group: "Arrange", icon: "<path d='M4 6h16M4 12h10M4 18h13'/>" },
+    { key: "snap", label: "Snap to grid", short: "Snap", group: "Arrange", icon: "<path d='M5 5h4v4H5zM15 5h4v4h-4zM5 15h4v4H5zM15 15h4v4h-4z'/>" },
+    { key: "drop", label: "Drop", short: "Drop", group: "Arrange", icon: "<path d='M12 4v12'/><path d='M8 12l4 4 4-4'/><path d='M5 20h14'/>" },
+    { key: "layFlat", label: "Lay flat", short: "Lay flat", group: "Arrange", icon: "<path d='M4 16h16'/><path d='M7 16l5-9 5 9'/>" },
+    { key: "mateFaces", label: "Align faces", short: "Faces", group: "Arrange", icon: "<path d='M5 7h6v10H5zM13 7h6v10h-6z'/>" },
+    { key: "center", label: "Center", short: "Center", group: "Arrange", icon: "<circle cx='12' cy='12' r='3'/><path d='M12 4v3M12 17v3M4 12h3M17 12h3'/>" },
+    { key: "intersect", label: "Intersect", short: "Join", group: "Arrange", icon: "<circle cx='9' cy='12' r='5'/><circle cx='15' cy='12' r='5'/>" },
+    { key: "cutOut", label: "Cut out", short: "Cut", group: "Arrange", icon: "<rect x='4' y='6' width='10' height='12'/><path d='M14 9h6v9h-8'/>" },
+    { key: "hull", label: "Hull", short: "Hull", group: "Arrange", icon: "<path d='M5 16l3-9 5 3 6-4v10z'/>" },
+    { key: "intersect-preview", label: "Common part", short: "Common", group: "Arrange", icon: "<circle cx='9' cy='12' r='5'/><circle cx='15' cy='12' r='5'/><path d='M12 8.2a5 5 0 0 1 0 7.6'/>" },
+    { key: "collision", label: "Collision", short: "Hit", group: "View", icon: "<path d='M12 4l8 14H4z'/><path d='M12 10v4'/><circle cx='12' cy='16.2' r='0.6'/>" },
+    { key: "gravity", label: "Gravity", short: "Gravity", group: "View", icon: "<path d='M12 4v12'/><path d='M8 12l4 4 4-4'/><path d='M6 20h12'/>" },
+    { key: "add-plate", label: "Add plate", short: "Plate", group: "View", icon: "<rect x='4' y='8' width='16' height='10' rx='1'/><path d='M12 4v4'/>" },
+    { key: "fullscreen", label: "Full screen", short: "Full", group: "View", icon: "<path d='M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4'/>" },
+    { key: "settings", label: "Settings", short: "Settings", group: "View", icon: "<circle cx='12' cy='12' r='3'/><path d='M12 4v2M12 18v2M4 12h2M18 12h2M6.2 6.2l1.4 1.4M16.4 16.4l1.4 1.4M17.8 6.2l-1.4 1.4M7.6 16.4l-1.4 1.4'/>" },
+    { key: "import", label: "Import", short: "Import", group: "Manage", icon: "<path d='M12 4v10'/><path d='M8 10l4 4 4-4'/><path d='M5 19h14'/>" },
+    { key: "export", label: "Export", short: "Export", group: "Manage", icon: "<path d='M12 14V4'/><path d='M8 8l4-4 4 4'/><path d='M5 19h14'/>" },
+    { key: "exportPlates", label: "Plates", short: "Plates", group: "Manage", icon: "<rect x='4' y='5' width='7' height='6'/><rect x='13' y='5' width='7' height='6'/><rect x='4' y='13' width='7' height='6'/><rect x='13' y='13' width='7' height='6'/>" },
+    { key: "attachments", label: "Attachments", short: "Files", group: "Manage", icon: "<path d='M8 12.5l6.2-6.2a3 3 0 0 1 4.2 4.2L11 18a4 4 0 0 1-5.6-5.6L13 5'/>" },
+    { key: "flatPattern", label: "Flat pattern", short: "Flat", group: "Manage", icon: "<path d='M4 8l8-4 8 4-8 4z'/><path d='M4 8v8l8 4 8-4V8'/>" },
+    { key: "dimDrawing", label: "Drawing", short: "Draw", group: "Manage", icon: "<rect x='4' y='5' width='16' height='14' rx='1'/><path d='M8 15l3-4 2 2 3-4'/>" },
+    { key: "slice", label: "Slice", short: "Slice", group: "Manage", icon: "<path d='M4 8h16M4 12h16M4 16h16'/>" },
+    { key: "layers", label: "Layers", short: "Layers", group: "Manage", icon: "<path d='M12 4l8 4-8 4-8-4z'/><path d='M4 12l8 4 8-4'/><path d='M4 16l8 4 8-4'/>" },
+    { key: "bambu", label: "To Bambu", short: "Bambu", group: "Manage", icon: "<rect x='5' y='5' width='14' height='14' rx='2'/><path d='M9 12h6M12 9v6'/>" },
+    { key: "note", label: "Note", short: "Note", group: "Manage", icon: "<path d='M7 4h8l4 4v12H7z'/><path d='M15 4v4h4'/>" }
+  ];
+  var QUICK_LABELS = {};
+  var QUICK_SHORT = {};
+  var QUICK_ICONS = { more: "<circle cx='6' cy='12' r='1.5'/><circle cx='12' cy='12' r='1.5'/><circle cx='18' cy='12' r='1.5'/>" };
+  var QUICK_GROUPS = [];
+  QUICK_TOOLS.forEach(function (tool) {
+    QUICK_LABELS[tool.key] = tool.label;
+    QUICK_SHORT[tool.key] = tool.short;
+    QUICK_ICONS[tool.key] = tool.icon;
+    var group = QUICK_GROUPS.filter(function (g) { return g.name === tool.group; })[0];
+    if (!group) {
+      group = { name: tool.group, keys: [] };
+      QUICK_GROUPS.push(group);
+    }
+    group.keys.push(tool.key);
+  });
   function arcMax() {
     return window.innerWidth < 1100 ? 7 : 8;
   }
-  var QUICK_GROUPS = [
-    { name: "Edit", keys: ["undo", "redo", "delete", "duplicate", "copy", "paste"] },
-    { name: "Arrange", keys: ["group", "ungroup", "align", "mirror", "drop", "layFlat"] },
-    { name: "Create", keys: ["add-shape", "toggle-hidden"] }
-  ];
   var langPage = false;
   var pencilPage = false;
-  var holdId = null;
   var menuOpen = false;
   var moreOpen = false;
   var overflowKeys = [];
@@ -94,6 +131,15 @@
     renderQuickPicker();
     renderMenuItems();
   }
+  function moveQuick(key, dir) {
+    var keys = readQuick();
+    var at = keys.indexOf(key);
+    var to = at + dir;
+    if (at < 0 || to < 0 || to >= keys.length) return;
+    keys.splice(at, 1);
+    keys.splice(to, 0, key);
+    writeQuick(keys);
+  }
 
   function sourceButton(key) {
     var header = document.querySelector('.pc-header-history [data-pc-history="' + key + '"]');
@@ -102,8 +148,7 @@
     for (var i = 0; i < nodes.length; i++) {
       if (nodes[i].dataset.pcKey === key) return nodes[i];
     }
-    var labels = { delete: "Delete", undo: "Undo", redo: "Redo", duplicate: "Duplicate", group: "Group", ungroup: "Ungroup", align: "Align", "toggle-hidden": "Hide selected", "add-shape": "Add shape" };
-    var want = labels[key];
+    var want = QUICK_LABELS[key];
     if (!want) return null;
     var buttons = document.querySelectorAll("button");
     for (var j = 0; j < buttons.length; j++) {
@@ -124,33 +169,23 @@
     btn.type = "button";
     btn.className = "pc-quick-hold";
     btn.setAttribute("aria-label", "Quick Menu");
+    btn.setAttribute("aria-pressed", "false");
     btn.setAttribute("data-testid", "quick-hold");
     btn.textContent = "";
     document.body.appendChild(btn);
     btn.addEventListener("pointerdown", function (e) {
       if (!pencilOn()) return;
       e.preventDefault();
-      holdId = e.pointerId;
-      btn.setPointerCapture(e.pointerId);
-      btn.setAttribute("aria-pressed", "true");
-      openMenu();
     });
-    btn.addEventListener("pointerup", function (e) {
-      if (e.pointerId !== holdId) return;
-      releaseHold();
-    });
-    btn.addEventListener("pointercancel", function (e) {
-      if (e.pointerId !== holdId) return;
-      releaseHold();
+    btn.addEventListener("click", function (e) {
+      if (!pencilOn()) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (menuOpen) closeMenu();
+      else openMenu();
     });
     btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     return btn;
-  }
-  function releaseHold() {
-    holdId = null;
-    var btn = document.querySelector(".pc-quick-hold");
-    if (btn) btn.setAttribute("aria-pressed", "false");
-    closeMenu();
   }
   function syncHold() {
     var editor = document.querySelector(".secondary-toolbar, .layerling-editor, .workplane-stage");
@@ -163,6 +198,7 @@
     var btn = ensureHold();
     var on = pencilOn();
     btn.hidden = !on;
+    btn.setAttribute("aria-pressed", menuOpen ? "true" : "false");
     placeHold();
   }
   function placeHold() {
@@ -366,14 +402,10 @@
     track.setAttribute("class", "pc-quick-arc-track");
     track.setAttribute("d", d);
     track.setAttribute("fill", "none");
-    track.setAttribute("stroke", "rgba(55, 57, 62, 0.18)");
+    track.setAttribute("stroke", "transparent");
     track.setAttribute("stroke-width", String(geom.stroke));
     track.setAttribute("stroke-linecap", "round");
-    var edge = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    edge.setAttribute("class", "pc-quick-arc-edge");
-    edge.setAttribute("d", d);
     svg.appendChild(track);
-    svg.appendChild(edge);
     menu.appendChild(svg);
     slotKeys.forEach(function (key, index) {
       var btn = makeSlot(key, key === "more");
@@ -416,12 +448,16 @@
     menu.classList.add("is-open");
     if (backdrop) backdrop.classList.add("is-open");
     menuOpen = true;
+    var hold = document.querySelector(".pc-quick-hold");
+    if (hold) hold.setAttribute("aria-pressed", "true");
     try { menu.focus({ preventScroll: true }); } catch (e) { menu.focus(); }
   }
   function closeMenu() {
     var menu = document.querySelector(".pc-quick-menu");
     var backdrop = document.querySelector(".pc-quick-backdrop");
+    var hold = document.querySelector(".pc-quick-hold");
     moreOpen = false;
+    if (hold) hold.setAttribute("aria-pressed", "false");
     if (!menu || !menuOpen) {
       if (menu) menu.classList.remove("is-open", "is-closing");
       if (backdrop) backdrop.classList.remove("is-open");
@@ -523,13 +559,40 @@
     if (!page) return;
     var toggle = page.querySelector("[data-pc-pencil-toggle]");
     if (toggle) toggle.checked = pencilOn();
+    var order = page.querySelector(".pc-quick-order");
     var list = page.querySelector(".pc-quick-tools-list");
     var query = ((page.querySelector(".pc-quick-tools-search") || {}).value || "").trim().toLowerCase();
     var selected = readQuick();
+    if (order) {
+      order.innerHTML = "";
+      selected.forEach(function (key, index) {
+        var row = document.createElement("div");
+        row.className = "pc-quick-order-row";
+        row.dataset.pcQuickOrder = key;
+        row.innerHTML = "<span>" + (QUICK_LABELS[key] || key) + "</span>";
+        var up = document.createElement("button");
+        up.type = "button";
+        up.dataset.pcQuickMove = "up";
+        up.setAttribute("aria-label", "Move " + (QUICK_LABELS[key] || key) + " up");
+        up.textContent = "Up";
+        up.disabled = index === 0;
+        up.addEventListener("click", function () { moveQuick(key, -1); });
+        var down = document.createElement("button");
+        down.type = "button";
+        down.dataset.pcQuickMove = "down";
+        down.setAttribute("aria-label", "Move " + (QUICK_LABELS[key] || key) + " down");
+        down.textContent = "Down";
+        down.disabled = index === selected.length - 1;
+        down.addEventListener("click", function () { moveQuick(key, 1); });
+        row.appendChild(up);
+        row.appendChild(down);
+        order.appendChild(row);
+      });
+    }
     list.innerHTML = "";
     QUICK_GROUPS.forEach(function (group) {
       var keys = group.keys.filter(function (key) {
-        return !query || (QUICK_LABELS[key] || key).toLowerCase().indexOf(query) >= 0 || key.indexOf(query) >= 0;
+        return !query || (QUICK_LABELS[key] || key).toLowerCase().indexOf(query) >= 0 || key.toLowerCase().indexOf(query) >= 0;
       });
       if (!keys.length) return;
       var head = document.createElement("div");
@@ -598,8 +661,10 @@
     if (!content.querySelector(".pc-pencil-page")) {
       var pencil = document.createElement("section");
       pencil.className = "pc-pencil-page";
-      pencil.innerHTML = '<div class="workspace-section-heading"><strong>Apple Pencil</strong><span>Show the bottom-left hold button and choose Quick Menu actions.</span></div>'
-        + '<label class="pc-pencil-toggle"><span><strong>Apple Pencil Quick Menu</strong><small>Show the hold button in the editor. Off hides it completely.</small></span><input type="checkbox" data-pc-pencil-toggle></label>'
+      pencil.innerHTML = '<div class="workspace-section-heading"><strong>Apple Pencil</strong><span>Tap the bottom-left button to open the Quick Menu, then choose and reorder actions.</span></div>'
+        + '<label class="pc-pencil-toggle"><span><strong>Apple Pencil Quick Menu</strong><small>Show the Quick Menu button in the editor. Off hides it completely.</small></span><input type="checkbox" data-pc-pencil-toggle></label>'
+        + '<div class="workspace-section-heading"><strong>Selected Quick Menu order</strong><span>Move tools up or down. The arc uses this left-to-right order.</span></div>'
+        + '<div class="pc-quick-order" data-testid="quick-order"></div>'
         + '<input class="pc-quick-tools-search" type="search" placeholder="Filter actions" aria-label="Filter Quick Menu actions">'
         + '<div class="pc-quick-tools-list"></div>'
         + '<button type="button" class="pc-quick-tools-reset">Reset to defaults</button>';
@@ -639,12 +704,6 @@
         e.preventDefault();
         closeMenu();
       }
-    });
-    window.addEventListener("pointerup", function (e) {
-      if (holdId != null && e.pointerId === holdId) releaseHold();
-    });
-    window.addEventListener("pointercancel", function (e) {
-      if (holdId != null && e.pointerId === holdId) releaseHold();
     });
   }
 
