@@ -670,7 +670,7 @@ html[data-theme] .pc-start-settings .pc-save-settings select {
 
 /* Top header tool picker */
 .workspace-modal[data-pc-header-page="1"] .workspace-modal-content > *:not(.pc-header-tools) { display: none !important; }
-.workspace-modal:not([data-pc-header-page="1"]) .workspace-modal .pc-header-tools { display: none; }
+.workspace-modal:not([data-pc-header-page="1"]) .pc-header-tools { display: none !important; }
 .workspace-modal:not(.shortcuts-modal) .workspace-settings-nav button[data-pc-header-nav] {
   border: 0;
   background: transparent;

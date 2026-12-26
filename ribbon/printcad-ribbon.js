@@ -264,11 +264,13 @@
     if (!LISTS[id]) return;
     tab = id;
     try { localStorage.setItem(TAB_KEY, id); } catch (e) {}
+    closeMore();
     apply();
   }
   function setCollapsed(on) {
     collapsed = !!on;
     try { localStorage.setItem(COLLAPSE_KEY, collapsed ? "1" : "0"); } catch (e) {}
+    closeMore();
     apply();
   }
 
@@ -436,9 +438,13 @@
   }
   function toolLabel(key) {
     var src = sourceButton(key);
-    if (src) return labelFor(src, key) || key;
-    if (NAMES[key]) return NAMES[key];
-    return key;
+    var label = src ? labelFor(src, key) : "";
+    if (label) return label;
+    if (src) {
+      var aria = (src.getAttribute("aria-label") || src.getAttribute("title") || "").trim();
+      if (aria) return aria.replace(/\s*\([^)]*\)\s*$/, "");
+    }
+    return NAMES[key] || key;
   }
   function renderHeaderPicker() {
     var panel = document.querySelector(".pc-header-tools");
@@ -591,7 +597,7 @@
   }
 
   function labelFor(btn, key) {
-    if (Object.prototype.hasOwnProperty.call(NAMES, key)) return NAMES[key];
+    if (Object.prototype.hasOwnProperty.call(NAMES, key) && NAMES[key]) return NAMES[key];
     var span = btn.querySelector(".toolbar-short-label");
     if (span && span.textContent) return span.textContent.trim();
     var aria = (btn.getAttribute("aria-label") || "").trim();
@@ -686,8 +692,15 @@
       more.dataset.pcOn = "1";
       more.style.order = "10000";
     }
-    closeMore();
+    if (moreMenu && (sketch || collapsed)) closeMore();
     if (!sketch && !collapsed) fitOverflow(mode);
+    if (moreMenu) {
+      var openKeys = Array.prototype.map.call(moreMenu.querySelectorAll(".pc-ribbon-more-item"), function (item) { return item.dataset.pcKey || item.textContent; }).join("\n");
+      var liveKeys = Array.prototype.map.call(mode.querySelectorAll('[data-pc-overflow="1"]'), function (src) {
+        return src.dataset.pcKey || labelFor(src, "");
+      }).join("\n");
+      if (!liveKeys || openKeys !== liveKeys) closeMore();
+    }
     syncHistory();
     syncPins();
     fitPins();
@@ -772,6 +785,7 @@
       var item = document.createElement("button");
       item.type = "button";
       item.className = "pc-ribbon-more-item";
+      item.dataset.pcKey = src.dataset.pcKey || "";
       item.disabled = src.disabled || src.classList.contains("disabled") || src.getAttribute("aria-disabled") === "true";
       item.textContent = labelFor(src, src.dataset.pcKey || "");
       item.addEventListener("click", function () {
@@ -843,7 +857,7 @@
         "html[data-pc-ribbon]:not([data-theme=dark]) .pc-ribbon-pin,html[data-pc-ribbon]:not([data-theme=dark]) .pc-ribbon-pin-more{color:#5c6a78}",
         "html[data-pc-ribbon] .pc-ribbon-pin:hover:not(:disabled),html[data-pc-ribbon] .pc-ribbon-pin-more:hover{background:rgba(138,152,166,.16);color:#d5dde4}",
         "html[data-pc-ribbon]:not([data-theme=dark]) .pc-ribbon-pin:hover:not(:disabled),html[data-pc-ribbon]:not([data-theme=dark]) .pc-ribbon-pin-more:hover{background:rgba(15,23,32,.06);color:#243140}",
-        "html[data-pc-ribbon] .pc-ribbon-pin:disabled{opacity:.38;cursor:default}",
+        "html[data-pc-ribbon] .pc-ribbon-pin:disabled{opacity:.62;cursor:default}",
         "html[data-pc-ribbon] .pc-ribbon-pin[hidden],html[data-pc-ribbon] .pc-ribbon-pin-more[hidden]{display:none !important}",
         "html[data-pc-ribbon] .pc-ribbon-pin svg,html[data-pc-ribbon] .pc-ribbon-pin img{width:16px;height:16px;flex:none}",
         "html[data-pc-ribbon] .pc-ribbon-pin .toolbar-short-label{display:inline !important;font-size:12px;font-weight:600;color:inherit;white-space:nowrap}",
@@ -856,18 +870,18 @@
         "html[data-pc-ribbon]:not([data-theme=dark]) .pc-header-history-btn{color:#5c6a78}",
         "html[data-pc-ribbon] .pc-header-history-btn:hover:not(:disabled){background:rgba(138,152,166,.16);color:#d5dde4}",
         "html[data-pc-ribbon]:not([data-theme=dark]) .pc-header-history-btn:hover:not(:disabled){background:rgba(15,23,32,.06);color:#243140}",
-        "html[data-pc-ribbon] .pc-header-history-btn:disabled{opacity:.38;cursor:default}",
+        "html[data-pc-ribbon] .pc-header-history-btn:disabled{opacity:.62;cursor:default}",
         "html[data-pc-ribbon] .pc-header-history-btn svg,html[data-pc-ribbon] .pc-header-history-btn img{width:20px;height:20px;flex:none}",
         "html[data-pc-ribbon] .pc-header-history-btn .toolbar-short-label{display:inline !important;font-size:13px;font-weight:600;color:inherit;white-space:nowrap}",
         "html[data-pc-ribbon] .pc-header-history-btn[hidden],html[data-pc-ribbon] .pc-header-more[hidden]{display:none !important}",
         "html[data-pc-ribbon] .pc-ribbon-chevron:hover{background:rgba(138,152,166,.16);color:#d5dde4}",
         "html[data-pc-ribbon] .pc-ribbon-chevron.is-collapsed svg{transform:scaleY(-1)}",
         "html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon,html[data-pc-ribbon] .toolbar-mode-content .action-icon-button,html[data-pc-ribbon] .toolbar-mode-content .shape-menu-trigger{display:inline-flex !important;flex:0 0 auto !important;flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;gap:6px !important;width:auto !important;min-width:max-content !important;max-width:none !important;height:42px !important;min-height:0 !important;padding:0 12px !important;margin:0 !important;overflow:visible !important}",
-        "html[data-pc-ribbon]:not([data-theme=dark]) .toolbar-mode-content .toolbar-icon,html[data-pc-ribbon]:not([data-theme=dark]) .toolbar-mode-content .action-icon-button,html[data-pc-ribbon]:not([data-theme=dark]) .toolbar-mode-content .shape-menu-trigger{color:#5c6a78 !important}",
+        "html[data-pc-ribbon]:not([data-theme=dark]) .toolbar-mode-content .toolbar-icon,html[data-pc-ribbon]:not([data-theme=dark]) .toolbar-mode-content .action-icon-button,html[data-pc-ribbon]:not([data-theme=dark]) .toolbar-mode-content .shape-menu-trigger{color:#2a3140 !important}",
         "html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon:hover:not(.disabled):not([aria-disabled='true']),html[data-pc-ribbon] .toolbar-mode-content .action-icon-button:hover:not(.disabled),html[data-pc-ribbon] .toolbar-mode-content .shape-menu-trigger:hover{background:rgba(138,152,166,.16) !important;color:#d5dde4 !important}",
         "html[data-pc-ribbon]:not([data-theme=dark]) .toolbar-mode-content .toolbar-icon:hover:not(.disabled),html[data-pc-ribbon]:not([data-theme=dark]) .toolbar-mode-content .action-icon-button:hover,html[data-pc-ribbon]:not([data-theme=dark]) .toolbar-mode-content .shape-menu-trigger:hover{background:rgba(15,23,32,.06) !important;color:#243140 !important}",
         "html[data-pc-ribbon] .toolbar-mode-content [data-pc-on='0'],html[data-pc-ribbon] .toolbar-mode-content [data-pc-overflow='1'],html[data-pc-ribbon] .toolbar-mode-content [hidden]{display:none !important}",
-        "html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon.disabled,html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon[aria-disabled='true'],html[data-pc-ribbon] .toolbar-mode-content .action-icon-button[aria-disabled='true']{opacity:.38 !important}",
+        "html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon.disabled,html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon[aria-disabled='true'],html[data-pc-ribbon] .toolbar-mode-content .action-icon-button[aria-disabled='true']{opacity:.62 !important}",
         "html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon.active,html[data-pc-ribbon] .toolbar-mode-content .shape-menu-trigger.active{color:inherit}",
         "html[data-pc-ribbon] .toolbar-mode-content svg,html[data-pc-ribbon] .toolbar-mode-content img{width:18px !important;height:18px !important;flex:none}",
         "html[data-pc-ribbon] .toolbar-mode-content .toolbar-short-label{display:inline !important;margin:0 !important;max-width:none !important;width:auto !important;font-size:12.5px !important;font-weight:600 !important;line-height:1 !important;white-space:nowrap !important;text-align:left !important;color:inherit !important}",
@@ -879,7 +893,7 @@
         "html[data-pc-ribbon] .pc-ribbon-more-menu{position:fixed;z-index:85;display:grid;gap:2px;min-width:180px;max-height:70vh;overflow:auto;padding:6px;background:var(--toolbar-bg,#2b2116);color:#d5dde4;border:1px solid var(--toolbar-edge,#544434);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.35)}",
         "html[data-pc-ribbon] .pc-ribbon-more-item{display:block;width:100%;text-align:left;background:transparent;border:0;color:inherit;font:600 13px/1.2 var(--font-ui,Arial,sans-serif);padding:7px 8px;border-radius:6px;cursor:pointer}",
         "html[data-pc-ribbon] .pc-ribbon-more-item:hover:not(:disabled){background:rgba(138,152,166,.16)}",
-        "html[data-pc-ribbon] .pc-ribbon-more-item:disabled{opacity:.4;cursor:default}"
+        "html[data-pc-ribbon] .pc-ribbon-more-item:disabled{opacity:.62;cursor:default}"
       ].join("");
       document.head.appendChild(css);
     }
@@ -891,7 +905,10 @@
       if (pinMenu && !pinMenu.contains(e.target) && !(e.target.closest && e.target.closest(".pc-ribbon-pin-more"))) closePinMenu();
       if (headerMore && !headerMore.contains(e.target) && !(e.target.closest && e.target.closest(".pc-header-more"))) closeHeaderMore();
     });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", function () { closeMore(); schedule(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { closeMore(); closePinMenu(); closeHeaderMore(); }
+    });
   }
 
   window.PrintCADRibbon = {

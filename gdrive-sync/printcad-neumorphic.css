@@ -88,6 +88,30 @@ html[data-pc-ribbon]:not(.printcad-phone) .toolbar-mode-content > * {
   position: relative;
   z-index: 1;
 }
+/* Ribbon wrappers use display:contents, so the tray overlay would otherwise cover the buttons. */
+html[data-pc-ribbon] .toolbar-mode-content button,
+html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon,
+html[data-pc-ribbon] .toolbar-mode-content .action-icon-button,
+html[data-pc-ribbon] .toolbar-mode-content .shape-menu-trigger,
+html[data-pc-ribbon] .pc-ribbon-more,
+html[data-pc-ribbon] .pc-ribbon-extra {
+  position: relative !important;
+  z-index: 1 !important;
+}
+html[data-pc-ribbon] .toolbar-mode-content .toolbar-short-label,
+html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon,
+html[data-pc-ribbon] .toolbar-mode-content .action-icon-button,
+html[data-pc-ribbon] .toolbar-mode-content .shape-menu-trigger {
+  color: var(--neu-text) !important;
+}
+html[data-pc-ribbon] body .toolbar-mode-content button:disabled,
+html[data-pc-ribbon] body .toolbar-mode-content button.disabled,
+html[data-pc-ribbon] body .toolbar-mode-content button[aria-disabled="true"],
+html[data-pc-ribbon] body .toolbar-mode-content .toolbar-icon.disabled,
+html[data-pc-ribbon] body .pc-ribbon-pin:disabled,
+html[data-pc-ribbon] body .pc-header-history-btn:disabled {
+  opacity: 0.62 !important;
+}
 html[data-pc-ribbon]:not(.printcad-phone)[data-pc-ribbon-collapsed="1"] .toolbar-mode-content {
   height: 44px !important;
   min-height: 44px !important;
@@ -453,6 +477,68 @@ html[data-theme="dark"] .camera-controls {
   color: currentColor !important;
   stroke: currentColor;
 }
+.camera-controls button:disabled,
+.camera-controls button[aria-disabled="true"] {
+  opacity: 0.62 !important;
+}
+/* Show Labels must widen the rail. The compact 42px lock otherwise leaves
+   unequal label buttons overflowing off the left edge. */
+.camera-controls.expanded:not([data-dock="bottom"]) {
+  width: max-content !important;
+  min-width: 42px !important;
+  align-items: stretch !important;
+  padding: 6px !important;
+}
+.camera-controls.expanded:not([data-dock="bottom"]) > div {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  gap: 2px !important;
+}
+.workplane-stage .camera-controls.expanded:not([data-dock="bottom"]) > button,
+.workplane-stage .camera-controls.expanded:not([data-dock="bottom"]) > div > button {
+  width: 100% !important;
+  min-width: max-content !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 12px 0 8px !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  color: var(--neu-text) !important;
+}
+.workplane-stage .camera-controls.expanded:not([data-dock="bottom"]) > button[aria-label]::after,
+.workplane-stage .camera-controls.expanded:not([data-dock="bottom"]) > div > button[aria-label]::after {
+  content: attr(aria-label);
+  color: var(--neu-text) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.camera-controls.expanded[data-dock="bottom"] {
+  width: max-content !important;
+  max-width: calc(100% - 40px) !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+}
+.workplane-stage .camera-controls.expanded[data-dock="bottom"] > button,
+.workplane-stage .camera-controls.expanded[data-dock="bottom"] > div > button {
+  width: auto !important;
+  min-width: 64px !important;
+  max-width: 92px !important;
+  height: auto !important;
+  min-height: 52px !important;
+  padding: 4px 6px !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 3px !important;
+}
 .view-cube,
 .view-cube-inner,
 .view-cube .cube-face {
@@ -472,6 +558,21 @@ html[data-theme="dark"] .view-cube .cube-face {
   background: #2a3140 !important;
   border-color: #3d4656 !important;
   color: #e7edf6 !important;
+}
+
+/* Overflow menus keep cool slate labels on the neumorphic surface. */
+html .pc-ribbon-more-menu {
+  background: var(--neu-bg) !important;
+  color: var(--neu-text) !important;
+  border-color: transparent !important;
+  box-shadow: var(--neu-raise) !important;
+}
+html .pc-ribbon-more-item {
+  color: var(--neu-text) !important;
+  background: transparent !important;
+}
+html .pc-ribbon-more-item:hover:not(:disabled) {
+  background: var(--neu-btn) !important;
 }
 
 /* Icon and label wrappers must not paint their own box. */

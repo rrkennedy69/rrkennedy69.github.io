@@ -103,7 +103,7 @@ check('header stays on one line with room before Drive', !desk.wrapped && desk.d
 check('project name stays usable', desk.nameClient + 1 >= desk.nameScroll && desk.nameWidth >= 120, JSON.stringify(desk));
 check('Delete and Add shape are gone from Home', !desk.home.some((t) => t === 'Delete' || t === 'Add shape'), desk.home.join(' | '));
 check('desktop canvas meets the footer', desk.canvas);
-check('home screen shows version 1.0.15', light._homeText.includes('Version 1.0.15'));
+check('home screen shows version 1.0.16', light._homeText.includes('Version 1.0.16'));
 
 await light.locator('[data-pc-history="add-shape"]').click();
 await light.waitForSelector('.shape-menu-dropdown, .shape-menu-item', { timeout: 4000 }).catch(() => {});
@@ -157,7 +157,7 @@ const versionFiles = await light.evaluate(async () => {
   const v = await fetch('/version.json', { cache: 'no-store' }).then((r) => r.json());
   return v;
 });
-check('version.json is 1.0.15', versionFiles.version === '1.0.15' && versionFiles.build === '202612261800-v1015', JSON.stringify(versionFiles));
+check('version.json is 1.0.16', versionFiles.version === '1.0.16' && versionFiles.build === '202612261900-v1016', JSON.stringify(versionFiles));
 
 await browser.close();
 console.log(process.exitCode ? 'failed' : 'all passed');
