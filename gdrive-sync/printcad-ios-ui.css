@@ -740,7 +740,8 @@ html[data-theme] .pc-start-settings .pc-save-settings select {
   background: var(--ios-accent);
   box-shadow: inset 0 0 0 4px var(--ios-card);
 }
-.workspace-modal .pc-header-tools-reset {
+.workspace-modal .pc-header-tools-reset,
+.workspace-modal .pc-quick-tools-reset {
   justify-self: start;
   min-height: 44px;
   padding: 0 16px;

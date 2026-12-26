@@ -226,7 +226,10 @@ async function auditEditor(viewport, theme) {
     await sketchBtn.click();
     await page.waitForTimeout(300);
     await auditSurface(page, tag + ' Sketch tray', '.toolbar-mode-content');
-    await sketchBtn.click();
+    await page.evaluate(() => {
+      const tabs = document.querySelectorAll('.toolbar-workspace-tabs button');
+      if (tabs[0]) tabs[0].click();
+    });
     await page.waitForTimeout(250);
   }
 

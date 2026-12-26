@@ -151,7 +151,8 @@ html[data-pc-ribbon] .toolbar-project-name input {
 /* Shared button face. Canvas overlays, swatches, and tiny hit targets stay flat. */
 button:not(.cube-face):not(.dashboard-welcome-hide):not(.transform-handle):not(.rotate-handle):not([class*="swatch"]):not([class*="color-"]),
 .dashboard-action-tile,
-.pc-header-tools-reset {
+.pc-header-tools-reset,
+.pc-quick-tools-reset {
   border: 0 !important;
   border-radius: 12px !important;
   background: var(--neu-btn) !important;
@@ -272,7 +273,8 @@ html[data-theme="dark"] .workspace-modal:not(.shortcuts-modal) .workspace-settin
   background: var(--neu-press-bg) !important;
   box-shadow: var(--neu-press) !important;
 }
-.pc-header-tools-reset {
+.pc-header-tools-reset,
+.pc-quick-tools-reset {
   background: var(--neu-btn) !important;
   color: var(--neu-text) !important;
   box-shadow: var(--neu-raise) !important;

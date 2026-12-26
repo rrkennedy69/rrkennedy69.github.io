@@ -116,10 +116,15 @@
   }
   function syncHold() {
     var editor = document.querySelector(".secondary-toolbar, .layerling-editor, .workplane-stage");
-    var btn = ensureHold();
-    var on = pencilOn() && !!editor;
-    btn.hidden = !on;
     document.documentElement.dataset.pcPencil = pencilOn() ? "1" : "0";
+    if (!editor) {
+      var stale = document.querySelector(".pc-quick-hold");
+      if (stale) stale.remove();
+      return;
+    }
+    var btn = ensureHold();
+    var on = pencilOn();
+    btn.hidden = !on;
     placeHold();
   }
   function placeHold() {
@@ -362,7 +367,7 @@
         + '<label class="pc-pencil-toggle"><span><strong>Apple Pencil Quick Menu</strong><small>Show the hold button in the editor. Off hides it completely.</small></span><input type="checkbox" data-pc-pencil-toggle></label>'
         + '<input class="pc-quick-tools-search" type="search" placeholder="Filter actions" aria-label="Filter Quick Menu actions">'
         + '<div class="pc-quick-tools-list"></div>'
-        + '<button type="button" class="pc-header-tools-reset pc-quick-tools-reset">Reset to defaults</button>';
+        + '<button type="button" class="pc-quick-tools-reset">Reset to defaults</button>';
       pencil.querySelector("[data-pc-pencil-toggle]").addEventListener("change", function (e) {
         setPencil(e.currentTarget.checked);
       });
@@ -383,7 +388,6 @@
 
   function boot() {
     document.documentElement.dataset.pcPencil = pencilOn() ? "1" : "0";
-    ensureHold();
     ensureMenu();
     syncHold();
     syncSettings();
