@@ -211,7 +211,8 @@
     var maxRadius = Math.floor((maxHalf * 2) / (2 * Math.sin(sweep / 2) + 0.22));
     radius = Math.max(168, Math.min(radius, maxRadius, 340));
     var stroke = vw < 1100 ? 90 : 98;
-    var pad = Math.round(stroke / 2 + 18);
+    var shadow = 48;
+    var pad = Math.ceil(stroke / 2 + shadow);
     var start = -Math.PI / 2 - sweep / 2;
     var end = -Math.PI / 2 + sweep / 2;
     var left = polar(0, 0, radius, start);
@@ -242,7 +243,7 @@
   function arcPath(geom) {
     var a = polar(geom.cx, geom.cy, geom.radius, geom.start);
     var b = polar(geom.cx, geom.cy, geom.radius, geom.end);
-    return "M " + a.x.toFixed(2) + " " + a.y.toFixed(2) + " A " + geom.radius + " " + geom.radius + " 0 0 0 " + b.x.toFixed(2) + " " + b.y.toFixed(2);
+    return "M " + a.x.toFixed(2) + " " + a.y.toFixed(2) + " A " + geom.radius + " " + geom.radius + " 0 0 1 " + b.x.toFixed(2) + " " + b.y.toFixed(2);
   }
   function bindSlot(btn, key) {
     btn.addEventListener("pointerdown", function (e) {
@@ -339,11 +340,14 @@
     menu.style.height = geom.height + "px";
     menu.dataset.arcSweep = String(Math.round(geom.sweep * 180 / Math.PI));
     menu.dataset.arcRadius = String(geom.radius);
+    menu.dataset.arcCx = String(geom.cx);
+    menu.dataset.arcCy = String(geom.cy);
+    menu.dataset.arcStroke = String(geom.stroke);
     menu.innerHTML = "";
     var glass = document.createElement("div");
     glass.className = "pc-quick-arc-glass";
     var mask = "url(\"data:image/svg+xml;utf8," + encodeURIComponent(
-      "<svg xmlns='http://www.w3.org/2000/svg' width='" + geom.width + "' height='" + geom.height + "' viewBox='0 0 " + geom.width + " " + geom.height + "'><path d='" + d + "' fill='none' stroke='white' stroke-width='" + geom.stroke + "' stroke-linecap='round'/></svg>"
+      "<svg xmlns='http://www.w3.org/2000/svg' width='" + geom.width + "' height='" + geom.height + "' viewBox='0 0 " + geom.width + " " + geom.height + "' overflow='visible'><path d='" + d + "' fill='none' stroke='white' stroke-width='" + geom.stroke + "' stroke-linecap='round'/></svg>"
     ) + "\")";
     glass.style.webkitMaskImage = mask;
     glass.style.maskImage = mask;
@@ -355,6 +359,7 @@
     var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "pc-quick-arc");
     svg.setAttribute("viewBox", "0 0 " + geom.width + " " + geom.height);
+    svg.setAttribute("overflow", "visible");
     svg.setAttribute("aria-hidden", "true");
     svg.setAttribute("data-testid", "quick-arc");
     var track = document.createElementNS("http://www.w3.org/2000/svg", "path");

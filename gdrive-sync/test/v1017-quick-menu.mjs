@@ -236,6 +236,28 @@ async function audit(viewport, theme) {
         upright: Math.abs(new DOMMatrix(getComputedStyle(slot).transform).b) < 0.05
       };
     });
+    const svg = document.querySelector('.pc-quick-arc');
+    const svgBox = svg.getBoundingClientRect();
+    const radius = Number(el.dataset.arcRadius || 0);
+    const arcCx = svgBox.left + Number(el.dataset.arcCx || 0) * (svgBox.width / Math.max(1, svg.viewBox.baseVal.width));
+    const arcCy = svgBox.top + Number(el.dataset.arcCy || 0) * (svgBox.height / Math.max(1, svg.viewBox.baseVal.height));
+    const stroke = Number(el.dataset.arcStroke || 0);
+    const onArc = slots.map((slot) => {
+      const dist = Math.hypot(slot.x - arcCx, slot.y - arcCy);
+      return {
+        key: slot.key,
+        dist: Math.round(dist * 10) / 10,
+        delta: Math.round(Math.abs(dist - radius) * 10) / 10,
+        insideTrack: slot.y >= svgBox.top - 1 && slot.y <= svgBox.bottom + 1 && Math.abs(dist - radius) <= 6
+      };
+    });
+    const pathMid = (() => {
+      if (!path) return null;
+      const len = path.getTotalLength();
+      const p = path.getPointAtLength(len / 2);
+      const ctm = path.getScreenCTM();
+      return { x: ctm.a * p.x + ctm.c * p.y + ctm.e, y: ctm.b * p.x + ctm.d * p.y + ctm.f };
+    })();
     const mid = slots[Math.floor(slots.length / 2)];
     const overlaps = [];
     for (let i = 0; i < slots.length; i++) {
@@ -265,12 +287,18 @@ async function audit(viewport, theme) {
       convex: !!(mid && slots.length >= 3 && mid.y < slots[0].y - 6 && mid.y < slots[slots.length - 1].y - 6),
       spreadX: slots.length ? Math.max(...slots.map((s) => s.x)) - Math.min(...slots.map((s) => s.x)) : 0,
       icons: slots.every((s) => s.svg === 1 && s.label && s.aria && s.upright),
-      overlaps
+      overlaps,
+      onArc,
+      pathMidY: pathMid && Math.round(pathMid.y),
+      trackTop: Math.round(svgBox.top),
+      trackBottom: Math.round(svgBox.bottom),
+      stroke
     };
   });
   check(tag + ' holding the button opens a centered Quick Menu', menu.open && Math.abs(menu.cx - viewport.width / 2) < 40 && Math.abs(menu.cy - viewport.height / 2) < 80, JSON.stringify({ cx: menu.cx, cy: menu.cy, open: menu.open }));
   check(tag + ' Quick Menu is a centered convex arc', !!menu.path && menu.path.includes('A ') && menu.cap === 'round' && menu.sweep >= 75 && menu.sweep <= 95 && menu.convex && menu.spreadX > 220 && menu.scrim && menu.inspectorClear, JSON.stringify({ path: menu.path, sweep: menu.sweep, convex: menu.convex, spreadX: menu.spreadX, scrim: menu.scrim, inspectorClear: menu.inspectorClear }));
   check(tag + ' every arc slot has an SVG icon and a short label', menu.icons && menu.slots.length >= 2 && menu.overlaps.length === 0, JSON.stringify({ slots: menu.slots, overlaps: menu.overlaps }));
+  check(tag + ' every slot sits on the frosted arc centerline', menu.onArc.every((s) => s.insideTrack && s.delta <= 6) && menu.pathMidY < menu.slots[0].y && menu.path.includes(' 0 0 1 '), JSON.stringify({ onArc: menu.onArc, pathMidY: menu.pathMidY, firstY: menu.slots[0].y, path: menu.path, trackTop: menu.trackTop, trackBottom: menu.trackBottom }));
   if (await page.locator('.pc-quick-slot[data-pc-quick="more"]').count()) {
     await page.evaluate(() => document.querySelector('.pc-quick-slot[data-pc-quick="more"]').click());
     await page.waitForTimeout(80);

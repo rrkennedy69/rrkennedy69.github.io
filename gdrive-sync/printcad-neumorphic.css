@@ -722,7 +722,7 @@ html[data-pc-pencil="1"] .pc-quick-hold {
   inset: 0;
   width: 100%;
   height: 100%;
-  overflow: visible;
+  overflow: visible !important;
   pointer-events: none;
 }
 .pc-quick-arc-edge {
