@@ -196,6 +196,18 @@ async function audit(viewport, theme) {
   await closeSettings(page);
   check(tag + ' Settings closes before the hold-button check', await page.locator('.workspace-modal:not(.shortcuts-modal)').count() === 0);
   check(tag + ' Apple Pencil toggle shows the hold button', await page.locator('.pc-quick-hold').isVisible());
+  const holdFace = await page.evaluate(() => {
+    const hold = document.querySelector('.pc-quick-hold');
+    if (!hold) return { missing: true };
+    const text = (hold.textContent || '').trim();
+    return {
+      label: hold.getAttribute('aria-label'),
+      text,
+      svg: hold.querySelectorAll('svg').length,
+      plus: text === '+' || hold.innerHTML.includes('+') || !!hold.querySelector('svg')
+    };
+  });
+  check(tag + ' hold button face is blank and keeps its aria-label', holdFace.label === 'Quick Menu' && holdFace.text === '' && holdFace.svg === 0 && !holdFace.plus, JSON.stringify(holdFace));
 
   const hold = page.locator('.pc-quick-hold');
   const box = await hold.boundingBox();
@@ -216,7 +228,7 @@ async function audit(viewport, theme) {
   check(tag + ' Quick Menu shows the default actions', ['Undo', 'Redo', 'Delete', 'Duplicate', 'Group', 'Ungroup', 'Add shape', 'Align', 'Hide selected'].every((name) => menu.items.includes(name)), menu.items.join(','));
 
   if (theme === 'light' && viewport.width === 1440) {
-    await page.screenshot({ path: '/opt/cursor/artifacts/v1017-quick-menu-open-light.png' });
+    await page.screenshot({ path: '/opt/cursor/artifacts/v1017-quick-menu-blank-hold-light.png' });
   }
   if (theme === 'dark' && viewport.width === 1024) {
     await page.screenshot({ path: '/opt/cursor/artifacts/v1017-quick-menu-open-dark-ipad.png' });
