@@ -670,7 +670,7 @@ html[data-theme] .pc-start-settings .pc-save-settings select {
 
 /* Top header tool picker */
 .workspace-modal[data-pc-header-page="1"] .workspace-modal-content > *:not(.pc-header-tools) { display: none !important; }
-.workspace-modal:not([data-pc-header-page="1"]) .pc-header-tools { display: none; }
+.workspace-modal:not([data-pc-header-page="1"]) .workspace-modal .pc-header-tools { display: none; }
 .workspace-modal:not(.shortcuts-modal) .workspace-settings-nav button[data-pc-header-nav] {
   border: 0;
   background: transparent;
@@ -680,9 +680,9 @@ html[data-theme] .pc-start-settings .pc-save-settings select {
   background: var(--ios-accent);
   color: #fff;
 }
-.pc-header-tools { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 12px; padding: 8px 4px 20px; max-height: min(70vh, 640px); }
-.pc-header-tools-list { overflow: auto; min-height: 180px; max-height: 360px; }
-.pc-header-tools-search {
+.workspace-modal .pc-header-tools { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 12px; padding: 8px 4px 20px; max-height: min(70vh, 640px); }
+.workspace-modal .pc-header-tools-list { overflow: auto; min-height: 180px; max-height: 360px; }
+.workspace-modal .pc-header-tools-search {
   width: 100%;
   height: 44px;
   padding: 0 14px;
@@ -692,13 +692,13 @@ html[data-theme] .pc-start-settings .pc-save-settings select {
   color: var(--ios-text);
   font: 400 16px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
 }
-.pc-header-tools-list { display: grid; gap: 0; background: var(--ios-card); border-radius: 12px; overflow: auto; }
-.pc-header-tools-group {
+.workspace-modal .pc-header-tools-list { display: grid; gap: 0; background: var(--ios-card); border-radius: 12px; overflow: auto; }
+.workspace-modal .pc-header-tools-group {
   padding: 14px 16px 6px;
   color: var(--ios-sub);
   font: 600 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
 }
-.pc-header-tools-row {
+.workspace-modal .pc-header-tools-row {
   display: grid;
   grid-template-columns: 22px minmax(0, 1fr) 22px;
   align-items: center;
@@ -713,19 +713,19 @@ html[data-theme] .pc-start-settings .pc-save-settings select {
   text-align: left;
   cursor: pointer;
 }
-.pc-header-tools-row svg, .pc-header-tools-row img { width: 20px; height: 20px; }
-.pc-header-tools-row i {
+.workspace-modal .pc-header-tools-row svg, .pc-header-tools-row img { width: 20px; height: 20px; }
+.workspace-modal .pc-header-tools-row i {
   width: 22px;
   height: 22px;
   border-radius: 50%;
   border: 1.5px solid var(--ios-sep);
 }
-.pc-header-tools-row[aria-pressed="true"] i {
+.workspace-modal .pc-header-tools-row[aria-pressed="true"] i {
   border-color: var(--ios-accent);
   background: var(--ios-accent);
   box-shadow: inset 0 0 0 4px var(--ios-card);
 }
-.pc-header-tools-reset {
+.workspace-modal .pc-header-tools-reset {
   justify-self: start;
   min-height: 44px;
   padding: 0 16px;

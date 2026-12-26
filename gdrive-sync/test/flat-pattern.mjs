@@ -65,25 +65,27 @@ async function openEditor(theme) {
   page._errors = errors;
   await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.locator('button', { hasText: 'Create new 3D design' }).click();
-  await page.waitForSelector('[data-group="shapes"] button', { timeout: 20000 });
-  await page.locator('[data-group="shapes"] button').first().click();
-  await page.getByLabel('Box', { exact: true }).click();
+  await page.waitForSelector('[data-pc-history="add-shape"]', { timeout: 20000 });
+  await page.locator('[data-pc-history="add-shape"]').click();
+  await page.locator('.shape-menu-item[aria-label="Box"]').click();
   const canvas = page.locator('canvas').first();
   const box = await canvas.boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await page.waitForSelector('[data-layerling-tool="flatPattern"]:not(.disabled)', { timeout: 15000 });
+  await page.waitForFunction(() => {
+    const el = document.querySelector('[data-layerling-tool="flatPattern"]');
+    return el && !el.classList.contains('disabled') && el.getAttribute('aria-disabled') !== 'true';
+  }, null, { timeout: 15000 });
   return page;
 }
 
 const page = await openEditor('dark');
-const ribbon = await page.locator('[data-group="modify"]').boundingBox();
+const ribbon = await page.locator('.pc-ribbon-tabs').boundingBox();
 await page.screenshot({
   path: 'docs/shots/flat-pattern/ribbon-dark.png',
   clip: { x: Math.max(0, ribbon.x - 8), y: Math.max(0, ribbon.y - 8), width: Math.min(900, ribbon.width + 16), height: ribbon.height + 16 }
 });
-const order = await page.evaluate(() => [...document.querySelectorAll('[data-group="modify"] [data-layerling-tool]')].map((n) => n.getAttribute('data-layerling-tool')));
-const del = order.indexOf('deleteFace'), flat = order.indexOf('flatPattern');
-check('Flat pattern sits after Delete face in Modify', del >= 0 && flat === del + 1, order.join(','));
+const pinned = await page.locator('[data-pc-pin="flatPattern"]').count();
+check('Flat pattern is pinned with the Manage tools', pinned === 1, String(pinned));
 const tip = await page.locator('[data-layerling-tool="flatPattern"]').getAttribute('title');
 check('the button tooltip names the tool', tip === 'Generate Flat Pattern', tip);
 const icon = await page.evaluate(() => {
@@ -96,7 +98,7 @@ check('the ribbon icon is a currentColor stroke net', icon.stroke === 'currentCo
 const noise = (e) => e.includes('Minified React error #418') || e.includes('window is not defined');
 check('editor load has no page errors', page._errors.filter((e) => !noise(e)).length === 0, page._errors.filter((e) => !noise(e)).join(' | '));
 
-await page.locator('[data-layerling-tool="flatPattern"]').click();
+await page.locator('[data-pc-pin="flatPattern"]').click();
 await page.waitForSelector('.pc-flat-panel [data-preview] svg', { timeout: 20000 });
 await page.screenshot({ path: 'docs/shots/flat-pattern/panel-dark.png' });
 const whole = await page.evaluate(() => ({
@@ -143,7 +145,7 @@ const two = await page.locator('.pc-flat-panel [data-status]').innerText();
 check('two faces unfold to fewer triangles', /4 triangles/.test(two), two);
 
 const light = await openEditor('light');
-await light.locator('[data-layerling-tool="flatPattern"]').click();
+await light.locator('[data-pc-pin="flatPattern"]').click();
 await light.waitForSelector('.pc-flat-panel [data-preview] svg', { timeout: 20000 });
 await light.screenshot({ path: 'docs/shots/flat-pattern/panel-light.png' });
 

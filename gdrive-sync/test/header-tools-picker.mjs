@@ -119,7 +119,34 @@ await light.waitForTimeout(200);
 const pinned = await headerKeys(light);
 check('pinning updates the header live', pinned.includes('command-search') && pinned.includes('import'), pinned.join(','));
 const style = await headerStyle(light);
-check('pinned tools keep 20px icons, labels, and equal gaps', style.icons.every((n) => n === 20) && style.labels.every((t) => t.length > 0) && style.gaps.every((g) => g === 4), JSON.stringify(style));
+check('pinned tools keep 20px icons, labels, and equal gaps', style.icons.every((n) => n === 20) && style.labels.every((t) => t.length > 0) && style.gaps.every((g) => g === style.gaps[0] && g >= 4), JSON.stringify(style));
+const chrome = await light.evaluate(() => {
+  const title = document.querySelector('.toolbar-title-row').getBoundingClientRect();
+  const tabs = document.querySelector('.pc-ribbon-tabs').getBoundingClientRect();
+  const tray = document.querySelector('.toolbar-mode-content');
+  const trayBox = tray.getBoundingClientRect();
+  const tool = document.querySelector('.toolbar-mode-content [data-pc-on="1"]');
+  const classic = getComputedStyle(tool);
+  const tab = document.querySelector('.pc-ribbon-tab[aria-selected="true"]');
+  const pressed = getComputedStyle(tab);
+  const canvas = document.querySelector('canvas').getBoundingClientRect();
+  const foot = document.querySelector('footer').getBoundingClientRect();
+  return {
+    title: Math.round(title.height),
+    tabs: Math.round(tabs.height),
+    tray: Math.round(trayBox.height),
+    toolH: Math.round(tool.getBoundingClientRect().height),
+    classicShadow: classic.boxShadow,
+    classicBg: classic.backgroundColor,
+    pressedShadow: pressed.boxShadow,
+    canvasGap: Math.round(foot.top - canvas.bottom),
+    canvasTop: Math.round(canvas.top),
+    trayBottom: Math.round(trayBox.bottom)
+  };
+});
+check('Option C header, tabs, and tray are thicker', chrome.title >= 64 && chrome.title <= 66 && chrome.tabs >= 42 && chrome.tabs <= 44 && chrome.tray >= 100 && chrome.toolH >= 40, JSON.stringify(chrome));
+check('Classic tools are raised and the active tab is recessed', /rgba?\(/.test(chrome.classicShadow) && chrome.classicShadow !== 'none' && chrome.pressedShadow.includes('inset'), JSON.stringify({ classic: chrome.classicShadow, pressed: chrome.pressedShadow }));
+check('canvas starts below the carved tray and meets the footer', chrome.canvasTop >= chrome.trayBottom - 1 && Math.abs(chrome.canvasGap) <= 2, JSON.stringify(chrome));
 await closeSettings(light);
 await light.locator('.pc-ribbon-tab', { hasText: 'Create' }).click();
 await light.waitForTimeout(150);
