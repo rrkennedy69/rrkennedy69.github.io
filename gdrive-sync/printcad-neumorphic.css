@@ -149,9 +149,10 @@ html[data-pc-ribbon] .toolbar-project-name input {
 }
 
 /* Shared button face. Canvas overlays, swatches, and tiny hit targets stay flat. */
-button:not(.cube-face):not(.dashboard-welcome-hide):not([class*="swatch"]):not([class*="color-"]),
+button:not(.cube-face):not(.dashboard-welcome-hide):not(.transform-handle):not(.rotate-handle):not([class*="swatch"]):not([class*="color-"]),
 .dashboard-action-tile,
-.pc-header-tools-reset {
+.pc-header-tools-reset,
+.pc-quick-tools-reset {
   border: 0 !important;
   border-radius: 12px !important;
   background: var(--neu-btn) !important;
@@ -163,10 +164,10 @@ button:not(.cube-face):not(.dashboard-welcome-hide):not([class*="swatch"]):not([
   box-shadow: var(--neu-raise-sm) !important;
   transition: box-shadow 180ms ease, background 180ms ease, color 180ms ease;
 }
-button:not(.cube-face):not(.dashboard-welcome-hide):not([class*="swatch"]):not([class*="color-"]):active,
-button:not(.cube-face):not(.dashboard-welcome-hide):not([class*="swatch"]):not([class*="color-"])[aria-pressed="true"],
-button:not(.cube-face):not(.dashboard-welcome-hide):not([class*="swatch"]):not([class*="color-"])[aria-selected="true"],
-button:not(.cube-face):not(.dashboard-welcome-hide):not([class*="swatch"]):not([class*="color-"]).active,
+button:not(.cube-face):not(.dashboard-welcome-hide):not(.transform-handle):not(.rotate-handle):not([class*="swatch"]):not([class*="color-"]):active,
+button:not(.cube-face):not(.dashboard-welcome-hide):not(.transform-handle):not(.rotate-handle):not([class*="swatch"]):not([class*="color-"])[aria-pressed="true"],
+button:not(.cube-face):not(.dashboard-welcome-hide):not(.transform-handle):not(.rotate-handle):not([class*="swatch"]):not([class*="color-"])[aria-selected="true"],
+button:not(.cube-face):not(.dashboard-welcome-hide):not(.transform-handle):not(.rotate-handle):not([class*="swatch"]):not([class*="color-"]).active,
 .pc-ribbon-tab[aria-selected="true"],
 .dashboard-action-tile:active {
   background: var(--neu-press-bg) !important;
@@ -272,7 +273,8 @@ html[data-theme="dark"] .workspace-modal:not(.shortcuts-modal) .workspace-settin
   background: var(--neu-press-bg) !important;
   box-shadow: var(--neu-press) !important;
 }
-.pc-header-tools-reset {
+.pc-header-tools-reset,
+.pc-quick-tools-reset {
   background: var(--neu-btn) !important;
   color: var(--neu-text) !important;
   box-shadow: var(--neu-raise) !important;
@@ -573,6 +575,160 @@ html .pc-ribbon-more-item {
 }
 html .pc-ribbon-more-item:hover:not(:disabled) {
   background: var(--neu-btn) !important;
+}
+
+/* The Z-lift grab handle is a CSS triangle. Keep its borders after the shared button reset. */
+.transform-handle {
+  border: 1.5px solid #2a3140 !important;
+  border-radius: 2px !important;
+  background: #f4f6fa !important;
+  box-shadow: 0 1px 2px rgba(42, 49, 64, 0.2) !important;
+}
+html[data-theme="dark"] .transform-handle {
+  border-color: #e7edf6 !important;
+  background: #2a3140 !important;
+}
+.transform-handle.dark,
+.transform-handle.edge {
+  background: #2a3140 !important;
+}
+html[data-theme="dark"] .transform-handle.dark,
+html[data-theme="dark"] .transform-handle.edge {
+  background: #e7edf6 !important;
+}
+.transform-handle.height-lift {
+  width: 0 !important;
+  height: 0 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  border-style: solid !important;
+  border-left: 8px solid transparent !important;
+  border-right: 8px solid transparent !important;
+  border-top: 0 solid transparent !important;
+  border-bottom: 16px solid #2a3140 !important;
+  box-shadow: none !important;
+}
+.transform-handle.height-lift.lower {
+  border-bottom: 0 solid transparent !important;
+  border-top: 16px solid #2a3140 !important;
+}
+html[data-theme="dark"] .transform-handle.height-lift {
+  background: transparent !important;
+  border-left-color: transparent !important;
+  border-right-color: transparent !important;
+  border-top-color: transparent !important;
+  border-bottom-color: #f4f7fb !important;
+}
+html[data-theme="dark"] .transform-handle.height-lift.lower {
+  border-top-color: #f4f7fb !important;
+  border-bottom-color: transparent !important;
+}
+html.pc-large-handles .transform-handle.height-lift {
+  border-left-width: 11px !important;
+  border-right-width: 11px !important;
+  border-bottom-width: 22px !important;
+}
+html.pc-large-handles .transform-handle.height-lift.lower {
+  border-top-width: 22px !important;
+  border-bottom-width: 0 !important;
+}
+
+/* Hide the unused 3D Editor / Sketch switcher and the header language chip. */
+html[data-pc-ribbon] .toolbar-workspace-tabs {
+  display: none !important;
+}
+html[data-pc-ribbon] .toolbar-title-row .language-switch,
+body[data-printcad-view="start"] .language-switch {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Bottom-left Apple Pencil hold button and centered Quick Menu. */
+.pc-quick-hold {
+  position: fixed;
+  z-index: 46;
+  left: 64px;
+  bottom: 52px;
+  width: 56px;
+  height: 56px;
+  display: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: var(--neu-btn);
+  color: var(--neu-text);
+  box-shadow: var(--neu-raise);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+}
+html[data-pc-pencil="1"] .pc-quick-hold {
+  display: grid;
+}
+.pc-quick-hold:active,
+.pc-quick-hold[aria-pressed="true"] {
+  background: var(--neu-press-bg);
+  box-shadow: var(--neu-press);
+}
+.pc-quick-menu {
+  position: fixed;
+  z-index: 90;
+  left: 50%;
+  top: 50%;
+  width: min(360px, calc(100vw - 32px));
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 22px;
+  background: var(--neu-bg);
+  color: var(--neu-text);
+  box-shadow: var(--neu-raise), 0 18px 40px rgba(42, 49, 64, 0.18);
+  transform: translate(-50%, -50%) scale(0.72);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 220ms cubic-bezier(0.2, 1.4, 0.3, 1), opacity 160ms ease, box-shadow 220ms ease;
+}
+.pc-quick-menu.is-open {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+  box-shadow: var(--neu-raise), 0 22px 48px rgba(42, 49, 64, 0.24);
+}
+.pc-quick-menu.is-closing {
+  transform: translate(-50%, -50%) scale(0.86);
+  opacity: 0;
+  pointer-events: none;
+}
+.pc-quick-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 44px;
+  padding: 0 14px;
+  text-align: left;
+}
+.pc-quick-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 89;
+  background: rgba(42, 49, 64, 0.12);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+.pc-quick-backdrop.is-open {
+  opacity: 1;
 }
 
 /* Icon and label wrappers must not paint their own box. */

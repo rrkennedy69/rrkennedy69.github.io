@@ -64,7 +64,8 @@ async function rowOk(page) {
 }
 
 const page = await editor(1440, 900);
-check('header is still the title row', await page.locator('.toolbar-title-row').isVisible() && await page.locator('.toolbar-workspace-tabs').isVisible());
+check('header is still the title row', await page.locator('.toolbar-title-row').isVisible());
+check('3D Editor and Sketch header buttons are removed', await page.locator('.toolbar-workspace-tabs').evaluate((el) => getComputedStyle(el).display === 'none'));
 async function canvasFills(p) {
   return p.evaluate(() => {
     const c = document.querySelector('canvas');

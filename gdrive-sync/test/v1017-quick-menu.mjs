@@ -1,0 +1,258 @@
+/** Version 1.0.17: Z-lift handle, header cleanup, Settings, Apple Pencil Quick Menu. */
+import { createRequire } from 'module';
+import { mkdir } from 'fs/promises';
+const require = createRequire('/tmp/pw/package.json');
+const { chromium } = require('playwright-core');
+const BASE = 'http://127.0.0.1:8765/';
+
+function check(name, ok, detail) {
+  console.log((ok ? 'PASS' : 'FAIL') + ' ' + name + (detail ? ' — ' + detail : ''));
+  if (!ok) process.exitCode = 1;
+}
+
+const browser = await chromium.launch({
+  executablePath: '/usr/bin/google-chrome', headless: true,
+  args: ['--no-sandbox', '--disable-dev-shm-usage']
+});
+await mkdir('/opt/cursor/artifacts', { recursive: true });
+
+async function editor(viewport, theme, extra) {
+  const ctx = await browser.newContext({ viewport, serviceWorkers: 'block' });
+  await ctx.addInitScript((opts) => {
+    localStorage.setItem('layerling.theme', opts.theme);
+    localStorage.setItem('layerling.welcomeHidden', '1');
+    localStorage.setItem('layerling.updateDismissed', '1');
+    localStorage.setItem('layerling.lastSeenVersion', '1.120.0');
+    localStorage.setItem('layerling.installHintDismissed', '1');
+    if (opts.pencil) localStorage.setItem('printcaddy.applePencilQuickMenu', '1');
+    else localStorage.removeItem('printcaddy.applePencilQuickMenu');
+  }, { theme, pencil: !!(extra && extra.pencil) });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => {
+    const text = String(e);
+    if (text.includes('Minified React error #418') || text.includes('window is not defined')) return;
+    errors.push(text);
+  });
+  page._errors = errors;
+  await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await page.locator('button', { hasText: 'Create new 3D design' }).click();
+  await page.waitForSelector('.pc-ribbon-tab', { timeout: 20000 });
+  await page.waitForTimeout(300);
+  return page;
+}
+
+async function addBox(page) {
+  await page.locator('.pc-ribbon-tab', { hasText: 'Create' }).click();
+  await page.waitForTimeout(150);
+  await page.locator('[data-pc-key="shape:Box"]').click();
+  await page.waitForTimeout(300);
+  const canvas = page.locator('canvas').first();
+  const box = await canvas.boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForTimeout(400);
+}
+
+async function closeSettings(page) {
+  const close = page.locator('.workspace-modal:not(.shortcuts-modal) button[aria-label="Close"], .workspace-modal:not(.shortcuts-modal) .workspace-modal-close, .workspace-modal:not(.shortcuts-modal) button[title="Close"]');
+  if (await close.count()) await close.first().click();
+  else {
+    await page.evaluate(() => {
+      const modal = document.querySelector('.workspace-modal:not(.shortcuts-modal)');
+      const btn = modal && [...modal.querySelectorAll('button')].find((b) => /close/i.test(b.getAttribute('aria-label') || b.title || b.textContent || ''));
+      if (btn) btn.click();
+    });
+  }
+  await page.waitForTimeout(200);
+  if (await page.locator('.workspace-modal:not(.shortcuts-modal)').count()) {
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(200);
+  }
+}
+
+function settingsPad(page) {
+  return page.evaluate(() => {
+    const modal = document.querySelector('.workspace-modal:not(.shortcuts-modal)');
+    const rows = [...modal.querySelectorAll('.workspace-toggle, .workspace-select, .pc-header-tools-row, .pc-language-row, .pc-quick-tools-row, .pc-pencil-toggle')].filter((el) => {
+      const cs = getComputedStyle(el);
+      const box = el.getBoundingClientRect();
+      return cs.display !== 'none' && cs.visibility !== 'hidden' && box.height >= 8 && box.width >= 8;
+    });
+    const cramped = rows.filter((el) => {
+      const cs = getComputedStyle(el);
+      const box = el.getBoundingClientRect();
+      return box.height < 44 || parseFloat(cs.paddingLeft) < 12;
+    }).map((el) => (el.textContent || '').trim().slice(0, 32));
+    const visible = rows.filter((el) => {
+      const box = el.getBoundingClientRect();
+      return box.height > 8 && box.bottom > 0 && box.top < innerHeight;
+    });
+    const overlaps = [];
+    for (let i = 0; i < visible.length; i++) {
+      for (let j = i + 1; j < visible.length; j++) {
+        const a = visible[i].getBoundingClientRect();
+        const b = visible[j].getBoundingClientRect();
+        if (visible[i].contains(visible[j]) || visible[j].contains(visible[i])) continue;
+        if (a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1) {
+          overlaps.push((visible[i].textContent || '').trim().slice(0, 20));
+        }
+      }
+    }
+    return { cramped, overlaps, rows: rows.length };
+  });
+}
+
+async function audit(viewport, theme) {
+  const page = await editor(viewport, theme);
+  const tag = theme + '-' + viewport.width;
+  const header = await page.evaluate(() => {
+    const tabs = document.querySelector('.toolbar-workspace-tabs');
+    const lang = document.querySelector('.toolbar-title-row .language-switch');
+    const hold = document.querySelector('.pc-quick-hold');
+    return {
+      tabsHidden: !tabs || getComputedStyle(tabs).display === 'none',
+      langHidden: !lang || getComputedStyle(lang).opacity === '0' || lang.getBoundingClientRect().width <= 2,
+      holdHidden: !hold || hold.hidden || getComputedStyle(hold).display === 'none',
+      editor: [...document.querySelectorAll('.toolbar-title-row button, .toolbar-title-row span')].some((el) => /3D EDITOR|SKETCH/.test((el.textContent || '').trim()) && el.getBoundingClientRect().width > 8)
+    };
+  });
+  check(tag + ' removes 3D Editor and Sketch header buttons', header.tabsHidden && !header.editor, JSON.stringify(header));
+  check(tag + ' hides the top-right EN selector', header.langHidden, JSON.stringify(header));
+  check(tag + ' hides the hold button while Apple Pencil is off', header.holdHidden, JSON.stringify(header));
+
+  await addBox(page);
+  const lift = await page.evaluate(() => {
+    const el = document.querySelector('.transform-handle.height-lift');
+    if (!el) return { missing: true };
+    const cs = getComputedStyle(el);
+    const box = el.getBoundingClientRect();
+    return {
+      w: box.width, h: box.height,
+      borderBottom: cs.borderBottomWidth,
+      visible: box.width >= 10 && box.height >= 10 && parseFloat(cs.borderBottomWidth) >= 10 && cs.visibility !== 'hidden' && cs.opacity !== '0'
+    };
+  });
+  check(tag + ' selected object shows the Z-lift grab handle', lift.visible, JSON.stringify(lift));
+
+  if (theme === 'light' && viewport.width === 1440) {
+    await page.screenshot({ path: '/opt/cursor/artifacts/v1017-z-lift-header.png' });
+  }
+
+  await page.locator('.pc-header-settings').click();
+  await page.waitForSelector('.workspace-settings-nav');
+  await page.waitForTimeout(200);
+  const nav = await page.evaluate(() => [...document.querySelectorAll('.workspace-settings-nav button')].map((b) => b.textContent.trim()));
+  check(tag + ' Settings includes Language and Apple Pencil', nav.includes('Language') && nav.includes('Apple Pencil'), nav.join(','));
+
+  for (const name of nav) {
+    const btn = page.locator('.workspace-settings-nav button', { hasText: name }).first();
+    if (await btn.count()) {
+      await btn.click();
+      await page.waitForTimeout(80);
+      const pad = await settingsPad(page);
+      check(tag + ' ' + name + ' rows keep padding and stay separate', pad.cramped.length === 0 && pad.overlaps.length === 0, JSON.stringify(pad));
+    }
+  }
+
+  await page.locator('[data-pc-lang-nav]').click();
+  await page.waitForTimeout(150);
+  check(tag + ' Language page lists languages', await page.locator('.pc-language-row').count() >= 10);
+  if (theme === 'light' && viewport.width === 1440) {
+    await page.screenshot({ path: '/opt/cursor/artifacts/v1017-settings-language.png' });
+  }
+  await page.locator('.pc-language-row[data-pc-lang="de"]').click();
+  await page.waitForTimeout(700);
+  check(tag + ' Language selector switches the app language', await page.evaluate(() => document.documentElement.lang === 'de' && localStorage.getItem('layerling.language') === 'de'));
+  await page.locator('[data-pc-lang-nav]').click();
+  await page.waitForTimeout(100);
+  await page.locator('.pc-language-row[data-pc-lang="en"]').click();
+  await page.waitForTimeout(700);
+
+  await page.locator('[data-pc-pencil-nav]').click();
+  await page.waitForTimeout(150);
+  check(tag + ' Quick Menu picker lists default actions', await page.locator('.pc-quick-tools-row[data-pc-quick-tool="undo"]').count() === 1);
+  await page.locator('.pc-quick-tools-search').fill('align');
+  await page.waitForTimeout(80);
+  const filtered = await page.evaluate(() => [...document.querySelectorAll('.pc-quick-tools-row')].map((r) => r.dataset.pcQuickTool));
+  check(tag + ' Quick Menu filter narrows the list', filtered.length >= 1 && filtered.every((k) => /align/i.test(k)), filtered.join(','));
+  await page.locator('.pc-quick-tools-search').fill('');
+  await page.locator('.pc-quick-tools-row[data-pc-quick-tool="copy"]').click();
+  await page.waitForTimeout(80);
+  check(tag + ' Quick Menu customization persists', await page.evaluate(() => JSON.parse(localStorage.getItem('printcaddy.quickMenu') || '[]').includes('copy')));
+  await page.locator('.pc-quick-tools-reset').click();
+  await page.waitForTimeout(80);
+  check(tag + ' Quick Menu reset restores defaults', await page.evaluate(() => {
+    const keys = JSON.parse(localStorage.getItem('printcaddy.quickMenu') || '[]');
+    return keys.includes('undo') && !keys.includes('copy');
+  }));
+
+  if (theme === 'light' && viewport.width === 1440) {
+    await page.locator('[data-pc-pencil-toggle]').check();
+    await page.waitForTimeout(100);
+    await page.screenshot({ path: '/opt/cursor/artifacts/v1017-settings-apple-pencil.png' });
+  } else {
+    await page.locator('[data-pc-pencil-toggle]').check();
+  }
+  await closeSettings(page);
+  check(tag + ' Settings closes before the hold-button check', await page.locator('.workspace-modal:not(.shortcuts-modal)').count() === 0);
+  check(tag + ' Apple Pencil toggle shows the hold button', await page.locator('.pc-quick-hold').isVisible());
+
+  const hold = page.locator('.pc-quick-hold');
+  const box = await hold.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(250);
+  const menu = await page.evaluate(() => {
+    const el = document.querySelector('.pc-quick-menu');
+    const box = el.getBoundingClientRect();
+    return {
+      open: el.classList.contains('is-open'),
+      cx: Math.round(box.left + box.width / 2),
+      cy: Math.round(box.top + box.height / 2),
+      items: [...el.querySelectorAll('button')].map((b) => b.textContent.trim())
+    };
+  });
+  check(tag + ' holding the button opens a centered Quick Menu', menu.open && Math.abs(menu.cx - viewport.width / 2) < 40 && Math.abs(menu.cy - viewport.height / 2) < 80, JSON.stringify(menu));
+  check(tag + ' Quick Menu shows the default actions', ['Undo', 'Redo', 'Delete', 'Duplicate', 'Group', 'Ungroup', 'Add shape', 'Align', 'Hide selected'].every((name) => menu.items.includes(name)), menu.items.join(','));
+
+  if (theme === 'light' && viewport.width === 1440) {
+    await page.screenshot({ path: '/opt/cursor/artifacts/v1017-quick-menu-open-light.png' });
+  }
+  if (theme === 'dark' && viewport.width === 1024) {
+    await page.screenshot({ path: '/opt/cursor/artifacts/v1017-quick-menu-open-dark-ipad.png' });
+  }
+
+  await page.mouse.up();
+  await page.waitForTimeout(250);
+  check(tag + ' releasing the hold button closes the Quick Menu', await page.locator('.pc-quick-menu.is-open').count() === 0);
+
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(200);
+  await page.locator('.pc-quick-menu button', { hasText: 'Undo' }).click();
+  await page.waitForTimeout(250);
+  check(tag + ' choosing a Quick Menu action dismisses the menu', await page.locator('.pc-quick-menu.is-open').count() === 0);
+  await page.mouse.up();
+
+  await page.locator('.pc-header-settings').click();
+  await page.locator('[data-pc-pencil-nav]').click();
+  await page.locator('[data-pc-pencil-toggle]').uncheck();
+  await closeSettings(page);
+  check(tag + ' turning Apple Pencil off hides the hold button', await page.locator('.pc-quick-hold').isHidden());
+  check(tag + ' page errors', page._errors.length === 0, page._errors.join(' | '));
+  await page.context().close();
+}
+
+await audit({ width: 1440, height: 900 }, 'light');
+await audit({ width: 1024, height: 768 }, 'light');
+await audit({ width: 1440, height: 900 }, 'dark');
+await audit({ width: 1024, height: 768 }, 'dark');
+
+const versionPage = await browser.newPage();
+await versionPage.goto(BASE, { waitUntil: 'domcontentloaded' });
+const versionInfo = await versionPage.evaluate(async () => fetch('/version.json', { cache: 'no-store' }).then((r) => r.json()));
+check('version.json is 1.0.17', versionInfo.version === '1.0.17' && versionInfo.build === '202612262000-v1017', JSON.stringify(versionInfo));
+await versionPage.close();
+
+await browser.close();
+console.log(process.exitCode ? 'failed' : 'all passed');

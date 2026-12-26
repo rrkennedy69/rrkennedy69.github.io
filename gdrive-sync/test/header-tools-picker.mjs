@@ -131,7 +131,7 @@ async function openPicker(page) {
 
 const light = await editor({ width: 1440, height: 900 }, 'light');
 check('default header matches 1.0.14', (await headerKeys(light)).join(',') === 'delete,add-shape,undo,redo', (await headerKeys(light)).join(','));
-check('home screen shows version 1.0.16', light._homeText.includes('Version 1.0.16'));
+check('home screen shows version 1.0.17', light._homeText.includes('Version 1.0.17'));
 check('home headings, empty state, and footer stay cool slate', light._homePolish.colors.every((c) => !c.missing && !c.warm), JSON.stringify(light._homePolish.colors));
 check('home action icons have no boxed wrapper', light._homePolish.iconsClear);
 await openPicker(light);
@@ -307,7 +307,7 @@ check('dark picker pins a tool', (await headerKeys(dark)).includes('duplicate'))
 check('dark page errors', dark._errors.length === 0, dark._errors.join(' | '));
 
 const version = await light.evaluate(async () => fetch('/version.json', { cache: 'no-store' }).then((r) => r.json()));
-check('version.json is 1.0.16', version.version === '1.0.16' && version.build === '202612261900-v1016', JSON.stringify(version));
+check('version.json is 1.0.17', version.version === '1.0.17' && version.build === '202612262000-v1017', JSON.stringify(version));
 
 await browser.close();
 console.log(process.exitCode ? 'failed' : 'all passed');

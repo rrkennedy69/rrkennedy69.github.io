@@ -419,7 +419,10 @@ html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-modal-layout 
 }
 html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-settings-nav {
   grid-template-columns: minmax(0, 1fr);
-  padding-top: 56px;
+  padding: 56px 8px 16px;
+  overflow: auto;
+  align-content: start;
+  gap: 4px;
 }
 .pc-sync-float {
   position: fixed;
@@ -507,15 +510,26 @@ html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-settings-nav 
 .pc-start-settings .workspace-toggle-copy small {
   color: var(--ios-sub);
 }
+.workspace-modal:not(.shortcuts-modal) .workspace-modal-body {
+  padding: 24px 28px 32px !important;
+}
+.workspace-modal:not(.shortcuts-modal) .workspace-modal-footer {
+  padding: 16px 24px !important;
+  gap: 12px;
+}
+.workspace-modal:not(.shortcuts-modal) .workspace-section-heading {
+  margin: 0 0 16px;
+  padding: 0;
+}
 .workspace-modal:not(.shortcuts-modal) .workspace-toggle,
 .pc-start-settings .workspace-toggle {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  min-height: 44px;
+  gap: 16px;
+  min-height: 56px;
   margin: 0;
-  padding: 8px 16px;
+  padding: 14px 18px;
   background: var(--ios-card);
   color: var(--ios-text);
   border: 0;
@@ -645,10 +659,10 @@ html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-select {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  margin: 10px 0 0;
-  padding: 0 16px;
+  gap: 16px;
+  min-height: 56px;
+  margin: 12px 0 0;
+  padding: 12px 18px;
   background: var(--ios-card);
   color: var(--ios-text);
   border-radius: 12px;
@@ -680,7 +694,7 @@ html[data-theme] .pc-start-settings .pc-save-settings select {
   background: var(--ios-accent);
   color: #fff;
 }
-.workspace-modal .pc-header-tools { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 12px; padding: 8px 4px 20px; max-height: min(70vh, 640px); }
+.workspace-modal .pc-header-tools { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 14px; padding: 4px 4px 12px; max-height: min(70vh, 640px); }
 .workspace-modal .pc-header-tools-list { overflow: auto; min-height: 180px; max-height: 360px; }
 .workspace-modal .pc-header-tools-search {
   width: 100%;
@@ -702,9 +716,10 @@ html[data-theme] .pc-start-settings .pc-save-settings select {
   display: grid;
   grid-template-columns: 22px minmax(0, 1fr) 22px;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 16px;
+  gap: 12px;
+  min-height: 48px !important;
+  height: 48px !important;
+  padding: 10px 16px !important;
   border: 0;
   border-top: 1px solid var(--ios-sep);
   background: transparent;
@@ -725,7 +740,8 @@ html[data-theme] .pc-start-settings .pc-save-settings select {
   background: var(--ios-accent);
   box-shadow: inset 0 0 0 4px var(--ios-card);
 }
-.workspace-modal .pc-header-tools-reset {
+.workspace-modal .pc-header-tools-reset,
+.workspace-modal .pc-quick-tools-reset {
   justify-self: start;
   min-height: 44px;
   padding: 0 16px;
@@ -735,4 +751,127 @@ html[data-theme] .pc-start-settings .pc-save-settings select {
   color: #fff;
   font: 600 16px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   cursor: pointer;
+}
+.workspace-modal:not(.shortcuts-modal) .workspace-modal-content,
+.workspace-modal:not(.shortcuts-modal) .workspace-modal-body {
+  gap: 12px;
+}
+.workspace-modal:not(.shortcuts-modal) .workspace-modal-content button,
+.workspace-modal:not(.shortcuts-modal) .workspace-modal-body button {
+  min-height: 40px;
+}
+.workspace-modal:not(.shortcuts-modal) .workspace-modal-content input[type="text"],
+.workspace-modal:not(.shortcuts-modal) .workspace-modal-content input[type="number"],
+.workspace-modal:not(.shortcuts-modal) .workspace-modal-body input[type="text"],
+.workspace-modal:not(.shortcuts-modal) .workspace-modal-body input[type="number"] {
+  min-height: 40px;
+  padding: 8px 12px;
+}
+.workspace-modal[data-pc-lang-page="1"] .workspace-modal-content > *:not(.pc-language-page),
+.workspace-modal[data-pc-pencil-page="1"] .workspace-modal-content > *:not(.pc-pencil-page) {
+  display: none !important;
+}
+.workspace-modal:not([data-pc-lang-page="1"]) .pc-language-page,
+.workspace-modal:not([data-pc-pencil-page="1"]) .pc-pencil-page {
+  display: none !important;
+}
+.workspace-modal .pc-language-page,
+.workspace-modal .pc-pencil-page {
+  display: grid;
+  gap: 14px;
+  padding: 8px 8px 20px;
+}
+.workspace-modal .pc-language-list,
+.workspace-modal .pc-quick-tools-list {
+  display: grid;
+  background: var(--ios-card);
+  border-radius: 12px;
+  overflow: auto;
+  max-height: min(56vh, 460px);
+  padding-bottom: 8px;
+}
+.workspace-modal .pc-language-row,
+.workspace-modal .pc-quick-tools-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22px;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px !important;
+  height: 48px !important;
+  padding: 10px 16px !important;
+  border: 0;
+  border-top: 1px solid var(--ios-sep);
+  background: transparent;
+  color: var(--ios-text);
+  font: 400 16px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.workspace-modal .pc-quick-tools-row {
+  grid-template-columns: minmax(0, 1fr) 22px;
+}
+.workspace-modal .pc-language-row[aria-checked="true"],
+.workspace-modal .pc-quick-tools-row[aria-pressed="true"] {
+  background: var(--ios-field);
+}
+.workspace-modal .pc-quick-tools-row i,
+.workspace-modal .pc-language-row i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ios-sep);
+}
+.workspace-modal .pc-quick-tools-row[aria-pressed="true"] i,
+.workspace-modal .pc-language-row[aria-checked="true"] i {
+  border-color: var(--ios-accent);
+  background: var(--ios-accent);
+  box-shadow: inset 0 0 0 4px var(--ios-card);
+}
+.workspace-modal .pc-quick-tools-search {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ios-field);
+  color: var(--ios-text);
+  font: 400 16px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+}
+.workspace-modal .pc-quick-tools-group {
+  padding: 14px 16px 6px;
+  color: var(--ios-sub);
+  font: 600 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+}
+.workspace-modal .pc-pencil-toggle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 14px 18px;
+  background: var(--ios-card);
+  border-radius: 12px;
+}
+.workspace-modal .pc-pencil-toggle input {
+  appearance: none;
+  width: 51px;
+  height: 31px;
+  margin: 0;
+  border-radius: 16px;
+  border: 0;
+  cursor: pointer;
+  background-color: var(--ios-switch);
+  background-image: radial-gradient(circle at 16px 50%, #fff 13px, transparent 14px);
+  background-repeat: no-repeat;
+}
+.workspace-modal .pc-pencil-toggle input:checked {
+  background-color: var(--ios-accent);
+  background-image: radial-gradient(circle at 35px 50%, #fff 13px, transparent 14px);
+}
+.workspace-modal .pc-pencil-toggle small {
+  display: block;
+  margin-top: 4px;
+  color: var(--ios-sub);
+  font-size: 13px;
+  font-weight: 400;
 }
