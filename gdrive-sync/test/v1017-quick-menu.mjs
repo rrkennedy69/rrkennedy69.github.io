@@ -216,22 +216,81 @@ async function audit(viewport, theme) {
   await page.waitForTimeout(250);
   const menu = await page.evaluate(() => {
     const el = document.querySelector('.pc-quick-menu');
+    const path = document.querySelector('.pc-quick-arc-track');
     const box = el.getBoundingClientRect();
+    const nodes = [...el.querySelectorAll('.pc-quick-slot')];
+    const slots = nodes.map((slot) => {
+      const r = slot.getBoundingClientRect();
+      const label = slot.querySelector('span');
+      return {
+        key: slot.dataset.pcQuick,
+        aria: slot.getAttribute('aria-label'),
+        label: (label && label.textContent || '').trim(),
+        svg: slot.querySelectorAll('svg').length,
+        x: Math.round(r.left + r.width / 2),
+        y: Math.round(r.top + r.height / 2),
+        left: r.left,
+        right: r.right,
+        top: r.top,
+        bottom: r.bottom,
+        upright: Math.abs(new DOMMatrix(getComputedStyle(slot).transform).b) < 0.05
+      };
+    });
+    const mid = slots[Math.floor(slots.length / 2)];
+    const overlaps = [];
+    for (let i = 0; i < slots.length; i++) {
+      for (let j = i + 1; j < slots.length; j++) {
+        const a = slots[i];
+        const b = slots[j];
+        if (a.left < b.right - 2 && a.right > b.left + 2 && a.top < b.bottom - 2 && a.bottom > b.top + 2) {
+          overlaps.push(a.key + '/' + b.key);
+        }
+      }
+    }
     return {
       open: el.classList.contains('is-open'),
       cx: Math.round(box.left + box.width / 2),
       cy: Math.round(box.top + box.height / 2),
-      items: [...el.querySelectorAll('button')].map((b) => b.textContent.trim())
+      path: path && path.getAttribute('d'),
+      cap: path && path.getAttribute('stroke-linecap'),
+      sweep: Number(el.dataset.arcSweep || 0),
+      scrim: !!document.querySelector('.pc-quick-backdrop.is-open'),
+      inspectorClear: (() => {
+        const inspector = document.querySelector('.shape-inspector');
+        if (!inspector) return true;
+        const ib = inspector.getBoundingClientRect();
+        return slots.every((s) => s.x + 28 < ib.left);
+      })(),
+      slots,
+      convex: !!(mid && slots.length >= 3 && mid.y < slots[0].y - 6 && mid.y < slots[slots.length - 1].y - 6),
+      spreadX: slots.length ? Math.max(...slots.map((s) => s.x)) - Math.min(...slots.map((s) => s.x)) : 0,
+      icons: slots.every((s) => s.svg === 1 && s.label && s.aria && s.upright),
+      overlaps
     };
   });
-  check(tag + ' holding the button opens a centered Quick Menu', menu.open && Math.abs(menu.cx - viewport.width / 2) < 40 && Math.abs(menu.cy - viewport.height / 2) < 80, JSON.stringify(menu));
-  check(tag + ' Quick Menu shows the default actions', ['Undo', 'Redo', 'Delete', 'Duplicate', 'Group', 'Ungroup', 'Add shape', 'Align', 'Hide selected'].every((name) => menu.items.includes(name)), menu.items.join(','));
+  check(tag + ' holding the button opens a centered Quick Menu', menu.open && Math.abs(menu.cx - viewport.width / 2) < 40 && Math.abs(menu.cy - viewport.height / 2) < 80, JSON.stringify({ cx: menu.cx, cy: menu.cy, open: menu.open }));
+  check(tag + ' Quick Menu is a centered convex arc', !!menu.path && menu.path.includes('A ') && menu.cap === 'round' && menu.sweep >= 75 && menu.sweep <= 95 && menu.convex && menu.spreadX > 220 && menu.scrim && menu.inspectorClear, JSON.stringify({ path: menu.path, sweep: menu.sweep, convex: menu.convex, spreadX: menu.spreadX, scrim: menu.scrim, inspectorClear: menu.inspectorClear }));
+  check(tag + ' every arc slot has an SVG icon and a short label', menu.icons && menu.slots.length >= 2 && menu.overlaps.length === 0, JSON.stringify({ slots: menu.slots, overlaps: menu.overlaps }));
+  if (await page.locator('.pc-quick-slot[data-pc-quick="more"]').count()) {
+    await page.evaluate(() => document.querySelector('.pc-quick-slot[data-pc-quick="more"]').click());
+    await page.waitForTimeout(80);
+  }
+  const labels = await page.evaluate(() => [...document.querySelectorAll('.pc-quick-menu [data-pc-quick]')].map((el) => el.getAttribute('aria-label') || '').filter((name) => name && name !== 'More'));
+  check(tag + ' Quick Menu shows the default actions', ['Undo', 'Redo', 'Delete', 'Duplicate', 'Group', 'Ungroup', 'Add shape', 'Align', 'Hide selected'].every((name) => labels.includes(name)), labels.join(','));
 
   if (theme === 'light' && viewport.width === 1440) {
-    await page.screenshot({ path: '/opt/cursor/artifacts/v1017-quick-menu-blank-hold-light.png' });
+    if (await page.locator('.pc-quick-overflow.is-open').count()) {
+      await page.evaluate(() => document.querySelector('.pc-quick-slot[data-pc-quick="more"]').click());
+      await page.waitForTimeout(60);
+    }
+    await page.screenshot({ path: '/opt/cursor/artifacts/v1017-arc-quick-menu-light.png' });
   }
   if (theme === 'dark' && viewport.width === 1024) {
-    await page.screenshot({ path: '/opt/cursor/artifacts/v1017-quick-menu-open-dark-ipad.png' });
+    if (await page.locator('.pc-quick-overflow.is-open').count()) {
+      await page.evaluate(() => document.querySelector('.pc-quick-slot[data-pc-quick="more"]').click());
+      await page.waitForTimeout(60);
+    }
+    await page.screenshot({ path: '/opt/cursor/artifacts/v1017-arc-quick-menu-dark-ipad.png' });
   }
 
   await page.mouse.up();
@@ -241,10 +300,45 @@ async function audit(viewport, theme) {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
   await page.waitForTimeout(200);
-  await page.locator('.pc-quick-menu button', { hasText: 'Undo' }).click();
+  await page.evaluate(() => document.querySelector('.pc-quick-slot[data-pc-quick="undo"]').click());
   await page.waitForTimeout(250);
   check(tag + ' choosing a Quick Menu action dismisses the menu', await page.locator('.pc-quick-menu.is-open').count() === 0);
   await page.mouse.up();
+
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(200);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  check(tag + ' Escape closes the Quick Menu', await page.locator('.pc-quick-menu.is-open').count() === 0);
+  await page.mouse.up();
+
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(200);
+  await page.evaluate(() => document.querySelector('.pc-quick-backdrop').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 7 })));
+  await page.waitForTimeout(200);
+  check(tag + ' clicking outside the arc closes the Quick Menu', await page.locator('.pc-quick-menu.is-open').count() === 0);
+  await page.mouse.up();
+
+  await page.locator('.pc-header-settings').click();
+  await page.locator('[data-pc-pencil-nav]').click();
+  await page.locator('.pc-quick-tools-row[data-pc-quick-tool="copy"]').click();
+  await closeSettings(page);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(200);
+  if (await page.locator('.pc-quick-slot[data-pc-quick="more"]').count()) {
+    await page.evaluate(() => document.querySelector('.pc-quick-slot[data-pc-quick="more"]').click());
+    await page.waitForTimeout(80);
+  }
+  check(tag + ' Settings customization appears on the arc', await page.locator('.pc-quick-menu [data-pc-quick="copy"]').count() === 1);
+  await page.mouse.up();
+  await page.waitForTimeout(200);
+  await page.locator('.pc-header-settings').click();
+  await page.locator('[data-pc-pencil-nav]').click();
+  await page.locator('.pc-quick-tools-reset').click();
+  await closeSettings(page);
 
   await page.locator('.pc-header-settings').click();
   await page.locator('[data-pc-pencil-nav]').click();
