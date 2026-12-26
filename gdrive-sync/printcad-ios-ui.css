@@ -790,8 +790,12 @@ html[data-theme] .pc-start-settings .pc-save-settings select {
   max-height: min(56vh, 460px);
   padding-bottom: 8px;
 }
+.workspace-modal .pc-quick-tools-list {
+  min-height: 120px;
+}
 .workspace-modal .pc-language-row,
-.workspace-modal .pc-quick-tools-row {
+.workspace-modal .pc-quick-tools-row,
+.workspace-modal .pc-quick-order-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 22px;
   align-items: center;
@@ -836,6 +840,33 @@ html[data-theme] .pc-start-settings .pc-save-settings select {
   background: var(--ios-field);
   color: var(--ios-text);
   font: 400 16px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+}
+.workspace-modal .pc-quick-order {
+  display: grid;
+  background: var(--ios-card);
+  border-radius: 12px;
+  overflow: auto;
+  min-height: 144px;
+  max-height: min(28vh, 220px);
+}
+.workspace-modal .pc-pencil-page {
+  overflow: auto;
+}
+.workspace-modal .pc-quick-order-row {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.workspace-modal .pc-quick-order-row button {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ios-field);
+  color: var(--ios-text);
+  font: 600 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+}
+.workspace-modal .pc-quick-order-row button:disabled {
+  opacity: 0.4;
 }
 .workspace-modal .pc-quick-tools-group {
   padding: 14px 16px 6px;
