@@ -142,7 +142,7 @@ body[data-printcad-view="start"] .dashboard-action-icon {
   width: 28px;
   height: 28px;
   border-radius: 7px;
-  background: var(--ios-field);
+  background: transparent;
   color: var(--ios-text);
   display: grid;
   place-items: center;
@@ -173,7 +173,7 @@ html[data-theme] body[data-printcad-view="start"] .dashboard-action-icon {
   height: 28px;
   min-width: 28px;
   border-radius: 7px;
-  background: var(--ios-field);
+  background: transparent;
   color: var(--ios-text);
 }
 

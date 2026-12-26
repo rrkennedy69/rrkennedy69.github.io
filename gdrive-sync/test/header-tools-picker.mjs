@@ -20,7 +20,7 @@ async function editor(viewport, theme) {
   const ctx = await browser.newContext({ viewport, serviceWorkers: 'block' });
   await ctx.addInitScript((mode) => {
     localStorage.setItem('layerling.theme', mode);
-    localStorage.setItem('layerling.welcomeHidden', '1');
+    localStorage.setItem('layerling.welcomeHidden', mode === 'light' ? '0' : '1');
     localStorage.setItem('layerling.updateDismissed', '1');
     localStorage.setItem('layerling.lastSeenVersion', '1.120.0');
     localStorage.setItem('layerling.installHintDismissed', '1');
@@ -35,7 +35,42 @@ async function editor(viewport, theme) {
   });
   page._errors = errors;
   await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await page.waitForSelector('.dashboard-action-icon', { timeout: 15000 });
+  await page.waitForSelector('.project-empty', { timeout: 15000 });
   page._homeText = await page.evaluate(() => document.body.innerText);
+  page._homePolish = await page.evaluate(() => {
+    const rgb = (value) => {
+      const m = String(value).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+    };
+    const warm = (value) => {
+      const p = rgb(value);
+      if (!p) return false;
+      const [r, g, b] = p;
+      return r > g + 8 && g + 4 >= b && r - b >= 16 && r < 210 && b < 170;
+    };
+    const sample = (selector) => {
+      const el = document.querySelector(selector);
+      if (!el) return { selector, missing: true };
+      const color = getComputedStyle(el).color;
+      return { selector, color, warm: warm(color) };
+    };
+    const icons = [...document.querySelectorAll('.dashboard-action-icon')].map((el) => {
+      const cs = getComputedStyle(el);
+      return { bg: cs.backgroundColor, shadow: cs.boxShadow, border: cs.borderTopWidth };
+    });
+    return {
+      colors: [
+        sample('.design-tabs-heading'),
+        sample('.project-empty strong'),
+        sample('.project-empty span'),
+        sample('.dashboard-welcome-summary-title'),
+        sample('footer a'),
+        sample('.dashboard-legal-dot')
+      ],
+      iconsClear: icons.length > 0 && icons.every((icon) => (icon.bg === 'rgba(0, 0, 0, 0)' || icon.bg === 'transparent') && icon.shadow === 'none' && icon.border === '0px')
+    };
+  });
   await page.locator('button', { hasText: 'Create new 3D design' }).click();
   await page.waitForSelector('.three-workplane-host canvas', { timeout: 20000 });
   await page.waitForSelector('.pc-header-history-btn', { timeout: 10000 });
@@ -97,6 +132,8 @@ async function openPicker(page) {
 const light = await editor({ width: 1440, height: 900 }, 'light');
 check('default header matches 1.0.14', (await headerKeys(light)).join(',') === 'delete,add-shape,undo,redo', (await headerKeys(light)).join(','));
 check('home screen shows version 1.0.15', light._homeText.includes('Version 1.0.15'));
+check('home headings, empty state, and footer stay cool slate', light._homePolish.colors.every((c) => !c.missing && !c.warm), JSON.stringify(light._homePolish.colors));
+check('home action icons have no boxed wrapper', light._homePolish.iconsClear);
 await openPicker(light);
 const catalog = await light.evaluate(() => {
   const groups = [...document.querySelectorAll('.pc-header-tools-group')].map((g) => g.textContent);
@@ -147,6 +184,71 @@ const chrome = await light.evaluate(() => {
 check('Option C header, tabs, and tray are thicker', chrome.title >= 64 && chrome.title <= 66 && chrome.tabs >= 42 && chrome.tabs <= 44 && chrome.tray >= 100 && chrome.toolH >= 40, JSON.stringify(chrome));
 check('Classic tools are raised and the active tab is recessed', /rgba?\(/.test(chrome.classicShadow) && chrome.classicShadow !== 'none' && chrome.pressedShadow.includes('inset'), JSON.stringify({ classic: chrome.classicShadow, pressed: chrome.pressedShadow }));
 check('canvas starts below the carved tray and meets the footer', chrome.canvasTop >= chrome.trayBottom - 1 && Math.abs(chrome.canvasGap) <= 2, JSON.stringify(chrome));
+const rows = await light.evaluate(() => {
+  const measure = (nodes) => nodes.filter((el) => el.getBoundingClientRect().height > 0).map((el) => {
+    const r = el.getBoundingClientRect();
+    return { h: Math.round(r.height), top: Math.round(r.top) };
+  });
+  const same = (items) => items.length > 1 && items.every((item) => Math.abs(item.h - items[0].h) <= 1 && Math.abs(item.top - items[0].top) <= 2);
+  const header = measure([...document.querySelectorAll('.toolbar-title-row button, .toolbar-project-name')]);
+  const tabs = measure([...document.querySelectorAll('.pc-ribbon-tabs button')]);
+  const tray = measure([...document.querySelectorAll('.toolbar-mode-content button')].filter((b) => b.dataset.pcOn !== '0' && b.dataset.pcOverflow !== '1' && !b.hidden));
+  const rail = measure([...document.querySelectorAll('.camera-controls button')]);
+  const railOk = rail.length > 1 && rail.every((item) => Math.abs(item.h - rail[0].h) <= 1);
+  return { header, tabs, tray, rail, headerOk: same(header), tabsOk: same(tabs), trayOk: same(tray), railOk };
+});
+check('header controls share one height and top', rows.headerOk, JSON.stringify(rows.header));
+check('tab row buttons share one height and top', rows.tabsOk, JSON.stringify(rows.tabs));
+check('ribbon tray buttons share one height and top', rows.trayOk, JSON.stringify(rows.tray));
+check('left toolbar buttons share one height', rows.railOk, JSON.stringify(rows.rail));
+const polish = await light.evaluate(() => {
+  const rgb = (value) => {
+    const m = String(value).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+  };
+  const warm = (value) => {
+    const p = rgb(value);
+    if (!p) return false;
+    const [r, g, b] = p;
+    return r > g + 8 && g + 4 >= b && r - b >= 16 && r < 210 && b < 170;
+  };
+  const cool = (selector) => {
+    const el = document.querySelector(selector);
+    if (!el) return { selector, missing: true };
+    const color = getComputedStyle(el).color;
+    return { selector, color, warm: warm(color) };
+  };
+  const wrappers = [...document.querySelectorAll('button span, button .toolbar-short-label, .dashboard-action-icon')].filter((el) => !el.closest('.workspace-modal')).map((el) => {
+    const cs = getComputedStyle(el);
+    return { bg: cs.backgroundColor, shadow: cs.boxShadow, border: cs.borderTopWidth };
+  });
+  const rail = document.querySelector('.camera-controls');
+  const railButtons = [...rail.querySelectorAll('button')].map((b) => {
+    const cs = getComputedStyle(b);
+    const box = b.getBoundingClientRect();
+    return {
+      w: Math.round(box.width),
+      h: Math.round(box.height),
+      border: cs.borderTopWidth,
+      shadow: cs.boxShadow,
+      bg: cs.backgroundImage === 'none' ? cs.backgroundColor : cs.backgroundImage
+    };
+  });
+  return {
+    colors: [
+      cool('.toolbar-brand-tagline'),
+      cool('.grid-settings'),
+      cool('.snap-row'),
+      cool('footer a')
+    ],
+    wrappersClear: wrappers.every((w) => (w.bg === 'rgba(0, 0, 0, 0)' || w.bg === 'transparent') && w.shadow === 'none' && w.border === '0px'),
+    railBg: getComputedStyle(rail).backgroundColor,
+    railSquare: railButtons.every((b) => b.w === b.h && b.w >= 28 && b.border === '0px' && b.shadow !== 'none')
+  };
+});
+check('editor chrome text stays cool slate', polish.colors.every((c) => !c.missing && !c.warm), JSON.stringify(polish.colors));
+check('button icon and label wrappers stay transparent', polish.wrappersClear);
+check('left toolbar uses the cool rail and square neumorphic buttons', polish.railBg === 'rgb(232, 236, 244)' && polish.railSquare, JSON.stringify({ bg: polish.railBg, square: polish.railSquare }));
 await closeSettings(light);
 await light.locator('.pc-ribbon-tab', { hasText: 'Create' }).click();
 await light.waitForTimeout(150);
