@@ -297,7 +297,39 @@
       dest.dataset.pcFace = face;
     }
   }
-  var HEADER = ["delete", "add-shape", "undo", "redo"];
+  var HEADER_DEFAULT = ["delete", "add-shape", "undo", "redo"];
+  var HEADER_KEY = "printcaddy.headerTools";
+  var headerMore = null;
+  var headerPage = false;
+  function knownTool(key) {
+    if (key === "delete" || key === "undo" || key === "redo") return true;
+    if (PINNED.indexOf(key) >= 0) return true;
+    return TABS.some(function (t) { return LISTS[t.id].indexOf(key) >= 0; });
+  }
+  function readHeader() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(HEADER_KEY) || "null");
+      if (Array.isArray(raw)) {
+        var seen = {};
+        return raw.filter(function (key) {
+          if (typeof key !== "string" || !knownTool(key) || seen[key]) return false;
+          seen[key] = true;
+          return true;
+        });
+      }
+    } catch (e) {}
+    return HEADER_DEFAULT.slice();
+  }
+  function writeHeader(keys) {
+    try { localStorage.setItem(HEADER_KEY, JSON.stringify(keys)); } catch (e) {}
+    syncHistory();
+    fitHeader();
+    renderHeaderPicker();
+  }
+  function invokeTool(key) {
+    var src = sourceButton(key);
+    if (src && !isOff(src)) src.click();
+  }
   function syncHistory() {
     var name = document.querySelector(".toolbar-project-name");
     if (!name || !name.parentElement) return;
@@ -307,24 +339,193 @@
       box.className = "pc-header-history";
       name.insertAdjacentElement("afterend", box);
     }
-    var have = Array.prototype.map.call(box.children, function (b) { return b.dataset.pcHistory; }).join(",");
-    if (have !== HEADER.join(",")) {
+    var keys = readHeader();
+    var have = Array.prototype.map.call(box.querySelectorAll("[data-pc-history]"), function (b) { return b.dataset.pcHistory; }).join(",");
+    if (have !== keys.join(",")) {
       box.textContent = "";
-      HEADER.forEach(function (key) {
+      keys.forEach(function (key) {
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "pc-header-history-btn";
         btn.dataset.pcHistory = key;
-        btn.addEventListener("click", function () {
-          var src = sourceButton(key);
-          if (src && !isOff(src)) src.click();
-        });
+        btn.addEventListener("click", function () { invokeTool(key); });
         box.appendChild(btn);
       });
+      var more = document.createElement("button");
+      more.type = "button";
+      more.className = "pc-header-history-btn pc-header-more";
+      more.setAttribute("aria-label", "More header tools");
+      more.textContent = "More";
+      more.hidden = true;
+      more.addEventListener("click", function (e) {
+        e.stopPropagation();
+        toggleHeaderMore(more);
+      });
+      box.appendChild(more);
     }
-    HEADER.forEach(function (key) {
+    keys.forEach(function (key) {
       copyFace(box.querySelector('[data-pc-history="' + key + '"]'), sourceButton(key), key);
     });
+  }
+  function closeHeaderMore() {
+    if (headerMore) { headerMore.remove(); headerMore = null; }
+  }
+  function toggleHeaderMore(anchor) {
+    if (headerMore) { closeHeaderMore(); return; }
+    var hidden = Array.prototype.slice.call(document.querySelectorAll(".pc-header-history [data-pc-history][hidden]"));
+    if (!hidden.length) return;
+    headerMore = document.createElement("div");
+    headerMore.className = "pc-ribbon-more-menu";
+    headerMore.setAttribute("role", "menu");
+    hidden.forEach(function (src) {
+      var item = document.createElement("button");
+      item.type = "button";
+      item.className = "pc-ribbon-more-item";
+      item.disabled = src.disabled;
+      item.textContent = (src.textContent || "").trim();
+      item.addEventListener("click", function () {
+        closeHeaderMore();
+        invokeTool(src.dataset.pcHistory);
+      });
+      headerMore.appendChild(item);
+    });
+    document.body.appendChild(headerMore);
+    var r = anchor.getBoundingClientRect();
+    headerMore.style.top = Math.round(r.bottom + 6) + "px";
+    headerMore.style.left = Math.max(8, Math.round(Math.min(r.left, window.innerWidth - headerMore.offsetWidth - 8))) + "px";
+  }
+  function fitHeader() {
+    var box = document.querySelector(".pc-header-history");
+    var actions = document.querySelector(".toolbar-title-row-actions");
+    var name = document.querySelector(".toolbar-project-name");
+    if (!box || !actions || !name) return;
+    var more = box.querySelector(".pc-header-more");
+    var items = Array.prototype.slice.call(box.querySelectorAll("[data-pc-history]"));
+    items.forEach(function (b) { b.hidden = false; });
+    if (more) more.hidden = true;
+    function over() {
+      var actionsBox = actions.getBoundingClientRect();
+      var limit = (actionsBox.right <= window.innerWidth + 1 ? actionsBox.left : window.innerWidth - actionsBox.width) - 8;
+      var hit = items.some(function (b) { return !b.hidden && b.getBoundingClientRect().right > limit; });
+      if (more && !more.hidden && more.getBoundingClientRect().right > limit) hit = true;
+      if (box.getBoundingClientRect().left < name.getBoundingClientRect().right + 4) hit = true;
+      if (actions.getBoundingClientRect().right > window.innerWidth + 1) hit = true;
+      return hit;
+    }
+    if (!over() || !more) return;
+    more.hidden = false;
+    for (var i = items.length - 1; i >= 0 && over(); i--) items[i].hidden = true;
+    if (!items.some(function (b) { return b.hidden; })) more.hidden = true;
+  }
+  function toolGroups() {
+    var seen = {};
+    var groups = [];
+    function add(id, label, keys) {
+      var list = [];
+      keys.forEach(function (key) {
+        if (!key || key === "|" || seen[key] || !knownTool(key)) return;
+        seen[key] = true;
+        list.push(key);
+      });
+      if (list.length) groups.push({ id: id, label: label, keys: list });
+    }
+    TABS.forEach(function (t) { add(t.id, t.label, LISTS[t.id]); });
+    add("manage", "Manage", PINNED);
+    add("header", "Header", ["delete", "undo", "redo"]);
+    return groups;
+  }
+  function toolLabel(key) {
+    var src = sourceButton(key);
+    if (src) return labelFor(src, key) || key;
+    if (NAMES[key]) return NAMES[key];
+    return key;
+  }
+  function renderHeaderPicker() {
+    var panel = document.querySelector(".pc-header-tools");
+    if (!panel) return;
+    var pinned = readHeader();
+    var query = (panel.querySelector(".pc-header-tools-search") || {}).value || "";
+    query = query.trim().toLowerCase();
+    var list = panel.querySelector(".pc-header-tools-list");
+    if (!list) return;
+    list.textContent = "";
+    toolGroups().forEach(function (group) {
+      var keys = group.keys.filter(function (key) {
+        return !query || toolLabel(key).toLowerCase().indexOf(query) >= 0 || key.toLowerCase().indexOf(query) >= 0;
+      });
+      if (!keys.length) return;
+      var head = document.createElement("div");
+      head.className = "pc-header-tools-group";
+      head.textContent = group.label;
+      list.appendChild(head);
+      keys.forEach(function (key) {
+        var row = document.createElement("button");
+        row.type = "button";
+        row.className = "pc-header-tools-row";
+        row.dataset.pcTool = key;
+        row.setAttribute("aria-pressed", pinned.indexOf(key) >= 0 ? "true" : "false");
+        var src = sourceButton(key);
+        var icon = src && src.querySelector("svg, img");
+        row.innerHTML = (icon ? icon.outerHTML : "") + "<span>" + toolLabel(key) + "</span><i aria-hidden=\"true\"></i>";
+        row.addEventListener("click", function () {
+          var next = readHeader();
+          var at = next.indexOf(key);
+          if (at >= 0) next.splice(at, 1);
+          else next.push(key);
+          writeHeader(next);
+        });
+        list.appendChild(row);
+      });
+    });
+  }
+  function ensureHeaderPicker(modal) {
+    var nav = modal.querySelector(".workspace-settings-nav");
+    var content = modal.querySelector(".workspace-modal-content");
+    if (!nav || !content) return;
+    if (!nav.querySelector("[data-pc-header-nav]")) {
+      var navBtn = document.createElement("button");
+      navBtn.type = "button";
+      navBtn.dataset.pcHeaderNav = "1";
+      navBtn.textContent = "Header tools";
+      navBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        headerPage = true;
+        modal.dataset.pcHeaderPage = "1";
+        Array.prototype.forEach.call(nav.querySelectorAll("button"), function (b) {
+          b.classList.toggle("active", b === navBtn);
+          if (b === navBtn) b.setAttribute("aria-current", "page");
+          else b.removeAttribute("aria-current");
+        });
+        renderHeaderPicker();
+      });
+      nav.appendChild(navBtn);
+      nav.addEventListener("click", function (e) {
+        var btn = e.target.closest && e.target.closest("button");
+        if (btn && !btn.dataset.pcHeaderNav) { headerPage = false; delete modal.dataset.pcHeaderPage; }
+      });
+    }
+    if (!content.querySelector(".pc-header-tools")) {
+      var panel = document.createElement("section");
+      panel.className = "pc-header-tools";
+      panel.innerHTML = '<div class="workspace-section-heading"><strong>Top header tools</strong><span>Pin any ribbon or Manage tool beside the project name.</span></div>'
+        + '<input class="pc-header-tools-search" type="search" placeholder="Filter tools" aria-label="Filter tools">'
+        + '<div class="pc-header-tools-list"></div>'
+        + '<button type="button" class="pc-header-tools-reset">Reset to defaults</button>';
+      panel.querySelector(".pc-header-tools-search").addEventListener("input", renderHeaderPicker);
+      panel.querySelector(".pc-header-tools-reset").addEventListener("click", function () {
+        writeHeader(HEADER_DEFAULT.slice());
+      });
+      content.appendChild(panel);
+      renderHeaderPicker();
+    }
+  }
+  function syncSettings() {
+    var modal = document.querySelector(".workspace-modal:not(.shortcuts-modal)");
+    if (!modal) { headerPage = false; return; }
+    ensureHeaderPicker(modal);
+    if (headerPage) modal.dataset.pcHeaderPage = "1";
+    else delete modal.dataset.pcHeaderPage;
   }
   var pinMenu = null;
   function closePinMenu() {
@@ -490,6 +691,8 @@
     syncHistory();
     syncPins();
     fitPins();
+    fitHeader();
+    syncSettings();
     placeShapeMenu();
     document.documentElement.style.setProperty("--editor-toolbar-tools-height", mode.offsetHeight + "px");
     syncViewSoon();
@@ -546,7 +749,7 @@
     if (more) { more.hidden = true; more.dataset.pcOverflow = "0"; }
     items.sort(function (a, b) { return (parseInt(a.style.order, 10) || 0) - (parseInt(b.style.order, 10) || 0); });
     function past() {
-      var limit = mode.getBoundingClientRect().right - 6;
+      var limit = mode.getBoundingClientRect().right - 18;
       var over = items.filter(function (b) { return b.dataset.pcOverflow !== "1" && b.getBoundingClientRect().right > limit; });
       if (more && !more.hidden && more.getBoundingClientRect().right > limit) over.push(more);
       return over;
@@ -620,16 +823,16 @@
       css = document.createElement("style");
       css.id = "pc-ribbon-style";
       css.textContent = [
-        "html[data-pc-ribbon]{--editor-toolbar-tools-height:70px}",
-        "html[data-pc-ribbon-collapsed='1']{--editor-toolbar-tools-height:30px}",
-        "html[data-pc-ribbon] .toolbar-mode-content{display:flex !important;flex-flow:row nowrap !important;align-items:center !important;align-content:center !important;height:70px !important;min-height:70px !important;max-height:70px !important;overflow:hidden !important;padding:30px 6px 0 !important;column-gap:2px !important;row-gap:0 !important}",
-        "html[data-pc-ribbon-collapsed='1'] .toolbar-mode-content{height:30px !important;min-height:30px !important;max-height:30px !important}",
+        "html[data-pc-ribbon]{--editor-toolbar-tools-height:108px}",
+        "html[data-pc-ribbon-collapsed='1']{--editor-toolbar-tools-height:44px}",
+        "html[data-pc-ribbon] .toolbar-mode-content{display:flex !important;flex-flow:row nowrap !important;align-items:center !important;align-content:center !important;height:108px !important;min-height:108px !important;max-height:108px !important;overflow:visible !important;padding:51px 18px 8px !important;column-gap:8px !important;row-gap:0 !important}",
+        "html[data-pc-ribbon-collapsed='1'] .toolbar-mode-content{height:44px !important;min-height:44px !important;max-height:44px !important}",
         "html[data-pc-ribbon] .toolbar-mode-content .tool-group,html[data-pc-ribbon] .toolbar-mode-content .toolbar-section,html[data-pc-ribbon] .toolbar-mode-content .toolbar-section-tools,html[data-pc-ribbon] .toolbar-mode-content .action-buttons,html[data-pc-ribbon] .pc-ribbon-extras{display:contents !important}",
         "html[data-pc-ribbon] .toolbar-mode-content .toolbar-section-label,html[data-pc-ribbon] .toolbar-mode-content .toolbar-row-break,html[data-pc-ribbon] .toolbar-mode-content .toolbar-spacer{display:none !important;flex-basis:0 !important;width:0 !important;height:0 !important;margin:0 !important;padding:0 !important;order:0 !important}",
         "html[data-pc-ribbon] .visibility-trigger-wrap{display:contents !important}",
-        "html[data-pc-ribbon] .pc-ribbon-tabs{position:absolute;top:var(--editor-toolbar-title-height);left:0;right:0;z-index:4;display:flex;align-items:stretch;height:30px;padding:0 8px 0 10px;background:var(--toolbar-bg);border-bottom:1px solid var(--toolbar-edge)}",
+        "html[data-pc-ribbon] .pc-ribbon-tabs{position:absolute;top:var(--editor-toolbar-title-height);left:0;right:0;z-index:4;display:flex;align-items:center;height:43px;padding:0 12px;background:transparent;border-bottom:0}",
         "html[data-pc-ribbon-mode='sketch'] .pc-ribbon-tabs{display:none !important}",
-        "html[data-pc-ribbon-mode='sketch']{--editor-toolbar-tools-height:40px}html[data-pc-ribbon-mode='sketch'] .toolbar-mode-content{height:40px !important;min-height:40px !important;max-height:40px !important;padding-top:0 !important}",
+        "html[data-pc-ribbon-mode='sketch']{--editor-toolbar-tools-height:64px}html[data-pc-ribbon-mode='sketch'] .toolbar-mode-content{height:64px !important;min-height:64px !important;max-height:64px !important;padding-top:8px !important}",
         "html[data-pc-ribbon] .pc-ribbon-tab{appearance:none;background:transparent;border:0;color:#8A98A6;font:600 13px/1 var(--font-ui, Arial, sans-serif);padding:0 12px;cursor:pointer;border-radius:0}",
         "html[data-pc-ribbon] .pc-ribbon-tab[aria-selected='true']{color:#fff;box-shadow:inset 0 -2px 0 #0A84FF}",
         "html[data-pc-ribbon]:not([data-theme=dark]) .pc-ribbon-tab[aria-selected='true']{color:#0A84FF}",
@@ -648,28 +851,29 @@
         "html[data-pc-ribbon] .toolbar-project-name{min-width:168px;flex:0 1 220px}",
         "html[data-pc-ribbon] .toolbar-project-name input{min-width:0;width:100%}",
         "@media (max-width:1100px){html[data-pc-ribbon] .toolbar-brand-text{display:none}html[data-pc-ribbon] .toolbar-brand{padding-inline:8px;gap:0}html[data-pc-ribbon] .toolbar-workspace-tabs button{padding-inline:8px}html[data-pc-ribbon] .theme-switch-label{display:none}html[data-pc-ribbon] .theme-switch-button,html[data-pc-ribbon] .language-switch button{padding-inline:6px}html[data-pc-ribbon] .toolbar-project-name{flex:0 0 180px;min-width:180px}html[data-pc-ribbon] .toolbar-project-name input{padding-inline:8px}}",
-        "html[data-pc-ribbon] .pc-header-history{display:inline-flex;align-items:center;gap:4px;margin-left:8px;margin-right:18px;flex:0 0 auto}",
-        "html[data-pc-ribbon] .pc-header-history-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;height:32px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:#8A98A6;cursor:pointer;font:600 13px/1 var(--font-ui,Arial,sans-serif)}",
+        "html[data-pc-ribbon] .pc-header-history{display:inline-flex;align-items:center;gap:6px;margin-left:8px;margin-right:10px;flex:0 0 auto}",
+        "html[data-pc-ribbon] .pc-header-history-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;height:43px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:#8A98A6;cursor:pointer;font:650 13px/1 var(--font-ui,Arial,sans-serif)}",
         "html[data-pc-ribbon]:not([data-theme=dark]) .pc-header-history-btn{color:#5c6a78}",
         "html[data-pc-ribbon] .pc-header-history-btn:hover:not(:disabled){background:rgba(138,152,166,.16);color:#d5dde4}",
         "html[data-pc-ribbon]:not([data-theme=dark]) .pc-header-history-btn:hover:not(:disabled){background:rgba(15,23,32,.06);color:#243140}",
         "html[data-pc-ribbon] .pc-header-history-btn:disabled{opacity:.38;cursor:default}",
         "html[data-pc-ribbon] .pc-header-history-btn svg,html[data-pc-ribbon] .pc-header-history-btn img{width:20px;height:20px;flex:none}",
         "html[data-pc-ribbon] .pc-header-history-btn .toolbar-short-label{display:inline !important;font-size:13px;font-weight:600;color:inherit;white-space:nowrap}",
+        "html[data-pc-ribbon] .pc-header-history-btn[hidden],html[data-pc-ribbon] .pc-header-more[hidden]{display:none !important}",
         "html[data-pc-ribbon] .pc-ribbon-chevron:hover{background:rgba(138,152,166,.16);color:#d5dde4}",
         "html[data-pc-ribbon] .pc-ribbon-chevron.is-collapsed svg{transform:scaleY(-1)}",
-        "html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon,html[data-pc-ribbon] .toolbar-mode-content .action-icon-button,html[data-pc-ribbon] .toolbar-mode-content .shape-menu-trigger{display:inline-flex !important;flex:0 0 auto !important;flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;gap:6px !important;width:auto !important;min-width:max-content !important;max-width:none !important;height:32px !important;min-height:0 !important;padding:0 8px !important;margin:0 !important;color:#8A98A6 !important;background:transparent !important;border-radius:6px !important;box-shadow:none !important;overflow:visible !important}",
+        "html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon,html[data-pc-ribbon] .toolbar-mode-content .action-icon-button,html[data-pc-ribbon] .toolbar-mode-content .shape-menu-trigger{display:inline-flex !important;flex:0 0 auto !important;flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;gap:6px !important;width:auto !important;min-width:max-content !important;max-width:none !important;height:42px !important;min-height:0 !important;padding:0 12px !important;margin:0 !important;overflow:visible !important}",
         "html[data-pc-ribbon]:not([data-theme=dark]) .toolbar-mode-content .toolbar-icon,html[data-pc-ribbon]:not([data-theme=dark]) .toolbar-mode-content .action-icon-button,html[data-pc-ribbon]:not([data-theme=dark]) .toolbar-mode-content .shape-menu-trigger{color:#5c6a78 !important}",
         "html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon:hover:not(.disabled):not([aria-disabled='true']),html[data-pc-ribbon] .toolbar-mode-content .action-icon-button:hover:not(.disabled),html[data-pc-ribbon] .toolbar-mode-content .shape-menu-trigger:hover{background:rgba(138,152,166,.16) !important;color:#d5dde4 !important}",
         "html[data-pc-ribbon]:not([data-theme=dark]) .toolbar-mode-content .toolbar-icon:hover:not(.disabled),html[data-pc-ribbon]:not([data-theme=dark]) .toolbar-mode-content .action-icon-button:hover,html[data-pc-ribbon]:not([data-theme=dark]) .toolbar-mode-content .shape-menu-trigger:hover{background:rgba(15,23,32,.06) !important;color:#243140 !important}",
-        "html[data-pc-ribbon] .toolbar-mode-content [data-pc-on='0'],html[data-pc-ribbon] .toolbar-mode-content [data-pc-overflow='1']{display:none !important}",
+        "html[data-pc-ribbon] .toolbar-mode-content [data-pc-on='0'],html[data-pc-ribbon] .toolbar-mode-content [data-pc-overflow='1'],html[data-pc-ribbon] .toolbar-mode-content [hidden]{display:none !important}",
         "html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon.disabled,html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon[aria-disabled='true'],html[data-pc-ribbon] .toolbar-mode-content .action-icon-button[aria-disabled='true']{opacity:.38 !important}",
-        "html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon.active,html[data-pc-ribbon] .toolbar-mode-content .shape-menu-trigger.active{background:rgba(10,132,255,.18) !important;color:#9ec4ff !important}",
+        "html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon.active,html[data-pc-ribbon] .toolbar-mode-content .shape-menu-trigger.active{color:inherit}",
         "html[data-pc-ribbon] .toolbar-mode-content svg,html[data-pc-ribbon] .toolbar-mode-content img{width:18px !important;height:18px !important;flex:none}",
         "html[data-pc-ribbon] .toolbar-mode-content .toolbar-short-label{display:inline !important;margin:0 !important;max-width:none !important;width:auto !important;font-size:12.5px !important;font-weight:600 !important;line-height:1 !important;white-space:nowrap !important;text-align:left !important;color:inherit !important}",
         "html[data-pc-ribbon] .toolbar-mode-content [data-pc-key='visibility-options'] .toolbar-short-label{display:none !important}",
         "html[data-pc-ribbon] .toolbar-mode-content [data-pc-key='visibility-options']{padding-inline:4px !important}",
-        "html[data-pc-ribbon] .pc-ribbon-split{box-shadow:inset 1px 0 0 rgba(138,152,166,.45) !important;margin-left:6px !important}",
+        "html[data-pc-ribbon] .pc-ribbon-split{margin-left:6px !important}",
         "html[data-pc-ribbon] .shape-menu-dropdown{position:fixed !important;z-index:80 !important}",
         "html[data-pc-shape-quiet] .shape-menu-dropdown{visibility:hidden !important}",
         "html[data-pc-ribbon] .pc-ribbon-more-menu{position:fixed;z-index:85;display:grid;gap:2px;min-width:180px;max-height:70vh;overflow:auto;padding:6px;background:var(--toolbar-bg,#2b2116);color:#d5dde4;border:1px solid var(--toolbar-edge,#544434);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.35)}",
@@ -685,6 +889,7 @@
     document.addEventListener("click", function (e) {
       if (moreMenu && !moreMenu.contains(e.target) && !(e.target.closest && e.target.closest(".pc-ribbon-more"))) closeMore();
       if (pinMenu && !pinMenu.contains(e.target) && !(e.target.closest && e.target.closest(".pc-ribbon-pin-more"))) closePinMenu();
+      if (headerMore && !headerMore.contains(e.target) && !(e.target.closest && e.target.closest(".pc-header-more"))) closeHeaderMore();
     });
     window.addEventListener("resize", schedule);
   }

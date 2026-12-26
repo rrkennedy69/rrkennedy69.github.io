@@ -1,0 +1,486 @@
+/* Option C split-depth toolbars and app-wide neumorphic buttons. */
+html:not([data-theme="dark"]) {
+  --neu-bg: #eceff6;
+  --neu-bg-2: #e8ecf4;
+  --neu-tray: #e2e7f0;
+  --neu-btn: #dce0ea;
+  --neu-text: #2a3140;
+  --neu-raise: 0 10px 22px -6px rgba(95, 112, 140, 0.35), -2px -2px 10px rgba(255, 255, 255, 0.85);
+  --neu-raise-sm: 0 6px 12px -4px rgba(95, 112, 140, 0.32), -1px -1px 6px rgba(255, 255, 255, 0.82);
+  --neu-press: inset 0 6px 12px -4px rgba(85, 100, 125, 0.45), inset 4px 0 10px -6px rgba(85, 100, 125, 0.3), inset -4px 0 10px -6px rgba(85, 100, 125, 0.25), inset 0 -3px 6px rgba(255, 255, 255, 0.9);
+  --neu-press-bg: radial-gradient(ellipse at center, #f5f7fb 0%, #eef2f8 58%, #e1e7f0 100%);
+  --neu-tray-shadow: inset 0 4px 10px -3px rgba(85, 100, 125, 0.32), inset 0 -2px 5px rgba(255, 255, 255, 0.85);
+}
+html[data-theme="dark"] {
+  --neu-bg: #1b2029;
+  --neu-bg-2: #171b23;
+  --neu-tray: #141820;
+  --neu-btn: #2a3140;
+  --neu-text: #e7edf6;
+  --neu-raise: 0 8px 16px -6px rgba(0, 0, 0, 0.55), -1px -1px 5px rgba(255, 255, 255, 0.05);
+  --neu-raise-sm: 0 4px 10px -4px rgba(0, 0, 0, 0.5), -1px -1px 4px rgba(255, 255, 255, 0.04);
+  --neu-press: inset 0 6px 12px -4px rgba(0, 0, 0, 0.62), inset 4px 0 8px -6px rgba(0, 0, 0, 0.4), inset -4px 0 8px -6px rgba(0, 0, 0, 0.35), inset 0 -2px 5px rgba(255, 255, 255, 0.06);
+  --neu-press-bg: radial-gradient(ellipse at center, #232a36 0%, #1a2029 62%, #141820 100%);
+  --neu-tray-shadow: inset 0 4px 10px -3px rgba(0, 0, 0, 0.55), inset 0 -2px 5px rgba(255, 255, 255, 0.04);
+}
+
+html[data-pc-ribbon]:not(.printcad-phone) {
+  --editor-toolbar-title-height: 65px;
+  --editor-toolbar-tools-height: 108px;
+}
+html[data-pc-ribbon]:not(.printcad-phone)[data-pc-ribbon-collapsed="1"] {
+  --editor-toolbar-tools-height: 44px;
+}
+html[data-pc-ribbon]:not(.printcad-phone)[data-pc-ribbon-mode="sketch"] {
+  --editor-toolbar-tools-height: 64px;
+}
+
+html[data-pc-ribbon]:not(.printcad-phone) .toolbar-title-row {
+  height: 65px !important;
+  min-height: 65px !important;
+  align-items: center !important;
+  background: var(--neu-bg) !important;
+  color: var(--neu-text);
+}
+html[data-pc-ribbon] .toolbar-workspace-tabs,
+html[data-pc-ribbon] .toolbar-title-row-actions,
+html[data-pc-ribbon] .pc-header-history {
+  align-items: center !important;
+  align-self: center !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+html[data-pc-ribbon] .toolbar-workspace-tabs {
+  height: 43px !important;
+}
+html[data-pc-ribbon]:not(.printcad-phone) .pc-ribbon-tabs {
+  top: 65px !important;
+  height: 43px !important;
+  align-items: center !important;
+  gap: 6px;
+  padding: 0 12px !important;
+  background: var(--neu-bg) !important;
+  border-bottom: 0 !important;
+}
+html[data-pc-ribbon]:not(.printcad-phone) .toolbar-mode-content {
+  height: 108px !important;
+  min-height: 108px !important;
+  max-height: 108px !important;
+  padding: 51px 18px 8px !important;
+  overflow: visible !important;
+  background: transparent !important;
+  position: relative;
+}
+html[data-pc-ribbon]:not(.printcad-phone) .toolbar-mode-content::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 6px;
+  height: 65px;
+  border-radius: 15px;
+  background: var(--neu-tray);
+  box-shadow: var(--neu-tray-shadow);
+  pointer-events: none;
+  z-index: 0;
+}
+html[data-pc-ribbon]:not(.printcad-phone) .toolbar-mode-content > * {
+  position: relative;
+  z-index: 1;
+}
+html[data-pc-ribbon]:not(.printcad-phone)[data-pc-ribbon-collapsed="1"] .toolbar-mode-content {
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  padding-top: 0 !important;
+}
+html[data-pc-ribbon]:not(.printcad-phone)[data-pc-ribbon-collapsed="1"] .toolbar-mode-content::before {
+  display: none;
+}
+html[data-pc-ribbon]:not(.printcad-phone)[data-pc-ribbon-mode="sketch"] .toolbar-mode-content {
+  height: 64px !important;
+  min-height: 64px !important;
+  max-height: 64px !important;
+  padding: 8px 18px !important;
+}
+html[data-pc-ribbon]:not(.printcad-phone)[data-pc-ribbon-mode="sketch"] .toolbar-mode-content::before {
+  top: 4px;
+  bottom: 4px;
+  height: auto;
+}
+
+html[data-pc-ribbon] .toolbar-project-name {
+  height: 43px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--neu-tray);
+  box-shadow: var(--neu-tray-shadow);
+}
+html[data-pc-ribbon] .toolbar-project-name input {
+  background: transparent !important;
+  color: var(--neu-text) !important;
+  font-weight: 650;
+}
+
+/* Shared button face. Canvas overlays, swatches, and tiny hit targets stay flat. */
+button:not(.cube-face):not(.dashboard-welcome-hide):not([class*="swatch"]):not([class*="color-"]),
+.dashboard-action-tile,
+.pc-header-tools-reset {
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--neu-btn) !important;
+  color: var(--neu-text) !important;
+  font-family: Inter, "SF Pro Text", "SF Pro", system-ui, sans-serif !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.01em;
+  text-shadow: none !important;
+  box-shadow: var(--neu-raise-sm) !important;
+  transition: box-shadow 180ms ease, background 180ms ease, color 180ms ease;
+}
+button:not(.cube-face):not(.dashboard-welcome-hide):not([class*="swatch"]):not([class*="color-"]):active,
+button:not(.cube-face):not(.dashboard-welcome-hide):not([class*="swatch"]):not([class*="color-"])[aria-pressed="true"],
+button:not(.cube-face):not(.dashboard-welcome-hide):not([class*="swatch"]):not([class*="color-"])[aria-selected="true"],
+button:not(.cube-face):not(.dashboard-welcome-hide):not([class*="swatch"]):not([class*="color-"]).active,
+.pc-ribbon-tab[aria-selected="true"],
+.dashboard-action-tile:active {
+  background: var(--neu-press-bg) !important;
+  box-shadow: var(--neu-press) !important;
+  color: var(--neu-text) !important;
+}
+button:disabled,
+button[aria-disabled="true"],
+button.disabled {
+  opacity: 0.46;
+  box-shadow: none !important;
+}
+
+html[data-pc-ribbon] .pc-header-history {
+  gap: 6px !important;
+  margin-left: 8px !important;
+  margin-right: 10px !important;
+}
+html[data-pc-ribbon] .pc-header-history-btn,
+html[data-pc-ribbon] .pc-header-btn,
+html[data-pc-ribbon] .theme-switch-button,
+html[data-pc-ribbon] .language-switch button,
+html[data-pc-ribbon] .toolbar-workspace-tabs button {
+  height: 43px !important;
+  min-height: 43px !important;
+  padding: 0 9px !important;
+  border-radius: 12px !important;
+  box-shadow: var(--neu-raise) !important;
+  background: var(--neu-btn) !important;
+  color: var(--neu-text) !important;
+}
+html[data-pc-ribbon] .pc-ribbon-tab,
+html[data-pc-ribbon] .pc-ribbon-pin,
+html[data-pc-ribbon] .pc-ribbon-pin-more,
+html[data-pc-ribbon] .pc-ribbon-chevron {
+  height: 34px !important;
+  border-radius: 11px !important;
+  background: var(--neu-btn) !important;
+  color: var(--neu-text) !important;
+  box-shadow: var(--neu-raise-sm) !important;
+}
+html[data-pc-ribbon] .pc-ribbon-tab[aria-selected="true"],
+html[data-pc-ribbon] .toolbar-workspace-tabs button.active {
+  background: var(--neu-press-bg) !important;
+  box-shadow: var(--neu-press) !important;
+  color: var(--neu-text) !important;
+}
+html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon,
+html[data-pc-ribbon] .toolbar-mode-content .action-icon-button,
+html[data-pc-ribbon] .toolbar-mode-content .shape-menu-trigger,
+html[data-pc-ribbon]:not([data-theme=dark]) .toolbar-mode-content .toolbar-icon,
+html[data-pc-ribbon]:not([data-theme=dark]) .toolbar-mode-content .action-icon-button,
+html[data-pc-ribbon]:not([data-theme=dark]) .toolbar-mode-content .shape-menu-trigger,
+html[data-pc-ribbon] .pc-ribbon-more,
+html[data-pc-ribbon] .pc-ribbon-extra {
+  height: 42px !important;
+  padding: 0 12px !important;
+  border-radius: 12px !important;
+  background: var(--neu-btn) !important;
+  color: var(--neu-text) !important;
+  box-shadow: var(--neu-raise) !important;
+}
+html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon.active,
+html[data-pc-ribbon] .toolbar-mode-content .shape-menu-trigger.active,
+html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon[aria-pressed="true"],
+html[data-pc-ribbon] .toolbar-mode-content .action-icon-button[aria-pressed="true"] {
+  background: var(--neu-press-bg) !important;
+  box-shadow: var(--neu-press) !important;
+  color: var(--neu-text) !important;
+}
+html[data-pc-ribbon] .pc-ribbon-split {
+  box-shadow: var(--neu-raise), inset 1px 0 0 rgba(138, 152, 166, 0.35) !important;
+}
+
+body[data-printcad-view="start"] {
+  background: var(--neu-bg);
+}
+body[data-printcad-view="start"] .dashboard-topbar {
+  background: var(--neu-bg) !important;
+  min-height: 65px;
+}
+.dashboard-action-tile {
+  min-height: 44px;
+  box-shadow: var(--neu-raise) !important;
+}
+.workspace-modal:not(.shortcuts-modal) .workspace-settings-nav button.active,
+.workspace-modal:not(.shortcuts-modal) .workspace-settings-nav button[aria-current="page"] {
+  background: var(--neu-press-bg) !important;
+  box-shadow: var(--neu-press) !important;
+  color: var(--neu-text) !important;
+}
+html[data-theme="dark"] .workspace-modal:not(.shortcuts-modal) .workspace-settings-nav button.active,
+html[data-theme="dark"] .workspace-modal:not(.shortcuts-modal) .workspace-settings-nav button[aria-current="page"] {
+  color: #fff !important;
+  box-shadow: var(--neu-press), inset 0 0 0 1px #0a84ff !important;
+}
+.pc-header-tools-row {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+.pc-header-tools-row[aria-pressed="true"] {
+  background: var(--neu-press-bg) !important;
+  box-shadow: var(--neu-press) !important;
+}
+.pc-header-tools-reset {
+  background: var(--neu-btn) !important;
+  color: var(--neu-text) !important;
+  box-shadow: var(--neu-raise) !important;
+}
+@media (max-width: 1100px) {
+  html[data-pc-ribbon] .pc-header-history { gap: 6px !important; margin-left: 6px !important; margin-right: 8px !important; }
+  html[data-pc-ribbon] .pc-header-history-btn,
+  html[data-pc-ribbon] .pc-header-btn,
+  html[data-pc-ribbon] .theme-switch-button,
+  html[data-pc-ribbon] .language-switch button,
+  html[data-pc-ribbon] .toolbar-workspace-tabs button {
+    padding: 0 8px !important;
+  }
+  html[data-pc-ribbon] .toolbar-project-name {
+    flex: 0 0 164px !important;
+    min-width: 164px !important;
+  }
+}
+
+/* Cool slate text. Warm brown theme colors stay off fonts and icons. */
+html:not([data-theme="dark"]) {
+  --neu-muted: #5a677a;
+}
+html[data-theme="dark"] {
+  --neu-muted: #b7c2d0;
+}
+html:not([data-theme="dark"]) body,
+html:not([data-theme="dark"]) .layerling-editor,
+html:not([data-theme="dark"]) .dashboard-shell,
+html:not([data-theme="dark"]) footer,
+html:not([data-theme="dark"]) footer a,
+html:not([data-theme="dark"]) footer button,
+html:not([data-theme="dark"]) .dashboard-section-header h1,
+html:not([data-theme="dark"]) .design-tabs-heading,
+html:not([data-theme="dark"]) .dashboard-empty,
+html:not([data-theme="dark"]) .dashboard-empty strong,
+html:not([data-theme="dark"]) .project-empty,
+html:not([data-theme="dark"]) .project-empty strong,
+html:not([data-theme="dark"]) .dashboard-brand-name,
+html:not([data-theme="dark"]) .dashboard-welcome,
+html:not([data-theme="dark"]) .dashboard-welcome h3,
+html:not([data-theme="dark"]) .dashboard-welcome strong,
+html:not([data-theme="dark"]) .dashboard-welcome-summary-title,
+html:not([data-theme="dark"]) .toolbar-brand-tagline,
+html:not([data-theme="dark"]) .toolbar-project-name,
+html:not([data-theme="dark"]) .toolbar-project-name svg,
+html:not([data-theme="dark"]) .grid-settings,
+html:not([data-theme="dark"]) .snap-row,
+html:not([data-theme="dark"]) .workspace-modal,
+html:not([data-theme="dark"]) .workspace-modal strong,
+html:not([data-theme="dark"]) .pc-draw-overlay,
+html:not([data-theme="dark"]) .pc-flat-panel {
+  color: #2a3140 !important;
+}
+html:not([data-theme="dark"]) footer,
+html:not([data-theme="dark"]) .dashboard-legal,
+html:not([data-theme="dark"]) .dashboard-empty,
+html:not([data-theme="dark"]) .dashboard-tagline,
+html:not([data-theme="dark"]) .project-empty span,
+html:not([data-theme="dark"]) .dashboard-welcome p,
+html:not([data-theme="dark"]) .dashboard-welcome li,
+html:not([data-theme="dark"]) .dashboard-welcome span,
+html:not([data-theme="dark"]) .dashboard-welcome-summary-hint,
+html:not([data-theme="dark"]) .dashboard-welcome-help,
+html:not([data-theme="dark"]) .dashboard-legal-dot,
+html:not([data-theme="dark"]) .workspace-modal span,
+html:not([data-theme="dark"]) .workspace-modal p,
+html:not([data-theme="dark"]) .workspace-modal label,
+html:not([data-theme="dark"]) .workspace-modal small,
+html:not([data-theme="dark"]) .workspace-history-note,
+html:not([data-theme="dark"]) .pc-activity-label {
+  color: var(--neu-muted) !important;
+}
+html:not([data-theme="dark"]) .dashboard-welcome a,
+html:not([data-theme="dark"]) .dashboard-welcome-guide-link,
+html:not([data-theme="dark"]) .dashboard-welcome-guide-link span,
+html:not([data-theme="dark"]) .dashboard-welcome .dashboard-welcome-summary-title,
+html:not([data-theme="dark"]) .install-app-hint strong {
+  color: #2a3140 !important;
+}
+html:not([data-theme="dark"]) .install-app-hint,
+html:not([data-theme="dark"]) .install-app-hint span {
+  color: var(--neu-muted) !important;
+}
+html:not([data-theme="dark"]) .project-empty {
+  border-color: #d5dbe6 !important;
+}
+html:not([data-theme="dark"]) .dashboard-welcome,
+html:not([data-theme="dark"]) .dashboard-welcome-guide-link {
+  border-color: #d5dbe6 !important;
+  background: #fff !important;
+}
+html:not([data-theme="dark"]) .dashboard-welcome-switch {
+  background: #eef1f6 !important;
+  border-color: #d5dbe6 !important;
+}
+html:not([data-theme="dark"]) .dashboard-welcome-summary::before {
+  border-color: #5a677a !important;
+}
+html:not([data-theme="dark"]) .dashboard-welcome-hide,
+html:not([data-theme="dark"]) .dashboard-welcome-hide svg,
+html:not([data-theme="dark"]) .dashboard-welcome-hide path {
+  color: #5a677a !important;
+  stroke: currentColor !important;
+}
+html:not([data-theme="dark"]) .toolbar-project-name svg,
+html:not([data-theme="dark"]) .toolbar-project-name path {
+  color: #2a3140 !important;
+  stroke: currentColor !important;
+  fill: none;
+}
+html:not([data-theme="dark"]) .pc-activity-label {
+  background: rgba(238, 241, 246, 0.96) !important;
+}
+html[data-theme="dark"] body,
+html[data-theme="dark"] .layerling-editor,
+html[data-theme="dark"] footer,
+html[data-theme="dark"] footer a,
+html[data-theme="dark"] footer button,
+html[data-theme="dark"] .dashboard-section-header h1,
+html[data-theme="dark"] .design-tabs-heading,
+html[data-theme="dark"] .dashboard-empty,
+html[data-theme="dark"] .dashboard-empty strong,
+html[data-theme="dark"] .project-empty,
+html[data-theme="dark"] .project-empty strong,
+html[data-theme="dark"] .dashboard-welcome,
+html[data-theme="dark"] .dashboard-welcome h3,
+html[data-theme="dark"] .dashboard-welcome strong,
+html[data-theme="dark"] .dashboard-welcome .dashboard-welcome-summary-title,
+html[data-theme="dark"] .install-app-hint,
+html[data-theme="dark"] .install-app-hint strong,
+html[data-theme="dark"] .toolbar-brand-tagline,
+html[data-theme="dark"] .grid-settings,
+html[data-theme="dark"] .snap-row,
+html[data-theme="dark"] .workspace-modal,
+html[data-theme="dark"] .workspace-modal strong {
+  color: #e7edf6 !important;
+}
+html[data-theme="dark"] .dashboard-legal,
+html[data-theme="dark"] .dashboard-tagline,
+html[data-theme="dark"] .project-empty span,
+html[data-theme="dark"] .dashboard-welcome p,
+html[data-theme="dark"] .dashboard-welcome li,
+html[data-theme="dark"] .dashboard-welcome span,
+html[data-theme="dark"] .dashboard-welcome-summary-hint,
+html[data-theme="dark"] .dashboard-legal-dot,
+html[data-theme="dark"] .workspace-modal span,
+html[data-theme="dark"] .workspace-modal p,
+html[data-theme="dark"] .workspace-modal label,
+html[data-theme="dark"] .workspace-history-note {
+  color: var(--neu-muted) !important;
+}
+
+/* Left vertical toolbar */
+.camera-controls {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  width: 42px !important;
+  gap: 2px !important;
+  padding: 4px !important;
+  background: #e8ecf4 !important;
+  border: 0 !important;
+  box-shadow: 0 10px 22px -8px rgba(95, 112, 140, 0.28) !important;
+  color: #2a3140 !important;
+}
+html[data-theme="dark"] .camera-controls {
+  background: #1b2029 !important;
+  box-shadow: 0 10px 22px -8px rgba(0, 0, 0, 0.45) !important;
+  color: #e7edf6 !important;
+}
+.camera-controls button,
+.workplane-display-control-group button,
+.workplane-control-group button,
+.tape-control-group button,
+.corner-ruler-control-group button,
+.section-control-group button {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  outline: none !important;
+  background: var(--neu-btn) !important;
+  color: var(--neu-text) !important;
+  box-shadow: var(--neu-raise-sm) !important;
+}
+.camera-controls button.active,
+.camera-controls button[aria-pressed="true"],
+.workplane-display-control-group button.active,
+.workplane-display-control-group button[aria-pressed="true"],
+.tape-control-group button.active,
+.section-control-group button.active {
+  background: var(--neu-press-bg) !important;
+  box-shadow: var(--neu-press) !important;
+  color: var(--neu-text) !important;
+}
+.camera-controls svg,
+.camera-controls img {
+  color: currentColor !important;
+  stroke: currentColor;
+}
+.view-cube,
+.view-cube-inner,
+.view-cube .cube-face {
+  color: #2a3140 !important;
+}
+.view-cube .cube-face {
+  background: #e8ecf4 !important;
+  border-color: #c5cedb !important;
+  color: #2a3140 !important;
+}
+html[data-theme="dark"] .view-cube,
+html[data-theme="dark"] .view-cube-inner,
+html[data-theme="dark"] .view-cube .cube-face {
+  color: #e7edf6 !important;
+}
+html[data-theme="dark"] .view-cube .cube-face {
+  background: #2a3140 !important;
+  border-color: #3d4656 !important;
+  color: #e7edf6 !important;
+}
+
+/* Icon and label wrappers must not paint their own box. */
+button span,
+button .dashboard-action-icon,
+button .toolbar-short-label,
+.dashboard-action-tile .dashboard-action-icon,
+.dashboard-action-tile span {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}

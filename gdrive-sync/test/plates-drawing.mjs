@@ -49,13 +49,13 @@ async function editor(viewport, extra) {
   page._errors = errors;
   await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.locator('button', { hasText: 'Create new 3D design' }).click();
-  await page.waitForSelector('[data-group="shapes"] button', { timeout: 20000 });
+  await page.waitForSelector('[data-pc-history="add-shape"]', { timeout: 20000 });
   return page;
 }
 
 async function addShape(page, label) {
-  await page.locator('[data-group="shapes"] button').first().click();
-  await page.getByLabel(label, { exact: true }).click();
+  await page.locator('[data-pc-history="add-shape"]').click();
+  await page.locator('.shape-menu-item[aria-label="' + label + '"]').click();
   const canvas = page.locator('canvas').first();
   const box = await canvas.boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
@@ -67,7 +67,10 @@ const drawingBefore = page.locator('[data-layerling-tool="dimDrawing"]');
 check('drawing disabled on an empty scene', await drawingBefore.evaluate((el) => el.classList.contains('disabled') || el.getAttribute('aria-disabled') === 'true'));
 
 await addShape(page, 'Box');
-await page.waitForSelector('[data-layerling-tool="dimDrawing"]:not(.disabled)', { timeout: 15000 });
+await page.waitForFunction(() => {
+  const el = document.querySelector('[data-layerling-tool="dimDrawing"]');
+  return el && !el.classList.contains('disabled') && el.getAttribute('aria-disabled') !== 'true';
+}, null, { timeout: 15000 });
 check('export plates button', await page.locator('[data-testid="export-plates-button"]').count() === 1);
 check('existing export still present', await page.getByRole('button', { name: 'Export', exact: true }).count() >= 1);
 
@@ -80,7 +83,7 @@ const meshInfo = await page.evaluate(() => {
 });
 check('scene bridge and one plate', meshInfo.plates === 1 && meshInfo.tris > 0, JSON.stringify(meshInfo));
 
-await page.locator('[data-layerling-tool="dimDrawing"]').click();
+await page.locator('[data-pc-pin="dimDrawing"]').click();
 await page.waitForSelector('[data-testid="drawing-sheet"]', { timeout: 15000 });
 const sheetMm = await page.locator('[data-testid="drawing-sheet"]').innerHTML();
 const mmText = String(meshInfo.size[0]);
@@ -145,7 +148,7 @@ check('svg export', svg.includes('<svg') && svg.includes(inches));
 await page.locator('[data-role="close"]').click();
 check('drawing panel closes', await page.locator('[data-testid="drawing-panel"]').isHidden());
 
-await page.locator('[data-testid="export-plates-button"]').click();
+await page.locator('[data-pc-pin="exportPlates"]').click();
 await page.waitForSelector('[data-testid="export-plates-panel"]:not([hidden])');
 let rows = await page.locator('.pc-plate-row').allTextContents();
 check('picker lists the plate and the box', rows.some((t) => /Plate 1 — 1 object/.test(t)), rows.join(' | '));
@@ -166,11 +169,12 @@ check('exported stl', stlName.endsWith('.stl') && tris === meshInfo.tris, stlNam
 await page.waitForSelector('[data-testid="plate-export-preview"]');
 await page.screenshot({ path: 'docs/shots/plates-drawing/plate-export.png' });
 
+await page.locator('.pc-ribbon-tab', { hasText: 'View' }).click();
 await page.locator('[data-layerling-tool="add-plate"]').click();
 await page.waitForTimeout(300);
 await page.locator('[data-testid="export-plates-panel"] [data-role="close"]').click();
 await addShape(page, 'Cylinder');
-await page.locator('[data-testid="export-plates-button"]').click();
+await page.locator('[data-pc-pin="exportPlates"]').click();
 await page.waitForTimeout(200);
 rows = await page.locator('.pc-plate-row').allTextContents();
 check('second plate is listed', rows.some((t) => /Plate 2 — 0 objects/.test(t)) && rows.some((t) => /Plate 1 — 2 objects/.test(t)), rows.join(' | '));
@@ -188,7 +192,7 @@ const moved = await page.evaluate(() => {
   return { x: cyl.x, min: Math.min(...xs), max: Math.max(...xs), tris: mesh.faces.length };
 });
 check('cylinder mesh follows the plate offset', moved.min > moved.x - 30 && moved.max < moved.x + 30, JSON.stringify(moved));
-await page.locator('[data-testid="export-plates-button"]').click();
+await page.locator('[data-pc-pin="exportPlates"]').click();
 await page.waitForTimeout(200);
 rows = await page.locator('.pc-plate-row').allTextContents();
 check('cylinder counted on plate 2', rows.some((t) => /Plate 2 — 1 object/.test(t)) && rows.some((t) => /Plate 1 — 1 object/.test(t)), rows.join(' | '));
@@ -208,7 +212,7 @@ await page.screenshot({ path: 'docs/shots/plates-drawing/plate-filtered.png' });
 
 const cylPage = await editor({ width: 1280, height: 800 });
 await addShape(cylPage, 'Cylinder');
-await cylPage.locator('[data-layerling-tool="dimDrawing"]').click();
+await cylPage.locator('[data-pc-pin="dimDrawing"]').click();
 await cylPage.waitForSelector('[data-testid="drawing-sheet"]');
 await cylPage.waitForTimeout(200);
 const cylSheet = await cylPage.locator('[data-testid="drawing-sheet"]').innerHTML();
@@ -221,13 +225,14 @@ const ipad = await editor({ width: 1024, height: 768 }, {
   hasTouch: true, isMobile: true
 });
 await addShape(ipad, 'Box');
+await ipad.locator('.pc-ribbon-tab', { hasText: 'View' }).click();
 await ipad.locator('[data-layerling-tool="add-plate"]').click();
 await ipad.waitForTimeout(200);
-await ipad.locator('[data-testid="export-plates-button"]').click();
+await ipad.locator('[data-pc-pin="exportPlates"]').click();
 await ipad.waitForSelector('[data-testid="export-plates-panel"]:not([hidden])');
 check('iPad select buttons sit inside the panel', await buttonsInside(ipad));
 await ipad.locator('[data-testid="export-plates-panel"] [data-role="close"]').click();
-await ipad.locator('[data-layerling-tool="dimDrawing"]').click();
+await ipad.locator('[data-pc-pin="dimDrawing"]').click();
 await ipad.waitForSelector('[data-testid="drawing-sheet"]', { timeout: 15000 });
 const ipadBox = await ipad.locator('.pc-draw-overlay').boundingBox();
 check('drawing fits the iPad viewport', ipadBox && ipadBox.width <= 1024 && ipadBox.height <= 768, JSON.stringify(ipadBox));

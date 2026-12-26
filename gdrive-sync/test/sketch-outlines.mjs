@@ -37,13 +37,13 @@ async function editor(viewport, extra) {
   page._errors = errors;
   await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.locator('button', { hasText: 'Create new 3D design' }).click();
-  await page.waitForSelector('[data-group="shapes"] button', { timeout: 20000 });
+  await page.waitForSelector('[data-pc-history="add-shape"]', { timeout: 20000 });
   return page;
 }
 
 async function addShape(page, label, fx, fy) {
   await page.keyboard.press('Escape');
-  await page.locator('[data-group="shapes"] button').first().click();
+  await page.locator('[data-pc-history="add-shape"]').click();
   const item = page.locator('.shape-menu-item[aria-label="' + label + '"]');
   await item.waitFor({ state: 'visible', timeout: 8000 });
   await item.click();
@@ -68,7 +68,7 @@ async function setField(page, label, value) {
 const L = [[-36, -28], [42, -34], [50, -16], [-18, -4], [-28, 40], [-42, 30]];
 
 async function build(page) {
-  await page.locator('[data-group="shapes"] button').first().click();
+  await page.locator('[data-pc-history="add-shape"]').click();
   await page.locator('.printcad-sketch-tile').click();
   await page.waitForSelector('.pcsk', { timeout: 10000 });
   await page.evaluate((pts) => {

@@ -75,7 +75,7 @@ async function canvasShot(page, path) {
 
 async function header(page) {
   return page.evaluate(() => {
-    const buttons = [...document.querySelectorAll('.pc-header-history-btn')].map((b) => ({
+    const buttons = [...document.querySelectorAll('[data-pc-history="undo"], [data-pc-history="redo"]')].map((b) => ({
       label: (b.textContent || '').trim(),
       disabled: b.disabled,
       title: b.title,

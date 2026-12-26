@@ -48,7 +48,7 @@ async function layout(page) {
     const pins = [...document.querySelectorAll('.pc-ribbon-pin')].filter((b) => !b.hidden).map((b) => (b.getAttribute('aria-label') || '').trim());
     const more = document.querySelector('.pc-ribbon-pin-more');
     const homeUndo = [...document.querySelectorAll('.toolbar-mode-content [data-pc-key="undo"], .toolbar-mode-content [data-pc-key="redo"]')].filter((b) => b.dataset.pcOn === '1');
-    const header = [...document.querySelectorAll('.pc-header-history-btn')].map((b) => ({
+    const header = [...document.querySelectorAll('[data-pc-history="undo"], [data-pc-history="redo"]')].map((b) => ({
       key: b.dataset.pcHistory,
       disabled: b.disabled,
       title: b.title,

@@ -106,7 +106,7 @@ const collapsed = await page.evaluate(() => {
   const tools = [...document.querySelectorAll('.toolbar-mode-content [data-pc-key]')].filter((b) => b.dataset.pcOn !== '0' && b.dataset.pcOverflow !== '1' && b.getBoundingClientRect().height > 0);
   return { h: Math.round(mode.height), tools: tools.length, flag: document.documentElement.dataset.pcRibbonCollapsed };
 });
-check('ribbon collapses', collapsed.flag === '1' && collapsed.tools === 0 && collapsed.h <= 36, JSON.stringify(collapsed));
+check('ribbon collapses', collapsed.flag === '1' && collapsed.tools === 0 && collapsed.h <= 48, JSON.stringify(collapsed));
 await page.waitForTimeout(300);
 check('collapsed canvas still fills', (await canvasFills(page)).ok, JSON.stringify(await canvasFills(page)));
 await page.screenshot({ path: 'docs/shots/ribbon/collapsed.png' });
@@ -114,14 +114,14 @@ await page.locator('.pc-ribbon-chevron').click();
 await page.waitForTimeout(150);
 
 await page.locator('.pc-ribbon-tab', { hasText: 'Home' }).click();
-await page.locator('.shape-menu-trigger').click();
+await page.locator('[data-pc-history="add-shape"]').click();
 await page.waitForSelector('.shape-menu-dropdown', { timeout: 5000 });
 const menu = await page.locator('.shape-menu-dropdown').boundingBox();
-const trigger = await page.locator('.shape-menu-trigger').boundingBox();
+const trigger = await page.locator('[data-pc-history="add-shape"]').boundingBox();
 check('add shape menu opens under the button', menu && trigger && menu.y >= trigger.y + trigger.height - 4 && menu.height > 80, JSON.stringify({ menu, trigger }));
 await page.screenshot({ path: 'docs/shots/ribbon/add-shape.png' });
 await page.keyboard.press('Escape');
-await page.locator('.shape-menu-trigger').click();
+await page.locator('[data-pc-history="add-shape"]').click();
 await page.waitForTimeout(100);
 
 await page.locator('.pc-ribbon-tab', { hasText: 'Create' }).click();
