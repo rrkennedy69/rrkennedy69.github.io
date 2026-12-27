@@ -270,7 +270,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>网格显示平台的大小。右下角是<strong>吸附步距</strong>：移动和缩放按这个步距吸附，例如 1 mm。精细作业时调小，粗略摆放时调大。功能区中的 <strong class="ui">“吸附到网格”</strong> 会在之后把选中的形状移到最近的网格交叉点。移动时，形状还会吸附到其他形状，见<a href="#chapter-select-and-arrange">选择与排列</a>。</p>
 <aside class="tip"><p><strong>提示：</strong> 精确拼合零件时，不要一边转着视图。用数字键转到俯视或正视，再按 <kbd>O</kbd> 切换到平面显示。这样一眼就能看出两条边是否真的齐平。</p></aside>
 <h4 id="view-and-workplane--section-7">设置窗口</h4>
-<p>功能区中的齿轮（<strong class="ui">“工作区设置”</strong>）打开设置。左侧有五个区域：<strong class="ui">“外观”</strong>、<strong class="ui">“测量”</strong>、<strong class="ui">“工作平面”</strong>、<strong class="ui">“形状默认值”</strong> 和 <strong class="ui">“历史记录”</strong>。改动立即生效。底部的 <strong class="ui">“设为默认”</strong> 把当前设置保存为默认值，让新设计从这些设置开始；右上角的 <strong class="ui">“关闭设置”</strong> 关闭窗口。本节逐项介绍这些设置。</p>
+<p>功能区中的齿轮（<strong class="ui">“工作区设置”</strong>）打开设置。左侧有五个区域：<strong class="ui">“外观”</strong>、<strong class="ui">“测量”</strong>、<strong class="ui">“工作平面”</strong>、<strong class="ui">“形状默认值”</strong> 和 <strong class="ui">“历史记录”</strong>。改动立即生效。底部的 <strong class="ui">“应用更改”</strong> 把当前设置保存为默认值，让新设计从这些设置开始；右上角的 <strong class="ui">“关闭设置”</strong> 关闭窗口。本节逐项介绍这些设置。</p>
 <h4 id="view-and-workplane--section-8">外观：主题、工具栏与视图立方体</h4>
 <p><strong class="ui">“主题”</strong> 设定整个程序的配色：<strong class="ui">“跟随系统”</strong> 跟随电脑，其余为 <strong class="ui">“浅色”</strong>、<strong class="ui">“深色”</strong> 和 <strong class="ui">“石墨”</strong>。也可以在编辑器右上角更改。</p>
 <p><strong class="ui">“工具栏大小”</strong> 让顶部功能区的按钮、其形状菜单、左侧相机控制和右侧属性面板变小或变大：<strong class="ui">“小”</strong>、<strong class="ui">“中”</strong>（一直以来的样子）或 <strong class="ui">“大”</strong>。小尺寸在笔记本电脑上给工作平面留出更多空间；大尺寸在大屏幕上或用手点击时更容易命中。使用大按钮时，如果窗口太窄，功能区的各组会排到第二行。尺寸保存在这个浏览器中，对所有设计生效。</p>
@@ -305,14 +305,14 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <h4 id="view-and-workplane--section-16">测量：单位、比例与吸附步距</h4>
 <p>在 <strong class="ui">“测量”</strong> 下，你可以设置 <strong class="ui">“单位”</strong>，即测量显示所用的单位（<strong class="ui">“比例”</strong>：公制为毫米、厘米或米，英制为英寸或英尺）、数字显示的小数位数（<strong class="ui">“精度”</strong>）、移动和调整尺寸时吸附的 <strong class="ui">“吸附网格”</strong>，以及 <strong class="ui">“自定义吸附网格”</strong> 下自己的吸附步距。</p>
 <p>在设置的 <strong class="ui">“测量”</strong> 下设置 <strong class="ui">“单位”</strong>。使用 <strong class="ui">“英制”</strong> 时，PrintCaddy 会把所有测量显示为英寸——形状上、属性面板中、卷尺和标尺上都是如此。吸附网格随后提供从 1/64 到 1 英寸的步距，平台的网格也按英寸绘制（1/8 到 1 英寸，默认 1/4 英寸），每个整英寸处有一条更粗的线。在 <strong class="ui">“英寸显示方式”</strong> 下，你可以选择英寸显示为像 Tinkercad 那样的分数（1 5/8，四舍五入到 1/64 英寸），还是显示为小数（1.625），小数位数由 <strong class="ui">“精度”</strong> 设定。两种写法都能输入，包括“1 5/8”。在毫米和英寸之间快速切换的方法是属性窗口底部 <strong class="ui">“吸附网格”</strong> 旁的小开关 <strong>mm | in</strong>：它会像设置一样改变单位、平台的网格和吸附步距，且只作用于当前设计。</p>
-<p>在同一处的 <strong class="ui">“自定义吸附网格”</strong> 下，可以添加自己的吸附步距：一个名称和一个以毫米为单位的大小，例如用“Pin pitch 2.54 mm”表示 DIP 芯片、排针和洞洞板孔的间距，或用 19.05 mm 的“MX Key Unit”表示键盘按键的间距。吸附步距菜单随后会提供该尺寸的整份、一半和四分之一（1 ×、½ × 和 ¼ ×），因此形状可以按一个间距、半个间距或四分之一个间距移动。如果你只想要该尺寸本身，取消勾选旁边的 <strong class="ui">“同时提供半格和四分之一格”</strong>；菜单就只剩这一个步距。自定义步距随设计保存，也会随 <strong class="ui">“设为默认”</strong> 一起保存。</p>
+<p>在同一处的 <strong class="ui">“自定义吸附网格”</strong> 下，可以添加自己的吸附步距：一个名称和一个以毫米为单位的大小，例如用“Pin pitch 2.54 mm”表示 DIP 芯片、排针和洞洞板孔的间距，或用 19.05 mm 的“MX Key Unit”表示键盘按键的间距。吸附步距菜单随后会提供该尺寸的整份、一半和四分之一（1 ×、½ × 和 ¼ ×），因此形状可以按一个间距、半个间距或四分之一个间距移动。如果你只想要该尺寸本身，取消勾选旁边的 <strong class="ui">“同时提供半格和四分之一格”</strong>；菜单就只剩这一个步距。自定义步距随设计保存，也会随 <strong class="ui">“应用更改”</strong> 一起保存。</p>
 <h4 id="view-and-workplane--section-17">工作平面：平台与打印机</h4>
 <p><strong class="ui">“打印机”</strong> 把工作平面调整为打印机的打印床大小，并标出超出边界的实体，见<a href="#chapter-printing">打印</a>。<strong class="ui">“平台标签”</strong> 在平台上写设计的名称，选择打印机后还会写上打印机名称和成型体积。</p>
 <p><strong class="ui">“工作平面尺寸”</strong> 给平台设定自定义尺寸，用 <strong class="ui">“宽度”</strong> 和 <strong class="ui">“长度”</strong>，单位为毫米或你选择的单位。网格始终穿过原点，所以无论平台多大，较粗的线都位于坐标轴上。</p>
 <h4 id="view-and-workplane--section-18">工作平面：网格</h4>
 <p><strong class="ui">“显示网格”</strong> 显示或隐藏平台上的网格。<strong class="ui">“网格块大小”</strong> 设定网格线的间距，<strong class="ui">“加深网格线间隔”</strong> 设定较深的线每隔 5 个还是 10 个网格步距出现；<strong class="ui">“加深线颜色”</strong> 给这条线单独的颜色，中心十字和平台边框也会采用；<strong class="ui">“网格颜色”</strong> 是普通网格线的颜色。</p>
 <p>放大时网格的每条线都会变宽，与 Tinkercad 相同，缩小时也保持可见。如果觉得太粗，关闭 <strong class="ui">“缩放时网格线变粗”</strong>，线条在任何缩放下都保持一个像素宽，与草图中一样。</p>
-<p>如果网格消失了，比如因为颜色被设成了与平台相同，<strong class="ui">“工作平面”</strong> 区域末尾的 <strong class="ui">“重置网格”</strong> 会把它的可见性、颜色、间距和线宽恢复为标准值，这里的设置以及用 <strong class="ui">“设为默认”</strong> 保存的默认值都会恢复。</p>
+<p>如果网格消失了，比如因为颜色被设成了与平台相同，<strong class="ui">“工作平面”</strong> 区域末尾的 <strong class="ui">“重置网格”</strong> 会把它的可见性、颜色、间距和线宽恢复为标准值，这里的设置以及用 <strong class="ui">“应用更改”</strong> 保存的默认值都会恢复。</p>
 <h4 id="view-and-workplane--section-19">形状默认值</h4>
 <p>在 <strong class="ui">“形状默认值”</strong> 下，用 <strong class="ui">“形状”</strong> 选择一种形状，并设定添加它时的初始状态：宽度、长度和高度。<strong class="ui">“使用应用默认值”</strong> 把该形状恢复为程序的初始值。有各自设置的形状会在 <strong class="ui">“形状详情”</strong> 下显示这些设置。这些值只作用于新形状，不作用于已经在平台上的形状。<strong class="ui">“自定义尺寸限制”</strong> 为控制柄和属性可以把该形状做到多大设定你自己的上限；留空则保留通常的限制。</p>
 <h4 id="view-and-workplane--section-20">保存的历史记录</h4>

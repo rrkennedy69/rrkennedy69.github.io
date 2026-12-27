@@ -492,10 +492,9 @@
       var navBtn = document.createElement("button");
       navBtn.type = "button";
       navBtn.dataset.pcHeaderNav = "1";
-      navBtn.textContent = "Header tools";
+      navBtn.innerHTML = "<i class=\"pc-nav-ico\" aria-hidden=\"true\"></i><span>Header tools</span>";
       navBtn.addEventListener("click", function (e) {
         e.preventDefault();
-        e.stopPropagation();
         headerPage = true;
         modal.dataset.pcHeaderPage = "1";
         Array.prototype.forEach.call(nav.querySelectorAll("button"), function (b) {
@@ -505,7 +504,7 @@
         });
         renderHeaderPicker();
       });
-      nav.appendChild(navBtn);
+      (nav.querySelector('[data-pc-nav-slot="header"]') || nav).appendChild(navBtn);
       nav.addEventListener("click", function (e) {
         var btn = e.target.closest && e.target.closest("button");
         if (btn && !btn.dataset.pcHeaderNav) { headerPage = false; delete modal.dataset.pcHeaderPage; }
@@ -763,7 +762,7 @@
     if (more) { more.hidden = true; more.dataset.pcOverflow = "0"; }
     items.sort(function (a, b) { return (parseInt(a.style.order, 10) || 0) - (parseInt(b.style.order, 10) || 0); });
     function past() {
-      var limit = mode.getBoundingClientRect().right - 18;
+      var limit = mode.getBoundingClientRect().right - 12;
       var over = items.filter(function (b) { return b.dataset.pcOverflow !== "1" && b.getBoundingClientRect().right > limit; });
       if (more && !more.hidden && more.getBoundingClientRect().right > limit) over.push(more);
       return over;
@@ -886,8 +885,8 @@
         "html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon.active,html[data-pc-ribbon] .toolbar-mode-content .shape-menu-trigger.active{color:inherit}",
         "html[data-pc-ribbon] .toolbar-mode-content svg,html[data-pc-ribbon] .toolbar-mode-content img{width:18px !important;height:18px !important;flex:none}",
         "html[data-pc-ribbon] .toolbar-mode-content .toolbar-short-label{display:inline !important;margin:0 !important;max-width:none !important;width:auto !important;font-size:12.5px !important;font-weight:600 !important;line-height:1 !important;white-space:nowrap !important;text-align:left !important;color:inherit !important}",
-        "html[data-pc-ribbon] .toolbar-mode-content [data-pc-key='visibility-options'] .toolbar-short-label{display:none !important}",
-        "html[data-pc-ribbon] .toolbar-mode-content [data-pc-key='visibility-options']{padding-inline:4px !important}",
+        
+        
         "html[data-pc-ribbon] .pc-ribbon-split{margin-left:6px !important}",
         "html[data-pc-ribbon] .shape-menu-dropdown{position:fixed !important;z-index:80 !important}",
         "html[data-pc-shape-quiet] .shape-menu-dropdown{visibility:hidden !important}",

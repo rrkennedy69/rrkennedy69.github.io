@@ -130,8 +130,9 @@
           var local = (id && locals.filter(function (d) { return d.id === id; })[0]) ||
             locals.filter(function (d) { return safe(d.name) === baseName(f) && (!id || (cr && d.createdAt === cr)); })[0] || null;
           if (!local && ro && ro.onlyExisting) { res.skipped++; return; }
-          if (local && root.PrintCADSyncGuard && root.PrintCADSyncGuard.blockRemoteOverwrite && root.PrintCADSyncGuard.blockRemoteOverwrite(local.id)) { res.skipped++; return; }
-          if (local && (local.updatedAt || 0) >= lastMod(f)) {
+          var force = !!(ro && ro.force); // the person chose the Drive copy, even over a newer one here
+          if (local && !force && root.PrintCADSyncGuard && root.PrintCADSyncGuard.blockRemoteOverwrite && root.PrintCADSyncGuard.blockRemoteOverwrite(local.id)) { res.skipped++; return; }
+          if (local && !force && (local.updatedAt || 0) >= lastMod(f)) {
             if ((local.updatedAt || 0) === lastMod(f)) { res.skipped++; return; }
             if (root.PrintCADSyncGuard && root.PrintCADSyncGuard.refuseUpload && root.PrintCADSyncGuard.refuseUpload({ id: local.id, remoteTime: lastMod(f), remoteHash: props(f).contentHash || '' })) { res.skipped++; return; }
             return app.designBytes(local.id).then(function (b) { if (!b) return;
@@ -141,7 +142,7 @@
             var thumb = thumbsOf(f, allFiles || files)[0];
             return (thumb ? drive.load(thumb.id, 'arraybuffer').catch(function () { return null; }) : Promise.resolve(null)).then(function (tb) {
               var useId = id || (local && local.id) || null;
-              return app.upsertDesign({ id: useId, bytes: new Uint8Array(buf), updatedAt: lastMod(f), thumbnail: tb ? new Uint8Array(tb) : null,
+              return app.upsertDesign({ id: useId, bytes: new Uint8Array(buf), updatedAt: lastMod(f), thumbnail: tb ? new Uint8Array(tb) : null, force: force,
                 replaceIds: local && local.id !== useId ? [local.id] : [] });
             }).then(function (r) {
               if (!r || r.status === 'skipped') { res.skipped++; return; }

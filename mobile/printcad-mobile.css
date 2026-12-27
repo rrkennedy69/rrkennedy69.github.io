@@ -82,7 +82,7 @@ html.printcad-tablet .secondary-toolbar { top: var(--pct-top) !important; }
 html.printcad-tablet .editor-body { top: calc(var(--editor-toolbar-height) + var(--pct-top)) !important; }
 html.printcad-tablet .secondary-toolbar, html.printcad-tablet .toolbar-title-row { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; opacity: 1 !important; -webkit-font-smoothing: antialiased; transform: none !important; }
 html.printcad-tablet body[data-printcad-view="editor"] { padding-top: 0; }
-html.printcad-tablet body[data-printcad-view="editor"]::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: var(--pct-top); background: var(--toolbar-bg, #faf7f3); z-index: 19; }
+html.printcad-tablet body[data-printcad-view="editor"]::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: var(--pct-top); background: var(--neu-bg, #faf7f3); z-index: 19; }
 
 /* Short phone screens (browser bars showing): the app turns the view controls into a two-column grid when the
    work area is under 600 px tall. On phones they stay one swipeable row along the bottom. */
