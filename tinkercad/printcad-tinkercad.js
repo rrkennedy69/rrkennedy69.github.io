@@ -19,9 +19,9 @@
     });
   }
   function converter() {
-    if (window.convertTinkercadToLayerling) return Promise.resolve(window.convertTinkercadToLayerling);
+    if (window.convertTinkercadToPrintCaddy) return Promise.resolve(window.convertTinkercadToPrintCaddy);
     return loadScript(BASE + "browser-assemblies.js").then(function () { return loadScript(BASE + "browser-convert.js"); })
-      .then(function () { return window.convertTinkercadToLayerling; });
+      .then(function () { return window.convertTinkercadToPrintCaddy; });
   }
 
   /* ---- tiny zip read/write (stored output) so a bookmark .lyl can be ungrouped here ---- */

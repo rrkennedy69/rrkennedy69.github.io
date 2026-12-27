@@ -101,5 +101,5 @@
       features:doc.features.filter(f => objects.has(f.outputObjectId)),
       groups:doc.groups.filter(g => ids.has(g.nodeId))};
   }
-  root.layerlingAssemblies = {plan, project, combine, assess, readerLimits, defaults};
+  root.printcaddyAssemblies = {plan, project, combine, assess, readerLimits, defaults};
 })(globalThis);

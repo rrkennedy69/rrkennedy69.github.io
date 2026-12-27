@@ -24,7 +24,7 @@
 
   function fileName(name, ext) {
     var n = String(name || "").trim().replace(/[<>:"/\\|?*\u0000-\u001f]/g, "-").replace(/\s+/g, " ").replace(/[. ]+$/g, "").slice(0, 120);
-    return (n || "layerling design") + "." + ext;
+    return (n || "PrintCaddy design") + "." + ext;
   }
 
   function meshInput(mesh) {
@@ -347,7 +347,7 @@
     if (span) span.textContent = "Flat pattern";
   }
   function watch() {
-    document.querySelectorAll('[data-layerling-tool="flatPattern"]').forEach(tune);
+    document.querySelectorAll('[data-printcaddy-tool="flatPattern"]').forEach(tune);
   }
   if (document.body) watch();
   new MutationObserver(watch).observe(document.documentElement, { childList: true, subtree: true });

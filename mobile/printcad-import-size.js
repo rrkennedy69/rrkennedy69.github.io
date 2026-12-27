@@ -20,7 +20,7 @@
     var h = document.createElement("strong"); h.textContent = "Large model: " + fmt(total) + " triangles" + (counts.length > 1 ? " in " + counts.length + " objects" : ""); box.appendChild(h);
     msgs.forEach(function (m) { var p = document.createElement("p"); p.textContent = m; box.appendChild(p); });
     var row = document.createElement("div"); row.className = "pcis-row";
-    if (settings) { var s = document.createElement("button"); s.type = "button"; s.textContent = "Open Settings"; s.onclick = function () { window.dispatchEvent(new Event("layerling:open-workspace-settings")); box.remove(); }; row.appendChild(s); }
+    if (settings) { var s = document.createElement("button"); s.type = "button"; s.textContent = "Open Settings"; s.onclick = function () { window.dispatchEvent(new Event("printcaddy:open-workspace-settings")); box.remove(); }; row.appendChild(s); }
     var ok = document.createElement("button"); ok.type = "button"; ok.textContent = "OK"; ok.onclick = function () { box.remove(); }; row.appendChild(ok);
     box.appendChild(row); document.body.appendChild(box);
   }

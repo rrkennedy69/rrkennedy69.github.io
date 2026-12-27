@@ -1033,7 +1033,7 @@ html[data-theme="dark"]:where(:is([data-palette="ios"], [data-palette="night"]))
   background: #e5e5ea;
 }
 
-:where(html[data-theme="dark"]:is([data-palette="ios"], [data-palette="night"])) .layerling-editor {
+:where(html[data-theme="dark"]:is([data-palette="ios"], [data-palette="night"])) .printcaddy-editor {
   background: var(--background);
 }
 
@@ -4775,7 +4775,7 @@ html[data-theme="dark"]:where(:is([data-palette="ios"], [data-palette="night"]))
 
 html[data-theme="dark"]:where(:is([data-palette="ios"], [data-palette="night"])) body,
 html[data-theme="dark"]:where(:is([data-palette="ios"], [data-palette="night"])) .dashboard-shell,
-html[data-theme="dark"]:where(:is([data-palette="ios"], [data-palette="night"])) .layerling-editor,
+html[data-theme="dark"]:where(:is([data-palette="ios"], [data-palette="night"])) .printcaddy-editor,
 html[data-theme="dark"]:where(:is([data-palette="ios"], [data-palette="night"])) .editor-body,
 html[data-theme="dark"]:where(:is([data-palette="ios"], [data-palette="night"])) .workplane-stage {
   color: var(--foreground);
