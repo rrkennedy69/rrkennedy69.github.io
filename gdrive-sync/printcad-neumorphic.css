@@ -1254,3 +1254,6 @@ html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs:not(#_) .pc-ribbon-pin-more:
 .shape-state-card:not(#_) > :is(.solid-choice, .hole-choice) > :is(.large-solid-swatch, .large-hole-swatch) { display: none !important; }
 .shape-state-card:not(#_) > :is(.solid-choice, .hole-choice) > span:last-child { display: block; margin: 0 !important; padding: 0 !important; line-height: 1.25; text-align: center; }
 .shape-state-card:not(#_) > :is(.solid-choice, .hole-choice) .key-hint { display: block; margin: 0 !important; }
+
+/* An open menu of the title row (theme, language) lies over the tool rows below, which are a layer higher. */
+html .secondary-toolbar .toolbar-title-row:not(#_):has(.theme-dropdown-menu) { z-index: 30 !important; overflow: visible !important; }
