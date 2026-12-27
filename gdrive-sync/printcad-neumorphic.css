@@ -1322,7 +1322,7 @@ html.printcad-phone body[data-printcad-view="start"] .pc-build-label { white-spa
 /* The tabs of an upright phone, up to the widest: "More" keeps clear of the arrow and gives way before it touches it. */
 @media (max-width: 600px) {
   html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs:not(#_):not(#_) { padding: 0 6px !important; gap: 4px !important; }
-  html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs:not(#_):not(#_) .pc-ribbon-tab { flex: 1 1 auto; min-width: 0 !important; padding: 0 5px !important; font-size: 12.5px !important; }
+  html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs:not(#_):not(#_) .pc-ribbon-tab { flex: 1 1 auto; min-width: 0 !important; padding: 0 5px !important; font-size: 12px !important; line-height: 1 !important; }
   html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs:not(#_):not(#_) .pc-ribbon-pins { flex: 0 1 auto; min-width: 0; gap: 4px; }
   html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs:not(#_):not(#_) .pc-ribbon-pin-split { margin: 0 1px !important; }
   html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs:not(#_):not(#_) .pc-ribbon-pin-more:not(#_):not(#_) { flex: 0 1 56px; width: 56px; min-width: 42px; }
