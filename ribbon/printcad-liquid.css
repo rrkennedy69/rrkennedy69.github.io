@@ -1,0 +1,46 @@
+/* Menus of liquid glass (printcad-liquid.js draws the shape). */
+:root { --lg-tint: rgba(244, 247, 254, 0.5); --lg-tint-2: rgba(226, 233, 248, 0.4); --lg-pill: rgba(255, 255, 255, 0.46); --lg-pill-hover: rgba(255, 255, 255, 0.78); --lg-pill-edge: rgba(255, 255, 255, 0.75);
+  --lg-text: #1f2735; --lg-soft: #46506380; --lg-shadow: rgba(30, 42, 74, 0.3); --lg-rim-a: rgba(255, 255, 255, 1); --lg-rim-b: rgba(255, 255, 255, 0.35); --lg-rim-c: rgba(255, 255, 255, 0.9); --lg-lens: rgba(255, 255, 255, 0.34); --lg-bright: 1.04; }
+html[data-theme="dark"] { --lg-tint: rgba(30, 35, 46, 0.5); --lg-tint-2: rgba(14, 17, 24, 0.56); --lg-pill: rgba(255, 255, 255, 0.09); --lg-pill-hover: rgba(255, 255, 255, 0.2); --lg-pill-edge: rgba(255, 255, 255, 0.14);
+  --lg-text: #f1f4fa; --lg-shadow: rgba(0, 0, 0, 0.6); --lg-rim-a: rgba(255, 255, 255, 0.55); --lg-rim-b: rgba(255, 255, 255, 0.1); --lg-rim-c: rgba(255, 255, 255, 0.4); --lg-lens: rgba(255, 255, 255, 0.08); --lg-bright: 0.92; }
+.pc-liquid-glass, .pc-liquid-host { position: fixed; pointer-events: none; }
+.pc-liquid-glass > * { position: absolute; inset: 0; overflow: visible; }
+.pc-liquid-fill { background: linear-gradient(170deg, var(--lg-tint), var(--lg-tint-2)); -webkit-backdrop-filter: blur(18px) saturate(1.8) brightness(var(--lg-bright)); backdrop-filter: blur(18px) saturate(1.8) brightness(var(--lg-bright)); }
+.pc-liquid-shadow { opacity: 0; transition: opacity 220ms ease; }
+.pc-liquid-glass.settled:not(.closing) .pc-liquid-shadow { opacity: 1; }
+.pc-liquid-shadow path { fill: var(--lg-shadow); filter: blur(16px); transform: translateY(10px); }
+.pc-liquid-rim path { fill: none; }
+.pc-liquid-rim .edge { stroke-width: 1.4; }
+.pc-liquid-rim .lens { stroke: var(--lg-lens); stroke-width: 14; filter: blur(3px); }
+.pc-liquid-rim .a { stop-color: var(--lg-rim-a); } .pc-liquid-rim .b { stop-color: var(--lg-rim-b); } .pc-liquid-rim .c { stop-color: var(--lg-rim-c); }
+.pc-liquid-label { box-sizing: border-box; color: var(--lg-text) !important; }
+button[data-pc-liquid-trigger]:not(#_) { opacity: 0 !important; }
+
+/* The menu itself: only its contents, on the glass. */
+[data-pc-liquid]:not(#_):not(#_) { background: transparent !important; border-color: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; color: var(--lg-text) !important; border-radius: 26px !important; }
+[data-pc-liquid-opening]:not(#_) { animation: pc-liquid-in 300ms 110ms cubic-bezier(0.2, 0.7, 0.3, 1) both !important; }
+@keyframes pc-liquid-in { from { opacity: 0; } to { opacity: 1; } }
+[data-pc-liquid]:not(#_):not(#_) :is(.shape-menu-title, .shape-menu-subtitle, .shape-menu-list, .shape-menu-body, .my-shapes-section, .my-shapes, .my-shapes-header) { background: transparent !important; border-color: rgba(128, 140, 165, 0.22) !important; color: var(--lg-text) !important; }
+[data-pc-liquid]:not(#_):not(#_) :is(button, .shape-menu-item, a[role="menuitem"]):not(:disabled) { color: var(--lg-text) !important; }
+[data-pc-liquid]:not(#_):not(#_) :is(button, .shape-menu-item) { background: var(--lg-pill) !important; border: 0 !important; border-radius: 16px !important; box-shadow: inset 0 0.5px 0 var(--lg-pill-edge), inset 0 0 0 0.5px var(--lg-pill-edge) !important; transition: background 140ms ease, transform 140ms ease; }
+[data-pc-liquid]:not(#_):not(#_) :is(button, .shape-menu-item):is([aria-pressed="true"], [aria-checked="true"], .active, .selected) { background: var(--lg-pill-hover) !important; }
+@media (hover: hover) { [data-pc-liquid]:not(#_):not(#_) :is(button, .shape-menu-item):not(:disabled):hover { background: var(--lg-pill-hover) !important; } }
+[data-pc-liquid]:not(#_):not(#_) :is(button, .shape-menu-item):not(:disabled):active { background: var(--lg-pill-hover) !important; transform: scale(0.97); }
+[data-pc-liquid]:not(#_) .my-shapes-hint, [data-pc-liquid]:not(#_) p { color: var(--lg-text) !important; opacity: 0.8; }
+
+/* Lists of commands: rows a finger can hit. */
+:is(.theme-dropdown-menu, .pc-ribbon-more-menu, .snap-menu)[data-pc-liquid]:not(#_):not(#_) { padding: 5px !important; display: grid !important; gap: 5px !important; scrollbar-width: none; }
+:is(.theme-dropdown-menu, .pc-ribbon-more-menu, .snap-menu)[data-pc-liquid]:not(#_):not(#_) button { min-height: 38px !important; padding: 0 14px !important; border-radius: 19px !important; }
+.theme-dropdown-menu[data-pc-liquid]:not(#_):not(#_) { margin-top: 7px !important; }
+
+/* The Add shape panel under its button. */
+.shape-menu-dropdown[data-pc-liquid-dock]:not(.sketch-shape-menu-dropdown) { top: var(--pc-liquid-top); left: var(--pc-liquid-left); max-height: min(660px, var(--pc-liquid-height)); display: flex; flex-direction: column; }
+.shape-menu-dropdown[data-pc-liquid-dock]:not(.sketch-shape-menu-dropdown) .shape-menu-body { flex: 1 1 auto; min-height: 0; max-height: none; }
+html .visibility-dropdown[data-pc-liquid-dock]:not(#_):not(#_) { position: fixed !important; top: var(--pc-liquid-top) !important; left: var(--pc-liquid-left) !important; right: auto !important; bottom: auto !important; max-height: var(--pc-liquid-height); overflow-y: auto; }
+/* The note about the last step is not left lying on the panel. */
+html:has(.shape-menu-dropdown[data-pc-liquid]) .editor-status:not(#_) { visibility: hidden; }
+/* A blurred bar would be all that the glass inside it can see. */
+.secondary-toolbar:has([data-pc-liquid], .pc-liquid-glass), .toolbar-title-row:has(.pc-liquid-glass) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html .secondary-toolbar .toolbar-title-row:not(#_):has(.pc-liquid-glass) { z-index: 30 !important; overflow: visible !important; }
+
+@media (prefers-reduced-transparency: reduce) { :root { --lg-tint: rgb(244, 247, 254); --lg-tint-2: rgb(236, 241, 251); } html[data-theme="dark"] { --lg-tint: rgb(30, 35, 46); --lg-tint-2: rgb(22, 26, 34); } }
