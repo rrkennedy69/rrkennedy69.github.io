@@ -385,16 +385,16 @@
       if (!status || !drive) return;
       var home = !!w.closest(".dashboard-topbar");
       var tip = on ? (headerStatus[st] || statusText[st] || "Drive on") : (rc ? "Reconnect Google Drive" : "Sign in to Google Drive");
+      // The button itself tells the state: green when everything is on Drive, red after an error, plain otherwise.
+      status.hidden = true;
+      drive.setAttribute("data-sync", !on ? "" : st === "error" ? "error" : st === "saved" || st === "signed-in" ? "ok" : "");
       if (home) {
-        status.hidden = true;
         if (!drive.querySelector(".pc-drive-ico")) drive.innerHTML = DRIVE_ICON;
         drive.classList.toggle("is-on", !!on);
         drive.classList.toggle("is-syncing", st === "saving" || st === "pending" || st === "connecting");
       } else {
-        status.hidden = !on;
-        status.textContent = on ? (headerStatus[st] || statusText[st] || "Drive on") : "";
-        if (drive.querySelector("svg")) drive.textContent = "";
-        drive.textContent = on ? "Sync" : (rc ? "Reconnect" : "Sign in");
+        var word = on ? "Sync" : (rc ? "Reconnect" : "Sign in");
+        if (drive.textContent !== word || drive.querySelector("svg")) drive.textContent = word;
         drive.classList.remove("is-on", "is-syncing");
       }
       drive.title = tip;
