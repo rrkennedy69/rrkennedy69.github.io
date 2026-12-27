@@ -9,11 +9,11 @@
   ];
   var PINNED = ["import", "export", "exportPlates", "attachments", "flatPattern", "dimDrawing", "slice", "layers", "bambu", "note"];
   var LISTS = {
-    home: ["home-dash", "paste", "copy", "duplicate", "|", "history", "|", "outliner", "toggle-hidden", "visibility-options", "|", "group", "bundle", "ungroup", "|", "command-search", "guide", "shortcuts", "interactive-help", "ai"],
+    home: ["home-dash", "paste", "copy", "duplicate", "|", "send-to-graveyard", "graveyard", "|", "history", "|", "outliner", "toggle-hidden", "visibility-options", "|", "group", "bundle", "ungroup", "|", "command-search", "guide", "shortcuts", "interactive-help", "ai"],
     create: ["add-shape", "|", "shape:Box", "shape:Rounded Box", "shape:Cylinder", "shape:Sphere", "shape:Cone", "shape:Torus", "|", "sketch-mode", "loftSketches", "|", "shape:Counterbore", "shape:Countersink", "shape:Thread", "shape:Spring", "|", "shape:Text", "shape:Name tag", "shape:Icon tag", "shape:QR code"],
     modify: ["mirror", "pivot", "array", "holePattern", "|", "faceTool", "split", "flexi", "cookieCutter", "|", "chamfer", "fillet", "|", "hollow", "offset", "deleteFace", "|", "simplify", "surfaceTexture"],
     arrange: ["align", "snap", "drop", "layFlat", "mateFaces", "center", "|", "group", "bundle", "ungroup", "|", "intersect", "cutOut", "hull", "intersect-preview"],
-    view: ["outliner", "toggle-hidden", "visibility-options", "|", "collision", "gravity", "add-plate", "|", "fullscreen", "|", "settings"]
+    view: ["outliner", "toggle-hidden", "visibility-options", "|", "send-to-graveyard", "graveyard", "|", "collision", "gravity", "add-plate", "|", "fullscreen", "|", "settings"]
   };
   var NAMES = {
     "home-dash": "Dashboard",
@@ -21,6 +21,8 @@
     outliner: "Object list",
     "toggle-hidden": "Hide selected",
     "visibility-options": "",
+    "send-to-graveyard": "Send to Graveyard",
+    graveyard: "Graveyard",
     "command-search": "Search",
     guide: "Guide",
     shortcuts: "Shortcuts",
