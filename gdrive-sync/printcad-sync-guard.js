@@ -279,6 +279,7 @@
     if (barEl && barEl.isConnected) return barEl;
     barEl = document.getElementById('pc-activity');
     if (barEl) return barEl;
+    if (!document.body) return null; // Loaded in <head>: DOMContentLoaded adds the bar.
     barEl = document.createElement('div');
     barEl.id = 'pc-activity';
     barEl.className = 'pc-activity';

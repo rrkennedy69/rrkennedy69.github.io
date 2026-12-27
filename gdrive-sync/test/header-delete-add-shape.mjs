@@ -30,7 +30,6 @@ async function editor(viewport, theme) {
   const errors = [];
   page.on('pageerror', (e) => {
     const text = String(e);
-    if (text.includes('Minified React error #418') || text.includes('window is not defined')) return;
     errors.push(text);
   });
   page._errors = errors;
@@ -103,7 +102,7 @@ check('header stays on one line with room before Drive', !desk.wrapped && desk.d
 check('project name stays usable', desk.nameClient + 1 >= desk.nameScroll && desk.nameWidth >= 120, JSON.stringify(desk));
 check('Delete and Add shape are gone from Home', !desk.home.some((t) => t === 'Delete' || t === 'Add shape'), desk.home.join(' | '));
 check('desktop canvas meets the footer', desk.canvas);
-check('home screen shows version 1.0.18', light._homeText.includes('Version 1.0.18'));
+check('home screen shows version 1.0.19', light._homeText.includes('Version 1.0.19'));
 
 await light.locator('[data-pc-history="add-shape"]').click();
 await light.waitForSelector('.shape-menu-dropdown, .shape-menu-item', { timeout: 4000 }).catch(() => {});
@@ -157,7 +156,7 @@ const versionFiles = await light.evaluate(async () => {
   const v = await fetch('/version.json', { cache: 'no-store' }).then((r) => r.json());
   return v;
 });
-check('version.json is 1.0.18', versionFiles.version === '1.0.18' && versionFiles.build === '202612262130-v1018', JSON.stringify(versionFiles));
+check('version.json is 1.0.19', versionFiles.version === '1.0.19' && versionFiles.build === '202612270000-v1019', JSON.stringify(versionFiles));
 
 await browser.close();
 console.log(process.exitCode ? 'failed' : 'all passed');
