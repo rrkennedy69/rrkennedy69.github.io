@@ -1271,3 +1271,47 @@ html[data-theme="dark"] :is(.color-grid, .bambu-color-grid, .workspace-color-pre
 
 /* The Shapes panel sits inside the toolbar: its pictures keep their own size, not that of the tool icons. */
 html[data-pc-ribbon] .toolbar-mode-content .shape-menu-item:not(#_) img { width: 48px !important; height: 48px !important; }
+
+/* ---------- Home: the start buttons in one row, the designs right under them ---------- */
+html[data-theme] body[data-printcad-view="start"] .dashboard-main .dashboard-actions-band:not(#_) {
+  display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 12px !important;
+  height: auto !important; margin: 0 0 18px !important; padding: 0 !important;
+  background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; overflow: visible !important;
+}
+html[data-theme] body[data-printcad-view="start"] .dashboard-main .dashboard-action-tile:not(#_) {
+  display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 10px !important;
+  width: auto !important; min-width: 0 !important; height: auto !important; min-height: 60px !important; margin: 0 !important; padding: 8px 12px !important;
+  border-radius: 16px !important; text-align: left !important;
+}
+html[data-theme] body[data-printcad-view="start"] .dashboard-main .dashboard-action-tile:not(#_)::after { content: none; }
+html[data-theme] body[data-printcad-view="start"] .dashboard-main .dashboard-action-tile:not(#_) > span:last-of-type { flex: 0 1 auto; min-width: 0; font-size: 15px !important; font-weight: 600 !important; line-height: 1.2 !important; }
+html[data-theme] body[data-printcad-view="start"] .dashboard-main .dashboard-action-icon:not(#_) { flex: none; }
+/* The picture of the latest design has no room in the row; the designs themselves are right below. */
+body[data-printcad-view="start"] .dashboard-main .dashboard-action-thumb { display: none !important; }
+@media (max-width: 900px) {
+  html[data-theme] body[data-printcad-view="start"] .dashboard-main .dashboard-actions-band:not(#_) { gap: 8px !important; }
+  html[data-theme] body[data-printcad-view="start"] .dashboard-main .dashboard-action-tile:not(#_) { flex-direction: column !important; justify-content: flex-start !important; gap: 5px !important; min-height: 78px !important; padding: 9px 6px !important; text-align: center !important; }
+  html[data-theme] body[data-printcad-view="start"] .dashboard-main .dashboard-action-tile:not(#_) > span:last-of-type { font-size: 13.5px !important; }
+}
+@media (max-width: 560px) {
+  html[data-theme] body[data-printcad-view="start"] .dashboard-main .dashboard-actions-band:not(#_) { gap: 5px !important; }
+  html[data-theme] body[data-printcad-view="start"] .dashboard-main .dashboard-action-tile:not(#_) { padding: 8px 2px !important; border-radius: 14px !important; }
+  html[data-theme] body[data-printcad-view="start"] .dashboard-main .dashboard-action-tile:not(#_) > span:last-of-type { font-size: 11px !important; letter-spacing: -0.01em; }
+}
+/* The heading of the designs shares its line with the buttons for them. */
+@media (min-width: 901px) {
+  body[data-printcad-view="start"] .design-tabs-top { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+  body[data-printcad-view="start"] .design-tabs-top .design-tabs-heading { flex: none; margin: 0 !important; }
+  body[data-printcad-view="start"] .design-tabs-top .design-tabs-header { flex: 1; margin: 0 !important; border: 0 !important; }
+}
+body[data-printcad-view="start"] .install-app-hint { margin-top: 22px; }
+/* A phone: the buttons for the designs in one row to swipe along, and short notices, so that the first design is in sight. */
+@media (max-width: 560px) {
+  html[data-theme] body[data-printcad-view="start"] .design-tabs-header .dashboard-controls:not(#_) { display: flex !important; flex-wrap: nowrap !important; justify-content: flex-start !important; width: auto !important; max-width: 100%; gap: 8px !important; margin: 0 -4px !important; padding: 4px 4px 8px !important; overflow-x: auto; scrollbar-width: none; }
+  .design-tabs-header .dashboard-controls::-webkit-scrollbar { display: none; }
+  .design-tabs-header .dashboard-controls > * { flex: none !important; }
+  body[data-printcad-view="start"] .design-tabs-header { display: block !important; min-width: 0; margin-bottom: 8px !important; padding-bottom: 0 !important; }
+  html[data-theme] body[data-printcad-view="start"] .design-tabs-heading:not(#_) { margin: 0 0 4px !important; font-size: 24px !important; }
+  html[data-theme] body[data-printcad-view="start"] .browser-backup-note:not(#_) { gap: 8px !important; margin: 0 0 10px !important; padding: 8px 10px !important; font-size: 12px !important; line-height: 1.3 !important; }
+  body[data-printcad-view="start"] details:not([open]) .dashboard-welcome-summary-hint { display: none !important; }
+}
