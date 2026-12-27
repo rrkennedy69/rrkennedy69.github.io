@@ -1335,3 +1335,130 @@ html.printcad-phone body[data-printcad-view="start"] .pc-build-label { white-spa
 @media (max-width: 345px) {
   html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs:not(#_):not(#_) .pc-ribbon-tab { padding: 0 2px !important; font-size: 11px !important; }
 }
+
+/* ==== Soft molded look (1.0.31) ====
+   Page, bars, cards and buttons are one neutral surface; light falls from the upper left. A button stands out through
+   its shadow alone, fields are carved in, coral marks what is on. The highlight stays tight: neighbours are 4 to 6 px
+   apart, and a wide one would wash over the button before it. */
+html:not([data-theme="dark"]):not(#_) {
+  --neu-bg: #e2e4e2;
+  --neu-bg-2: #e2e4e2;
+  --neu-tray: #d6d9d6;
+  --neu-btn: linear-gradient(145deg, #eaecea 0%, #e3e5e3 50%, #dcdfdc 100%);
+  --neu-card: #e4e6e4;
+  --neu-text: #1d1f21;
+  --neu-muted: #55595a;
+  --neu-raise: 7px 9px 18px -2px rgba(104, 114, 108, 0.5), 2px 2px 4px rgba(104, 114, 108, 0.2), -4px -4px 9px rgba(255, 255, 255, 0.95), inset 1px 1px 1px rgba(255, 255, 255, 0.75);
+  --neu-raise-sm: 5px 6px 12px -2px rgba(104, 114, 108, 0.5), 1px 1px 3px rgba(104, 114, 108, 0.2), -3px -3px 6px rgba(255, 255, 255, 0.92), inset 1px 1px 1px rgba(255, 255, 255, 0.75);
+  --neu-raise-lg: 12px 16px 30px -4px rgba(104, 114, 108, 0.45), 3px 3px 6px rgba(104, 114, 108, 0.16), -8px -8px 18px rgba(255, 255, 255, 0.9), inset 1px 1px 1px rgba(255, 255, 255, 0.75);
+  --neu-press: inset 5px 6px 10px -1px rgba(92, 102, 96, 0.5), inset 1px 1px 3px rgba(92, 102, 96, 0.3), inset -4px -4px 8px rgba(255, 255, 255, 0.85), 1px 1px 1px rgba(255, 255, 255, 0.8);
+  --neu-press-bg: #d6d9d6;
+  --neu-tray-shadow: inset 4px 5px 9px -1px rgba(92, 102, 96, 0.45), inset -3px -3px 7px rgba(255, 255, 255, 0.8), 1px 1px 1px rgba(255, 255, 255, 0.8);
+}
+html[data-theme="dark"]:not(#_) {
+  --neu-bg: #24252d;
+  --neu-bg-2: #24252d;
+  --neu-tray: #1a1b21;
+  --neu-btn: linear-gradient(145deg, #2d2e37 0%, #26272f 50%, #202128 100%);
+  --neu-card: #26272f;
+  --neu-text: #f1f2f6;
+  --neu-muted: #a9abb8;
+  --neu-raise: 8px 10px 20px -2px rgba(4, 4, 9, 0.8), 2px 2px 5px rgba(4, 4, 9, 0.45), -4px -4px 9px rgba(118, 122, 148, 0.17), inset 1px 1px 1px rgba(255, 255, 255, 0.08);
+  --neu-raise-sm: 5px 7px 13px -2px rgba(4, 4, 9, 0.75), 1px 1px 3px rgba(4, 4, 9, 0.45), -2px -2px 6px rgba(118, 122, 148, 0.16), inset 1px 1px 1px rgba(255, 255, 255, 0.08);
+  --neu-raise-lg: 14px 18px 34px -4px rgba(4, 4, 9, 0.75), 3px 3px 7px rgba(4, 4, 9, 0.35), -8px -8px 20px rgba(118, 122, 148, 0.13), inset 1px 1px 1px rgba(255, 255, 255, 0.07);
+  --neu-press: inset 5px 7px 12px -1px rgba(4, 4, 9, 0.85), inset 1px 1px 3px rgba(4, 4, 9, 0.6), inset -3px -3px 7px rgba(118, 122, 148, 0.13), 1px 1px 1px rgba(255, 255, 255, 0.06);
+  --neu-press-bg: #1a1b21;
+  --neu-tray-shadow: inset 4px 6px 11px -1px rgba(4, 4, 9, 0.8), inset -2px -2px 6px rgba(118, 122, 148, 0.11), 1px 1px 1px rgba(255, 255, 255, 0.06);
+}
+html:not(#_) {
+  --neu-coral: linear-gradient(145deg, #f0784f 0%, #dd5829 60%, #d14c1e 100%);
+  --neu-coral-in: inset 4px 5px 9px -1px rgba(120, 36, 8, 0.6), inset -2px -2px 5px rgba(255, 200, 170, 0.45), 1px 1px 1px rgba(255, 255, 255, 0.25);
+}
+/* The start page and Settings bring their own page colours. */
+html:not([data-theme="dark"]) :is(body[data-printcad-view="start"], .workspace-modal:not(.shortcuts-modal), .pc-start-settings):not(#_) {
+  --ios-bg: #e2e4e2; --ios-side: #e2e4e2; --ios-card: #e4e6e4; --ios-field: #d6d9d6; --ios-sep: #c9cdca; --ios-switch: #cfd3d0; --ios-accent: #c64a1c;
+}
+html[data-theme="dark"] :is(body[data-printcad-view="start"], .workspace-modal:not(.shortcuts-modal), .pc-start-settings):not(#_) {
+  --ios-bg: #24252d; --ios-side: #24252d; --ios-card: #26272f; --ios-field: #1a1b21; --ios-sep: #3a3b46; --ios-switch: #16171c; --ios-accent: #dd5829;
+}
+
+/* Round shapes. The tool row keeps a little corner: its names can take two lines. */
+html[data-pc-ribbon]:not(#_):not(#_) :is(.pc-ribbon-tab, .pc-ribbon-pin, .pc-ribbon-pin-more, .pc-ribbon-chevron, .pc-header-btn, .theme-switch-button),
+.camera-controls:not(#_):not(#_) button,
+.workspace-modal:not(#_):not(#_) :is(.workspace-settings-nav, .workspace-modal-footer) button,
+body[data-printcad-view="start"]:not(#_):not(#_) :is(.dashboard-topbar, .dashboard-section-header, .install-app-hint) button { border-radius: 999px !important; }
+html[data-pc-ribbon]:not(#_):not(#_) :is(.pc-header-history-btn, .toolbar-mode-content :is(.toolbar-icon, .action-icon-button, .shape-menu-trigger), .pc-ribbon-more, .pc-ribbon-extra) { border-radius: 18px !important; }
+.dashboard-action-tile:not(#_):not(#_) { border-radius: 24px !important; }
+
+/* What is chosen or switched on is pressed in, the way Solid is next to Hole. */
+html[data-pc-ribbon] .pc-ribbon-tabs:not(#_):not(#_) .pc-ribbon-tab[aria-selected="true"],
+html[data-pc-ribbon] .toolbar-mode-content:not(#_):not(#_) :is(.toolbar-icon, .shape-menu-trigger, .action-icon-button):is(.active, [aria-pressed="true"]),
+.camera-controls:not(#_):not(#_) button:is(.active, [aria-pressed="true"]),
+html[data-theme] .workspace-modal:not([data-pc-sync-page="1"]):not(#_):not(#_) .workspace-settings-nav button:is(.active, [aria-current="page"]),
+html[data-theme] .workspace-modal[data-pc-sync-page="1"]:not(#_):not(#_) .workspace-settings-nav [data-pc-sync-nav] { background: var(--neu-press-bg) !important; box-shadow: var(--neu-press) !important; color: var(--neu-text) !important; }
+html[data-theme] .workspace-modal:not(#_):not(#_) .workspace-settings-nav button .pc-sync-nav-value { color: inherit !important; }
+/* The one button that saves stays coral, raised, without a glow. */
+html[data-theme] .workspace-modal:not(#_):not(#_) .apply-changes-button { background: var(--neu-coral) !important; box-shadow: var(--neu-raise-sm) !important; }
+
+/* The left rail is a molded pill of the same surface; fields and the design name are carved in. */
+.camera-controls:not(#_) { background: var(--neu-bg) !important; box-shadow: var(--neu-raise) !important; border-radius: 24px !important; }
+html.printcad-phone .camera-controls:not(#_) { border-radius: 0 !important; }
+html[data-pc-ribbon] .toolbar-project-name:not(#_) { border-radius: 999px; background: var(--neu-tray); box-shadow: var(--neu-tray-shadow); }
+html[data-pc-ribbon] .toolbar-project-name:not(#_) :is(input, label, form, div) { border-color: transparent !important; }
+
+/* Start page: soft cards, carved search, bold heading. */
+body[data-printcad-view="start"]:not(#_),
+body[data-printcad-view="start"] :is(.dashboard-shell, .dashboard-topbar):not(#_) { background: var(--neu-bg) !important; }
+body[data-printcad-view="start"] .dashboard-topbar:not(#_) { border-bottom-color: transparent !important; }
+body[data-printcad-view="start"] :is(.dashboard-welcome, .install-app-hint, .whats-new, .project-card):not(#_) { border: 0 !important; border-radius: 26px !important; background: var(--neu-card) !important; box-shadow: var(--neu-raise-lg) !important; }
+body[data-printcad-view="start"] .project-empty:not(#_) { border: 0 !important; border-radius: 26px !important; background: var(--neu-tray) !important; box-shadow: var(--neu-tray-shadow) !important; }
+body[data-printcad-view="start"] :is(.dashboard-search, .dashboard-select, .dashboard-segmented):not(#_) { border: 0 !important; border-radius: 999px !important; background: var(--neu-tray) !important; box-shadow: var(--neu-tray-shadow) !important; }
+body[data-printcad-view="start"] .install-app-hint-icon:not(#_) { background: var(--neu-coral) !important; color: #fff !important; box-shadow: var(--neu-coral-in); }
+body[data-printcad-view="start"] .dashboard-section-header h1:not(#_) { font-weight: 750 !important; letter-spacing: -0.025em; }
+
+/* Settings: soft cards, carved drop-downs and switches. */
+html[data-theme] :is(.workspace-modal:not(.shortcuts-modal), .pc-start-settings):not(#_) select { border-radius: 999px !important; background-color: var(--neu-tray) !important; box-shadow: var(--neu-tray-shadow) !important; }
+:is(.workspace-modal:not(.shortcuts-modal), .pc-start-settings):not(#_) .workspace-toggle input[type="checkbox"] { box-shadow: var(--neu-tray-shadow); }
+:is(.workspace-modal:not(.shortcuts-modal), .pc-start-settings):not(#_) .workspace-toggle input[type="checkbox"]:checked { box-shadow: var(--neu-coral-in); }
+body[data-printcad-view="start"] .design-tabs-heading:not(#_) { font-weight: 750 !important; letter-spacing: -0.025em; }
+body[data-printcad-view="start"] .dashboard-welcome:not(#_) summary svg { color: var(--ios-accent) !important; }
+
+/* The small start page buttons share a class with the drop-down; they stand out, only the drop-down is carved. */
+body[data-printcad-view="start"] button.dashboard-select:not(#_):not(#_) { background: var(--neu-btn) !important; box-shadow: var(--neu-raise-sm) !important; }
+/* A design card is one card: the button filling it stays flat. */
+.project-card:not(#_):not(#_) .project-card-open { background: transparent !important; box-shadow: none !important; border-radius: 26px !important; }
+.project-card:not(#_):not(#_) .project-card-open:active { background: var(--neu-tray) !important; box-shadow: var(--neu-press) !important; }
+.project-card:not(#_) .project-preview { border: 0 !important; border-radius: 20px !important; overflow: hidden; box-shadow: var(--neu-tray-shadow); }
+body[data-printcad-view="start"] .project-card:not(#_) { padding: 6px !important; overflow: visible !important; }
+.project-card:not(#_) .project-card-title { font-weight: 700; }
+.project-card:not(#_) :is(.project-card-title, .project-card-meta) { padding-inline: 8px !important; }
+
+/* The panel of the chosen shape: the same surface, soft cards, carved fields, coral sliders. */
+.shape-inspector:not(#_):not(#_) { background: var(--neu-bg) !important; color: var(--neu-text) !important; }
+.shape-inspector:not(#_):not(#_) .shape-inspector-header { background: var(--neu-bg) !important; border-color: transparent !important; color: var(--neu-text) !important; }
+.shape-inspector:not(#_):not(#_) :is(.shape-state-card, .property-card) { border-color: transparent !important; background: transparent !important; box-shadow: none !important; color: var(--neu-text) !important; }
+.shape-inspector:not(#_):not(#_) :is(strong, .inspector-name, .guide-help-link) { color: var(--neu-text) !important; }
+.shape-inspector:not(#_):not(#_) :is(label, label span, .range-property-header, .range-property-name, .range-value-unit) { color: var(--neu-muted) !important; }
+.shape-inspector:not(#_):not(#_) :is(select, .range-value-control) { border-color: transparent !important; border-radius: 999px !important; background-color: var(--neu-tray) !important; box-shadow: var(--neu-tray-shadow) !important; color: var(--neu-text) !important; }
+.shape-inspector:not(#_):not(#_) .range-value-control input { background: transparent !important; color: var(--neu-text) !important; }
+.shape-inspector:not(#_):not(#_) input[type="checkbox"] { accent-color: #dd5829 !important; }
+.shape-inspector:not(#_):not(#_) .inspector-snap-dock { border-color: transparent !important; background: var(--neu-bg) !important; }
+.shape-inspector:not(#_):not(#_) :is(.inspector-header-icon, .inspector-rename-button, .property-card-header) { border-radius: 999px !important; }
+.editor-legal:not(#_) { background: var(--neu-bg) !important; border-top-color: transparent !important; }
+.snap-units:not(#_) { border-color: transparent !important; border-radius: 999px !important; background: var(--neu-tray) !important; box-shadow: var(--neu-tray-shadow); }
+.snap-select:not(#_), .snap-units:not(#_) button { border-radius: 999px !important; }
+/* The view cube in the tone of the buttons. */
+html:not([data-theme="dark"]) .view-cube:not(#_) .cube-face { background: #e4e6e4 !important; border-color: #c4c9c5 !important; color: #1d1f21 !important; }
+html[data-theme="dark"] .view-cube:not(#_) .cube-face { background: #2b2c35 !important; border-color: #454754 !important; color: #f1f2f6 !important; }
+/* The glass of the menus without its blue cast. */
+html:not([data-theme="dark"]):not(#_) { --lg-tint: rgba(238, 240, 238, 0.58); --lg-tint-2: rgba(222, 226, 222, 0.5); --lg-text: #1d1f21; --lg-shadow: rgba(60, 70, 64, 0.34); }
+html[data-theme="dark"]:not(#_) { --lg-tint: rgba(42, 43, 53, 0.6); --lg-tint-2: rgba(26, 27, 33, 0.62); }
+/* Sliders: a carved groove filled with coral, a raised knob. */
+.range-control:not(#_) input[type="range"]::-webkit-slider-runnable-track { height: 9px; background: linear-gradient(to right, #e4683a 0 var(--slider-pos), var(--neu-tray) var(--slider-pos) 100%); box-shadow: var(--neu-tray-shadow); }
+.range-control:not(#_) input[type="range"]::-webkit-slider-thumb { width: 21px; height: 21px; margin-top: -6px; border: 0; background: radial-gradient(circle, #dd5829 0 4px, #f4f5f4 4.8px); box-shadow: 2px 3px 6px rgba(20, 22, 26, 0.4), -1px -1px 2px rgba(255, 255, 255, 0.5); }
+.range-control:not(#_) input[type="range"]::-moz-range-track { height: 9px; background: var(--neu-tray); box-shadow: var(--neu-tray-shadow); }
+.range-control:not(#_) input[type="range"]::-moz-range-progress { height: 9px; background: #e4683a; }
+.range-control:not(#_) input[type="range"]::-moz-range-thumb { width: 21px; height: 21px; border: 0; background: radial-gradient(circle, #dd5829 0 4px, #f4f5f4 4.8px); box-shadow: 2px 3px 6px rgba(20, 22, 26, 0.4); }
+.browser-backup-note:not(#_) > svg { color: #dd5829 !important; }
+.dashboard-welcome:not(#_) .dashboard-welcome-summary::before { border-color: #dd5829 !important; }
+.editor-status:not(#_) { border-color: transparent !important; border-radius: 20px !important; background: var(--neu-bg) !important; box-shadow: var(--neu-raise) !important; color: var(--neu-text) !important; }
