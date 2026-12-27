@@ -1319,3 +1319,19 @@ body[data-printcad-view="start"] .install-app-hint { margin-top: 22px; }
 /* The version on a phone's start page stands in the middle (tablets and computers keep it on the left). */
 html.printcad-phone body[data-printcad-view="start"] .pc-build-bar { left: 0 !important; right: 0 !important; width: max-content !important; max-width: calc(100vw - 16px) !important; margin: 0 auto !important; pointer-events: none; }
 html.printcad-phone body[data-printcad-view="start"] .pc-build-label { white-space: nowrap !important; font-size: 10px !important; text-align: center !important; }
+/* The tabs of an upright phone, up to the widest: "More" keeps clear of the arrow and gives way before it touches it. */
+@media (max-width: 600px) {
+  html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs:not(#_):not(#_) { padding: 0 6px !important; gap: 4px !important; }
+  html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs:not(#_):not(#_) .pc-ribbon-tab { flex: 1 1 auto; min-width: 0 !important; padding: 0 5px !important; font-size: 12.5px !important; }
+  html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs:not(#_):not(#_) .pc-ribbon-pins { flex: 0 1 auto; min-width: 0; gap: 4px; }
+  html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs:not(#_):not(#_) .pc-ribbon-pin-split { margin: 0 1px !important; }
+  html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs:not(#_):not(#_) .pc-ribbon-pin-more:not(#_):not(#_) { flex: 0 1 56px; width: 56px; min-width: 42px; }
+}
+@media (max-width: 380px) {
+  html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs:not(#_):not(#_) { padding: 0 4px !important; gap: 2px !important; }
+  html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs:not(#_):not(#_) .pc-ribbon-tab { padding: 0 4px !important; font-size: 12px !important; }
+  html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs:not(#_):not(#_) .pc-ribbon-pins { gap: 2px; }
+}
+@media (max-width: 345px) {
+  html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs:not(#_):not(#_) .pc-ribbon-tab { padding: 0 2px !important; font-size: 11px !important; }
+}
