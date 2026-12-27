@@ -183,7 +183,7 @@
     var span = btn.querySelector(".toolbar-short-label");
     if (span) span.textContent = "Drawing";
   }
-  function watch() { document.querySelectorAll('[data-layerling-tool="dimDrawing"]').forEach(tune); }
+  function watch() { document.querySelectorAll('[data-printcaddy-tool="dimDrawing"]').forEach(tune); }
   if (document.body) watch();
   new MutationObserver(watch).observe(document.documentElement, { childList: true, subtree: true });
 

@@ -337,7 +337,7 @@
   var openHomeSettings = function () {};
   function openSettings() {
     if (document.body.dataset.printcadView === "editor") {
-      window.dispatchEvent(new CustomEvent("layerling:open-workspace-settings"));
+      window.dispatchEvent(new CustomEvent("printcaddy:open-workspace-settings"));
       return;
     }
     openHomeSettings();

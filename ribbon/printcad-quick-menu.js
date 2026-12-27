@@ -188,7 +188,7 @@
     return btn;
   }
   function syncHold() {
-    var editor = document.querySelector(".secondary-toolbar, .layerling-editor, .workplane-stage");
+    var editor = document.querySelector(".secondary-toolbar, .printcaddy-editor, .workplane-stage");
     document.documentElement.dataset.pcPencil = pencilOn() ? "1" : "0";
     if (!editor) {
       var stale = document.querySelector(".pc-quick-hold");

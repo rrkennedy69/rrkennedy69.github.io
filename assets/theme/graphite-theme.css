@@ -1033,7 +1033,7 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .whats-new-earlier:hove
   background: #e3e3e3;
 }
 
-:where(html[data-theme="dark"][data-palette="graphite"]) .layerling-editor {
+:where(html[data-theme="dark"][data-palette="graphite"]) .printcaddy-editor {
   background: var(--background);
 }
 
@@ -4775,7 +4775,7 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .dimension-label.origin
 
 html[data-theme="dark"]:where([data-palette="graphite"]) body,
 html[data-theme="dark"]:where([data-palette="graphite"]) .dashboard-shell,
-html[data-theme="dark"]:where([data-palette="graphite"]) .layerling-editor,
+html[data-theme="dark"]:where([data-palette="graphite"]) .printcaddy-editor,
 html[data-theme="dark"]:where([data-palette="graphite"]) .editor-body,
 html[data-theme="dark"]:where([data-palette="graphite"]) .workplane-stage {
   color: var(--foreground);

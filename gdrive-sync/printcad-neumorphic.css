@@ -289,7 +289,7 @@ html[data-theme="dark"] {
   --neu-muted: #b7c2d0;
 }
 html:not([data-theme="dark"]) body,
-html:not([data-theme="dark"]) .layerling-editor,
+html:not([data-theme="dark"]) .printcaddy-editor,
 html:not([data-theme="dark"]) .dashboard-shell,
 html:not([data-theme="dark"]) footer,
 html:not([data-theme="dark"]) footer a,
@@ -377,7 +377,7 @@ html:not([data-theme="dark"]) .pc-activity-label {
   background: rgba(238, 241, 246, 0.96) !important;
 }
 html[data-theme="dark"] body,
-html[data-theme="dark"] .layerling-editor,
+html[data-theme="dark"] .printcaddy-editor,
 html[data-theme="dark"] footer,
 html[data-theme="dark"] footer a,
 html[data-theme="dark"] footer button,
@@ -1168,9 +1168,10 @@ body:has(.workspace-modal) .install-app-hint-floating { display: none; }
 
 /* ---- Every tool box of a row has the same size ----
    Long names take a second line; what no longer fits goes into More, as before. */
-html[data-pc-ribbon] { --pc-tool-w: 110px; --pc-pin-w: 86px; --pc-tab-w: 72px; --pc-top-w: 100px; --pc-action-w: 88px; }
+html[data-pc-ribbon] { --pc-tool-w: 110px; --pc-pin-w: 90px; --pc-tab-w: 64px; --pc-top-w: 100px; --pc-action-w: 88px; }
+@media (min-width: 1440px) { html[data-pc-ribbon] { --pc-pin-w: 96px; } }
 /* Smaller iPads: Sketch and Drawing stay in the row, not in More. */
-@media (max-width: 1100px) { html[data-pc-ribbon] { --pc-tool-w: 94px; --pc-pin-w: 84px; --pc-tab-w: 60px; --pc-top-w: 86px; --pc-action-w: 72px; } }
+@media (max-width: 1100px) { html[data-pc-ribbon] { --pc-tool-w: 94px; --pc-pin-w: 87px; --pc-tab-w: 56px; --pc-top-w: 86px; --pc-action-w: 72px; } }
 html[data-pc-ribbon] .toolbar-mode-content:not(#_) { column-gap: 6px !important; }
 html[data-pc-ribbon] .toolbar-mode-content:not(#_) :is(.toolbar-icon, .action-icon-button, .shape-menu-trigger) {
   box-sizing: border-box !important;
@@ -1199,9 +1200,9 @@ html[data-pc-ribbon] .pc-ribbon-tabs:not(#_) :is(.pc-ribbon-pin, .pc-ribbon-pin-
   text-align: center;
 }
 html[data-pc-ribbon] .pc-ribbon-tabs:not(#_) :is(.pc-ribbon-pin, .pc-ribbon-pin-more) { width: var(--pc-pin-w); padding: 0 3px; gap: 3px; }
-html[data-pc-ribbon] .pc-ribbon-tabs:not(#_) .pc-ribbon-pin :is(svg, img) { width: 14px; height: 14px; }
+html[data-pc-ribbon] .pc-ribbon-tabs:not(#_) .pc-ribbon-pin :is(svg, img) { width: 13px; height: 13px; }
 html[data-pc-ribbon] .pc-ribbon-tabs:not(#_) .pc-ribbon-pin .toolbar-short-label { min-width: 0; font-size: 11px; letter-spacing: -0.01em; line-height: 1.1; white-space: normal; }
-html[data-pc-ribbon] .pc-ribbon-pins:not(#_) { gap: 4px; }
+html[data-pc-ribbon] .pc-ribbon-pins:not(#_) { gap: 4px; overflow: visible; } /* clipped, the buttons lost their lower edge and shadow */
 html[data-pc-ribbon]:not(.printcad-phone) .pc-ribbon-tabs:not(#_) .pc-ribbon-tab { width: var(--pc-tab-w); padding: 0 4px; }
 html[data-pc-ribbon]:not(.printcad-phone) .pc-header-history:not(#_) .pc-header-history-btn { box-sizing: border-box; width: var(--pc-top-w); padding: 0 4px; gap: 5px; }
 @media (max-width: 1100px) {
@@ -1217,6 +1218,15 @@ html[data-pc-ribbon] .toolbar-mode-content:not(#_) .toolbar-section::before { co
   html[data-pc-ribbon] .toolbar-mode-content:not(#_) button .toolbar-short-label { font-size: 11.5px !important; }
   html[data-pc-ribbon] .toolbar-mode-content:not(#_) button > :is(svg, img) { width: 16px !important; height: 16px !important; }
   html[data-pc-ribbon] .pc-ribbon-tabs:not(#_) :is(.pc-ribbon-pin, .pc-ribbon-pin-more) { padding: 0 1px; gap: 2px; }
-  html[data-pc-ribbon] .pc-ribbon-tabs:not(#_) .pc-ribbon-pin :is(svg, img) { width: 13px; height: 13px; }
+  html[data-pc-ribbon] .pc-ribbon-tabs:not(#_) .pc-ribbon-pin .toolbar-short-label { font-size: 10.5px; }
+  html[data-pc-ribbon] .pc-ribbon-tabs:not(#_) .pc-ribbon-tab { font-size: 12.5px; }
 }
 html[data-pc-ribbon] .pc-ribbon-tabs:not(#_) .pc-ribbon-chevron { flex: 0 0 auto; }
+
+/* The logo is tall and narrow in a square picture: the clear sides are left out, so it can stand taller in the same width. */
+.dashboard-brand:not(#_) img { width: 36px; height: 56px; object-fit: cover; }
+.toolbar-brand:not(#_) img { width: 32px; height: 50px; object-fit: cover; }
+html.printcad-phone .dashboard-brand:not(#_) img { width: 30px; height: 46px; }
+html.printcad-phone .toolbar-brand:not(#_) img { width: 26px; height: 40px; }
+/* On a phone only More is left of the pinned tools: narrow enough to stop before the arrow. */
+html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs:not(#_) .pc-ribbon-pin-more:not(#_) { width: 62px; min-width: 0; }

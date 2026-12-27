@@ -1,15 +1,15 @@
-/* Browser implementation of the evaluated-world JSON -> Layerling v2 writer.
+/* Browser implementation of the evaluated-world JSON -> PrintCaddy v2 writer.
  * Kept dependency-free so it can be embedded in the install page/bookmarklet. */
 (function (root) {
   "use strict";
   const MIN_SIZE = 0.05;
   function convertNotes(notes = []) {
     if (!Array.isArray(notes) || notes.length > 200)
-      throw Error("Layerling supports at most 200 notes per project; export stopped to avoid losing notes.");
+      throw Error("PrintCaddy supports at most 200 notes per project; export stopped to avoid losing notes.");
     return notes.map((note, i) => {
       if (typeof note?.content !== "string" || note.content.length > 2000 ||
           ![note.position?.x,note.position?.y,note.position?.z].every(v => typeof v === "number" && Number.isFinite(v)))
-        throw Error(`Note ${i+1} has invalid text/position or exceeds Layerling's 2,000-character limit; export stopped to avoid losing notes.`);
+        throw Error(`Note ${i+1} has invalid text/position or exceeds PrintCaddy's 2,000-character limit; export stopped to avoid losing notes.`);
       return {id:`tinkercad-note-${i+1}`,text:note.content,x:note.position.x,
         y:note.position.z,z:-note.position.y,collapsed:true};
     });
@@ -334,7 +334,7 @@
       type: mimeType,
     });
   }
-  async function convertTinkercadToLayerling(
+  async function convertTinkercadToPrintCaddy(
     input,
     projectName = "Tinkercad design",
     { onProgress = () => {}, signal, onDiagnostic = () => {},
@@ -825,13 +825,13 @@
         placementElevation: 0,
       },
     };
-    onProgress("Preparing Layerling download…");
+    onProgress("Preparing PrintCaddy download…");
     onDiagnostic({phase:"packaging"});
     await pause();
     if (output !== "single" && output !== "assemblies") throw Error("Unknown export mode.");
-    const assess = (project,jsonBytes,archiveBytes) => root.layerlingAssemblies.assess(project,jsonBytes,archiveBytes,undefined,extras);
-    if (typeof root.layerlingAssemblies !== "undefined") {
-      const plan = root.layerlingAssemblies.plan(doc, assemblyLimits);
+    const assess = (project,jsonBytes,archiveBytes) => root.printcaddyAssemblies.assess(project,jsonBytes,archiveBytes,undefined,extras);
+    if (typeof root.printcaddyAssemblies !== "undefined") {
+      const plan = root.printcaddyAssemblies.plan(doc, assemblyLimits);
       plan.readerIssues = assess(doc).issues;
       const large = plan.readerIssues.length > 0 || plan.meshBytes > plan.limits.meshBytes || plan.triangles > plan.limits.triangles || plan.nodeCount > plan.limits.nodes;
       if (output === "single" && large && onLargeProject) output = await onLargeProject(plan);
@@ -839,14 +839,14 @@
       if (output !== "single" && output !== "assemblies") throw Error("Unknown export mode.");
       if (output === "assemblies") {
         const files = [], manifest = {format:"layerling-assembly-set-v1", projectName,
-          coordinateSystem:"Original Layerling workspace coordinates; no centring or translation applied",
-          limits:plan.limits, readerLimits:root.layerlingAssemblies.readerLimits, ...summary, parts:[]};
+          coordinateSystem:"Original PrintCaddy workspace coordinates; no centring or translation applied",
+          limits:plan.limits, readerLimits:root.printcaddyAssemblies.readerLimits, ...summary, parts:[]};
         const pending = plan.parts.slice(), roots = new Map(plan.roots.map(p=>[p.rootIds[0],p]));
         const assetMap = new Map(doc.assets.map(a=>[a.id,a]));
         const split = part => {
           const mid = Math.ceil(part.rootIds.length/2);
           return [part.rootIds.slice(0,mid),part.rootIds.slice(mid)].map(ids=>{
-            const child = root.layerlingAssemblies.combine(ids.map(id=>roots.get(id)),assetMap);
+            const child = root.printcaddyAssemblies.combine(ids.map(id=>roots.get(id)),assetMap);
             child.oversized = child.meshBytes > plan.limits.meshBytes || child.triangles > plan.limits.triangles || child.nodeIds.length > plan.limits.nodes;
             return child;
           });
@@ -855,7 +855,7 @@
           checkCancelled();
           const part = pending[i], name = `assembly-${String(i+1).padStart(3,"0")}` + (partial ? " - partial" : "");
           onProgress(`Preparing assembly ${i+1} of ${pending.length}…`);
-          const project = root.layerlingAssemblies.project(doc,part,`${projectName} — ${name}`);
+          const project = root.printcaddyAssemblies.project(doc,part,`${projectName} — ${name}`);
           const json = new TextEncoder().encode(JSON.stringify(project));
           let assessment = assess(project,json.length);
           if (assessment.issues.length && part.rootIds.length > 1) {
@@ -878,9 +878,9 @@
             oversized:part.oversized, importable, issues:assessment.issues, downloadBytes:blob.size});
         }
         files.push(...reportEntries,["assemblies.json",JSON.stringify(manifest,null,2)], ["README.txt",
-          (partial ? "PARTIAL EXPORT: geometry is missing. Read partial-export.json for failed parts and omitted Boolean groups. Keep this original report; Layerling saves do not retain it.\n" : "")+
+          (partial ? "PARTIAL EXPORT: geometry is missing. Read partial-export.json for failed parts and omitted Boolean groups. Keep this original report; PrintCaddy saves do not retain it.\n" : "")+
           "Extract ZIP first; it may exceed 512 MiB. Numbered .lyl files pass known reader limits. Groups, cutters and positions are retained.\n"+
-          "Combine using Layerling Import / Insert design (not live verified). Combining all assemblies restores the full memory load.\n"+
+          "Combine using PrintCaddy Import / Insert design (not live verified). Combining all assemblies restores the full memory load.\n"+
           "Each note appears once, with the nearest original root; its position is unchanged.\n"+
           "needs-attention files are NOT importable. Retained construction data is preserved. Reader limits or assembly structure must change; renaming cannot help.\n"+
           "Targets estimate expanded mesh data, triangles and nodes, not file size or performance. Oversized groups in assemblies.json remain intact.\n"]);
@@ -894,7 +894,7 @@
     } else throw Error("Project compatibility module is unavailable; reinstall the exporter.");
     const checkProject = (jsonBytes,archiveBytes) => {
       const issues = assess(doc,jsonBytes,archiveBytes).issues;
-      if (issues.length) throw Error("Layerling cannot open this as one project: "+issues.map(i=>i.message).join("; ")+". Use smaller assemblies; intact groups that cannot fit will be preserved separately.");
+      if (issues.length) throw Error("PrintCaddy cannot open this as one project: "+issues.map(i=>i.message).join("; ")+". Use smaller assemblies; intact groups that cannot fit will be preserved separately.");
     };
     checkProject();
     const json = new TextEncoder().encode(JSON.stringify(doc));
@@ -909,5 +909,5 @@
     onOutput({extension:".lyl",...summary});
     return blob;
   }
-  root.convertTinkercadToLayerling = convertTinkercadToLayerling;
+  root.convertTinkercadToPrintCaddy = convertTinkercadToPrintCaddy;
 })(globalThis);

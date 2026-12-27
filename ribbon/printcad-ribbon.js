@@ -88,7 +88,7 @@
   var SKETCH_ICON = svg("<path d='M4 16l8-8 4 4-8 8H4v-4z'/><path d='M12 8l3-3 4 4-3 3'/>");
 
   function keyOf(btn) {
-    var id = btn.getAttribute("data-layerling-tool");
+    var id = btn.getAttribute("data-printcaddy-tool");
     if (id === "exportPlates") return "exportPlates";
     if (id) return id;
     var label = (btn.getAttribute("aria-label") || "").trim();
@@ -898,7 +898,7 @@
       document.head.appendChild(css);
     }
     apply();
-    var root = document.querySelector(".layerling-editor") || document.body;
+    var root = document.querySelector(".printcaddy-editor") || document.body;
     new MutationObserver(schedule).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "aria-disabled", "disabled"] });
     document.addEventListener("click", function (e) {
       if (moreMenu && !moreMenu.contains(e.target) && !(e.target.closest && e.target.closest(".pc-ribbon-more"))) closeMore();

@@ -103,16 +103,16 @@ function fail(string $message, int $status, array $extra = []): void
 }
 
 /**
- * Detects the authenticated user when configured with LAYERLING_USER_HEADER.
+ * Detects the authenticated user when configured with PRINTCADDY_USER_HEADER.
  * If the setting is unset or empty, header-based user isolation is disabled.
  *
  * Returns a sanitized folder name if authenticated, or null if disabled / unauthenticated.
  */
 function authenticated_user_folder(): ?string
 {
-    $userHeader = getenv('LAYERLING_USER_HEADER');
+    $userHeader = getenv('PRINTCADDY_USER_HEADER');
     if (!is_string($userHeader) || trim($userHeader) === '') {
-        $userHeader = $_ENV['LAYERLING_USER_HEADER'] ?? $_SERVER['LAYERLING_USER_HEADER'] ?? null;
+        $userHeader = $_ENV['PRINTCADDY_USER_HEADER'] ?? $_SERVER['PRINTCADDY_USER_HEADER'] ?? null;
     }
     if (!is_string($userHeader) || trim($userHeader) === '') {
         return null;
@@ -390,8 +390,8 @@ function same_origin(): bool
     if ($forwardedProto === '' && strcasecmp($origin, 'https://' . $host) === 0) {
         return true;
     }
-    // LAYERLING_ALLOWED_ORIGINS: full origins or bare hosts, for a proxy that rewrites the host.
-    $listed = getenv('LAYERLING_ALLOWED_ORIGINS');
+    // PRINTCADDY_ALLOWED_ORIGINS: full origins or bare hosts, for a proxy that rewrites the host.
+    $listed = getenv('PRINTCADDY_ALLOWED_ORIGINS');
     if (is_string($listed) && $listed !== '') {
         $bare = preg_replace('#^https?://#i', '', $origin);
         foreach (explode(',', $listed) as $entry) {
@@ -1007,7 +1007,7 @@ function export_file_name(string $requested): ?string
  * Whether an export file is what its name says and nothing a browser could run (GHSA-wj5x-5r5v-89r3).
  * The guard file keeps the folder from being served, but many servers never read it (Debian's Apache
  * ignores .htaccess under /var/www, nginx always does), so the bytes are checked as well: an SVG may hold
- * only plain drawing elements - what layerling's own SVG, drawing and section exports write - and no
+ * only plain drawing elements - what PrintCaddy's own SVG, drawing and section exports write - and no
  * event handler, link, script URL or DOCTYPE; the binary formats must start with their signature, STEP
  * with its header; STL, OBJ and DXF may not start with a tag, so a server that sends no type for them
  * cannot have the browser take them for a web page.
@@ -1080,7 +1080,7 @@ function handle_save_export(string $root, string $folder, string $requested): vo
     // An SVG is read whole, it is checked tag by tag; every other kind only needs its first bytes.
     $checked = $extension === 'svg' ? (string) file_get_contents($receivedPath) : file_head($receivedPath);
     if (!export_bytes_acceptable($extension, $checked)) {
-        fail('That is not a ' . strtoupper($extension) . ' file layerling would write', 400);
+        fail('That is not a ' . strtoupper($extension) . ' file PrintCaddy would write', 400);
     }
 
     $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
