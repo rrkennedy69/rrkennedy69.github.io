@@ -1257,3 +1257,17 @@ html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs:not(#_) .pc-ribbon-pin-more:
 
 /* An open menu of the title row (theme, language) lies over the tool rows below, which are a layer higher. */
 html .secondary-toolbar .toolbar-title-row:not(#_):has(.theme-dropdown-menu) { z-index: 30 !important; overflow: visible !important; }
+
+/* Colours to choose from show their colour: the button face above would paint over them. */
+:is(.color-grid, .bambu-color-grid, .workspace-color-presets) > button:not(#_):not(#_) {
+  background: var(--shape-swatch) !important;
+  border: 1px solid rgba(110, 118, 135, 0.45) !important;
+  box-shadow: 0 1px 3px rgba(40, 48, 66, 0.18) !important;
+}
+.bambu-color-grid > button:not(#_):not(#_) { border-radius: 999px !important; }
+:is(.color-grid, .bambu-color-grid, .workspace-color-presets) > button.selected:not(#_):not(#_) { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #2f6fed !important; }
+html[data-theme="dark"] :is(.color-grid, .bambu-color-grid, .workspace-color-presets) > button.selected:not(#_):not(#_) { box-shadow: 0 0 0 2px #1b1e24, 0 0 0 4px #7aa7ff !important; }
+.bambu-color-grid:not(#_) { padding: 5px; gap: 8px; }
+
+/* The Shapes panel sits inside the toolbar: its pictures keep their own size, not that of the tool icons. */
+html[data-pc-ribbon] .toolbar-mode-content .shape-menu-item:not(#_) img { width: 48px !important; height: 48px !important; }
