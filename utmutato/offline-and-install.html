@@ -26,7 +26,7 @@
     <meta property="og:description" content="Indítsd a PrintCaddyet úgy, mint egy normál programot, akár hálózat nélkül is, és így futtathatod a saját számítógépeden.">
     <meta property="og:image" content="/assets/brand/app-social.png">
     <link rel="icon" href="/assets/brand/app-logo.svg">
-    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
     <style>
 :root {
   color-scheme: light;
@@ -44,11 +44,6 @@
   color-scheme: dark;
   --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b3a48d; --edge: #362d21;
   --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
-}
-/* Graphite is the dark theme with the warm browns turned grey (the program's own Graphite, see scripts/generate-graphite-theme.mjs); the orange accent stays. */
-:root[data-theme="dark"][data-palette="graphite"] {
-  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
-  --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 76px; }
@@ -161,7 +156,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 @media (max-width: 560px) { .print-contents { columns: 1; } }
 @media print {
   @page { margin: 16mm 14mm; }
-  :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"] {
+  :root, :root[data-theme="dark"] {
     color-scheme: light;
     --ground: #ffffff; --card: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c; --edge: #cfcfcf;
     --accent: #8a4d04; --tint: #f1f1f1; --code: #f1f1f1;
@@ -201,7 +196,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>A the public site-on és más webszervereken egy nyitott oldal magától észreveszi a frissítést. Időnként megkérdezi a szervert a verziójáról, amikor visszatérsz a lapra, és azonnal, ha egy szükséges programfájlja eltűnt. Ha közben valami új települt, jobbra lent egy kártya jelzi ezt, és felsorolja, mi az új. A <strong class="ui">„Mentés és újratöltés”</strong> előbb a böngészőbe írja a nyitott tervedet, majd újratölti az oldalt; a terv úgy jön vissza, ahogy hagytad. A <strong class="ui">„Később”</strong> 15 percre visszatartja a kártyát. Töltsd újra hamar: egy a régi verzión maradó oldal betöltheti az új verzió olyan részeit, amelyek nem illenek hozzá. Ugyanez a kártya akkor is megjelenik, ha ez már megtörtént: a CAD-feldolgozók, amelyek csak akkor töltődnek be, amikor először szükség van rájuk, megmondják, melyik buildből származnak, és ha az nem az oldal sajátja – egy frissítés után, vagy egy régebbi verzió tárolt másolatánál –, a kártya újratöltést kér, mielőtt a kettő félreértené egymást.</p>
 <p>Ha a PrintCaddy több lapon is nyitva van, figyelnek egymásra: ha egy másik lapon már újabb verzió fut, a régi lap alján egy megjegyzés kéri, hogy töltsd újra. Ha pedig ugyanaz a terv két lapon van nyitva, mindkettő figyelmeztet, mert automatikusan mentenek, és felülírnák egymást. Ha a PrintCaddyet egy újabb lapon is megnyitod, miközben az egyik már nyitva van, az új lap azt javasolja, hogy a régiben folytasd, és felajánlja, hogy bezárja magát. Ha szándékosan szeretnél két lapot, mondjuk két tervhez egymás mellett, kattints ott az <strong class="ui">„Itt dolgozom tovább”</strong> gombra. Ez az útmutató is saját lapon nyílik meg: amíg mellette nyitva van a PrintCaddy, a jobb felső gombja „Vissza a szerkesztőhöz” feliratú, és a szerkesztő ismételt megnyitása helyett bezárja az útmutatót.</p>
 </section><section class="guide-part"><h2 id="nyelv-es-megjelenes">Nyelv és megjelenés</h2>
-<p>A nyelvet a jobb felső sarokban lévő nyelvlistában választod ki. A mellette lévő színséma a <strong class="ui">„Rendszer”</strong> (az operációs rendszert követi), a <strong class="ui">„Világos”</strong>, a <strong class="ui">„Sötét”</strong> és a <strong class="ui">„Grafit”</strong>, egy semleges sötétszürke lehetőséget kínálja.</p>
+<p>A nyelvet a jobb felső sarokban lévő nyelvlistában választod ki. <strong class="ui">„Téma”</strong>: <strong class="ui">„Világos”</strong> / <strong class="ui">„Sötét”</strong>.</p>
 </section><section class="guide-part"><h2 id="sajat-uezemeltetes">Saját üzemeltetés</h2>
 <p>A PrintCaddy szabad szoftver (AGPL-3.0), és futtatható a saját számítógépeden vagy szervereden, például egy műhelyben, egy klubban vagy egy iskolában. Erre több mód van, ezeket a <a href="/source/">GitHubon lévő README</a> írja le:</p>
 <ul><li><strong>Gyorsindítás Windowson:</strong> Egyetlen PowerShell-sor mindent telepít, és parancsikont tesz az asztalra. Ha a PrintCaddy már fut, egy újabb dupla kattintás nem indít második szervert, csak megnyitja az oldalt.</li><li><strong>Statikus export:</strong> Az eredmény egyszerű fájlok, amelyeket bármely webszerver kiszolgálhat. Egy cím gyökerébe valók (<code>https://printcaddy.example.com/</code> vagy <code>http://192.168.0.5:8080/</code>), nem egy almappába, és nem lemezről megnyitva; a lépések a README-ben vannak. Egy írható <code>store</code> mappával az <code>index.html</code> mellett és PHP-val a szerveren a tervek közös tárolója is lesz belőle.</li></ul>

@@ -12,7 +12,7 @@
     <meta property="og:description" content="所有章节依次排列，可打印或保存为 PDF：按 Ctrl+P，并在打印设置中关闭“页眉和页脚”。只打印部分章节时，请在其中选择页码。">
     <meta property="og:image" content="/assets/brand/app-social.png">
     <link rel="icon" href="/assets/brand/app-logo.svg">
-    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
     <style>
 :root {
   color-scheme: light;
@@ -30,11 +30,6 @@
   color-scheme: dark;
   --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b3a48d; --edge: #362d21;
   --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
-}
-/* Graphite is the dark theme with the warm browns turned grey (the program's own Graphite, see scripts/generate-graphite-theme.mjs); the orange accent stays. */
-:root[data-theme="dark"][data-palette="graphite"] {
-  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
-  --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 76px; }
@@ -147,7 +142,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 @media (max-width: 560px) { .print-contents { columns: 1; } }
 @media print {
   @page { margin: 16mm 14mm; }
-  :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"] {
+  :root, :root[data-theme="dark"] {
     color-scheme: light;
     --ground: #ffffff; --card: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c; --edge: #cfcfcf;
     --accent: #8a4d04; --tint: #f1f1f1; --code: #f1f1f1;
@@ -202,7 +197,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <h4 id="getting-started--workspace-settings">工作区设置</h4>
 <p><strong class="ui">“工作区设置”</strong> 打开工作区的设置：单位、平台大小、打印机、网格、颜色、光照等。详见<a href="#chapter-view-and-workplane">视图与工作平面</a>。</p>
 <h4 id="getting-started--theme">主题</h4>
-<p>最上方的 <strong class="ui">“主题”</strong> 决定 PrintCaddy 的外观：跟随系统、浅色、深色或石墨色。</p>
+<p><strong class="ui">“主题”</strong>: <strong class="ui">“浅色”</strong> / <strong class="ui">“深色”</strong>.</p>
 <h4 id="getting-started--rename-design">重命名设计</h4>
 <p><strong class="ui">“重命名设计”</strong>：最上方名称旁边的铅笔图标。输入新名称并按 <kbd>Enter</kbd>。</p>
 <h4 id="getting-started--design-name">设计名称</h4>
@@ -272,7 +267,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <h4 id="view-and-workplane--section-7">设置窗口</h4>
 <p>功能区中的齿轮（<strong class="ui">“工作区设置”</strong>）打开设置。左侧有五个区域：<strong class="ui">“外观”</strong>、<strong class="ui">“测量”</strong>、<strong class="ui">“工作平面”</strong>、<strong class="ui">“形状默认值”</strong> 和 <strong class="ui">“历史记录”</strong>。改动立即生效。底部的 <strong class="ui">“应用更改”</strong> 把当前设置保存为默认值，让新设计从这些设置开始；右上角的 <strong class="ui">“关闭设置”</strong> 关闭窗口。本节逐项介绍这些设置。</p>
 <h4 id="view-and-workplane--section-8">外观：主题、工具栏与视图立方体</h4>
-<p><strong class="ui">“主题”</strong> 设定整个程序的配色：<strong class="ui">“跟随系统”</strong> 跟随电脑，其余为 <strong class="ui">“浅色”</strong>、<strong class="ui">“深色”</strong> 和 <strong class="ui">“石墨”</strong>。也可以在编辑器右上角更改。</p>
+<p><strong class="ui">“主题”</strong>: <strong class="ui">“浅色”</strong> / <strong class="ui">“深色”</strong>. 也可以在编辑器右上角更改。</p>
 <p><strong class="ui">“工具栏大小”</strong> 让顶部功能区的按钮、其形状菜单、左侧相机控制和右侧属性面板变小或变大：<strong class="ui">“小”</strong>、<strong class="ui">“中”</strong>（一直以来的样子）或 <strong class="ui">“大”</strong>。小尺寸在笔记本电脑上给工作平面留出更多空间；大尺寸在大屏幕上或用手点击时更容易命中。使用大按钮时，如果窗口太窄，功能区的各组会排到第二行。尺寸保存在这个浏览器中，对所有设计生效。</p>
 <p><strong class="ui">“视图立方体位置”</strong> 把视图立方体放到工作平面的另一个角：<strong class="ui">“左上”</strong>（一直以来的位置）、<strong class="ui">“右上”</strong>、<strong class="ui">“左下”</strong> 或 <strong class="ui">“右下”</strong>。除了左上角，相机控制都会上移到立方体让出的位置。在右下角时，立方体正好位于 <strong class="ui">“吸附网格”</strong> 控件上方。右侧打开形状属性时，右侧的立方体会让到属性面板左边。这个角保存在浏览器中，对所有设计生效。窗口很窄时（例如手机上），该设置会隐藏，立方体留在左上角。</p>
 <h4 id="view-and-workplane--section-9">外观：快速模式</h4>
@@ -282,7 +277,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>草图视图有自己的颜色：<strong class="ui">“草图：窗口背景（浅色主题）”</strong> 用于纸张周围的窗口，<strong class="ui">“草图：网格下方区域（浅色主题）”</strong> 用于网格下方的纸张，<strong class="ui">“草图：网格颜色（浅色主题）”</strong> 用于网格，均针对浅色主题。<strong class="ui">“草图与工作区一致”</strong> 一键采用工作区的三种颜色。</p>
 <p><strong class="ui">“经典外观”</strong> 把工作区布置成 Tinkercad 的样子：白色地面、淡蓝色的毫米网格（每厘米一条较深的线）、黑色边线、来自上方的光以及柔和阴影。之后每个值仍可单独更改。这些初始值都是 PrintCaddy 一直以来的样子，哪种合适取决于你的显示器。</p>
 <figure><img src="/guide/img/settings-appearance.webp" alt="外观下的设置：浅色主题的背景色和工作平面颜色，以及所有实体边线的开关。" width="1280" height="800"><figcaption>外观下的设置：浅色主题的背景色和工作平面颜色，以及所有实体边线的开关。</figcaption></figure>
-<figure><img src="/guide/img/editor-dark.webp" alt="深色配色方案下的编辑器。在右上角设置配色方案：跟随系统、浅色、深色或石墨。" width="1280" height="800"><figcaption>深色配色方案下的编辑器。在右上角设置配色方案：跟随系统、浅色、深色或石墨。</figcaption></figure>
+<figure><img src="/guide/img/editor-dark.webp" alt="深色配色方案下的编辑器。" width="1280" height="800"><figcaption>深色配色方案下的编辑器。</figcaption></figure>
 <h4 id="view-and-workplane--section-11">外观：坐标轴箭头与边线</h4>
 <p><strong class="ui">“坐标轴箭头”</strong>（默认开启）在平台后左角画出三个箭头：<strong>X</strong> 为红色指向右，<strong>Y</strong> 为绿色指向后，<strong>Z</strong> 为蓝色指向上，与位置字段的计数方式一致。这就是 Tinkercad、CAD 程序和切片软件也采用的右手定则。工作平面位于面上时，它们会跟随该面。如果它们挡路，可以在这里关闭。</p>
 <p><strong class="ui">“所有实体显示边线”</strong> 为每个实体绘制轮廓，颜色由 <strong class="ui">“边线颜色”</strong> 决定（初始为黑色，与 Tinkercad 相同）：当深色彼此混在一起时会很有帮助。默认关闭，非常大的导入网格会被略过。</p>
@@ -965,7 +960,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>在 the public site 和其他 Web 服务器上，已打开的页面会自行发现更新。它会不时向服务器询问版本，当你回到该标签页时也会询问；如果它需要的某个程序文件消失了，则立即询问。若期间安装了新内容，右下角的卡片会提示并列出新内容。<strong class="ui">“保存并重新加载”</strong> 会先把当前打开的设计写入浏览器，然后重新加载页面；设计会按你离开时的样子恢复。<strong class="ui">“稍后”</strong> 会让卡片推迟 15 分钟。请尽快重新加载：停留在旧版本的页面可能加载新版本中不匹配的部分。这种情况已经发生时也会出现同一张卡片：CAD 工作进程只在首次需要时加载，它们会说明自己来自哪个构建；如果不是页面自身的构建——更新之后，或使用了旧版本的存储副本——卡片会要求重新加载，以免两者互相误解。</p>
 <p>PrintCaddy 在多个标签页中打开时，它们会互相照应：如果另一个标签页已在运行较新版本，旧标签页底部会出现提示，请你重新加载它。如果同一个设计在两个标签页中打开，两者都会警告，因为它们会自动保存并相互覆盖。如果已有一个标签页打开，你又在另一个标签页中打开 PrintCaddy，新标签页会建议在旧标签页中继续，并主动提出关闭自己。如果你确实想要两个标签页，比如并排查看两个设计，请在那里点击 <strong class="ui">“在此继续工作”</strong>。本指南也会在单独的标签页中打开：当 PrintCaddy 在旁边打开时，其右上角的按钮显示为“返回编辑器”，点击会关闭指南，而不是再开一个编辑器。</p>
 <h3 id="offline-and-install--language-and-appearance">语言与外观</h3>
-<p>在右上角从语言列表中选择语言。旁边的配色方案提供 <strong class="ui">“系统”</strong>（跟随操作系统）、<strong class="ui">“浅色”</strong>、<strong class="ui">“深色”</strong> 和 <strong class="ui">“石墨黑”</strong>，一种中性的深灰色。</p>
+<p>在右上角从语言列表中选择语言。<strong class="ui">“主题”</strong>: <strong class="ui">“浅色”</strong> / <strong class="ui">“深色”</strong>.</p>
 <h3 id="offline-and-install--running-it-yourself">自行运行</h3>
 <p>PrintCaddy 是自由软件（AGPL-3.0），可以运行在你自己的电脑或服务器上，例如工坊、俱乐部或学校。有几种方式，见 <a href="/source/">GitHub 上的 README</a>：</p>
 <ul><li><strong>Windows 快速开始：</strong> 在 PowerShell 中输入一行命令即可安装全部内容，并在桌面放置快捷方式。当 PrintCaddy 已在运行时，再次双击不会启动第二个服务器，只会打开页面。</li><li><strong>静态导出：</strong> 结果是普通文件，任何 Web 服务器都能提供。它们应位于地址根目录（<code>https://printcaddy.example.com/</code> 或 <code>http://192.168.0.5:8080/</code>），不能放在子文件夹中，也不能从磁盘直接打开；具体步骤见 README。如果 <code>index.html</code> 旁边有可写文件夹 <code>store</code>，并且服务器装有 PHP，它还会成为设计的共享存储。</li></ul>

@@ -25,7 +25,7 @@
     <meta property="og:description" content="التنقل حول المشهد، النظر مباشرة، ووضع أشكال جديدة على أي سطح تريده.">
     <meta property="og:image" content="/assets/brand/app-social.png">
     <link rel="icon" href="/assets/brand/app-logo.svg">
-    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
     <style>
 :root {
   color-scheme: light;
@@ -43,11 +43,6 @@
   color-scheme: dark;
   --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b3a48d; --edge: #362d21;
   --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
-}
-/* Graphite is the dark theme with the warm browns turned grey (the program's own Graphite, see scripts/generate-graphite-theme.mjs); the orange accent stays. */
-:root[data-theme="dark"][data-palette="graphite"] {
-  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
-  --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 76px; }
@@ -160,7 +155,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 @media (max-width: 560px) { .print-contents { columns: 1; } }
 @media print {
   @page { margin: 16mm 14mm; }
-  :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"] {
+  :root, :root[data-theme="dark"] {
     color-scheme: light;
     --ground: #ffffff; --card: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c; --edge: #cfcfcf;
     --accent: #8a4d04; --tint: #f1f1f1; --code: #f1f1f1;
@@ -227,7 +222,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <section class="guide-part"><h3 id="the-settings-window">نافذة الإعدادات (The settings window)</h3>
 <p>الترس في الشريط (<strong class="ui">«إعدادات مساحة العمل»</strong>) يفتح الإعدادات. على اليسار خمسة أقسام: <strong class="ui">«المظهر»</strong> و<strong class="ui">«القياس»</strong> و<strong class="ui">«سطح العمل»</strong> و<strong class="ui">«افتراضيات الأشكال»</strong> و<strong class="ui">«السجل»</strong>. ويُعتمد كل تغيير فورًا. و<strong class="ui">«تطبيق التغييرات»</strong> في الأسفل يحفظ الإعدادات الحالية كقيم افتراضية، فيبدأ التصميم الجديد بها. والملف الذي تفتحه يجلب إعداداته الخاصة؛ و<strong class="ui">«استخدام إعداداتي الافتراضية»</strong> بجانبه يضع ألوانك وشبكتك وبقية ما حفظته على التصميم المفتوح، مع الإبقاء على وحداته. وإذا كانت في إعدادك الافتراضي طابعة، فإنها تأتي مع مقاس لوحتها؛ ومن دونها يحتفظ التصميم بلوحته وطابعته. و<strong class="ui">«إغلاق الإعدادات»</strong> في أعلى اليمين يغلق النافذة. ويمر هذا الجزء على الإعدادات واحدًا واحدًا.</p>
 </section><section class="guide-part"><h3 id="appearance-theme-toolbar-and-view-cube">المظهر: نظام الألوان وشريط الأدوات ومكعب العرض (Appearance: theme, toolbar and view cube)</h3>
-<p>يضبط <strong class="ui">«نظام الألوان»</strong> ألوان البرنامج كله: <strong class="ui">«النظام»</strong> يتبع جهاز الكمبيوتر، والخيارات الأخرى <strong class="ui">«فاتح»</strong> و<strong class="ui">«داكن»</strong> و<strong class="ui">«غرافيت (داكن محايد)»</strong>. ويمكنك تغييره أيضًا في أعلى يمين المحرر.</p>
+<p><strong class="ui">«نظام الألوان»</strong>: <strong class="ui">«فاتح»</strong> / <strong class="ui">«داكن»</strong>. ويمكنك تغييره أيضًا في أعلى يمين المحرر.</p>
 <p>يجعل <strong class="ui">«حجم شريط الأدوات»</strong> أزرار الشريط في الأعلى، وقائمة الأشكال فيه، وعناصر التحكم بالكاميرا على اليسار، ولوحة الخصائص على اليمين أصغر أو أكبر: <strong class="ui">«صغير»</strong> أو <strong class="ui">«متوسط»</strong> (كما كان دائمًا) أو <strong class="ui">«كبير»</strong>. يترك الحجم الصغير مساحة أكبر لسطح العمل على الكمبيوتر المحمول، ويسهل الحجم الكبير الإصابة على شاشة كبيرة أو بالإصبع. ومع الأزرار الكبيرة تنتقل مجموعات الشريط إلى صف ثانٍ عندما تكون النافذة أضيق منها. ويُحفظ الحجم في هذا المتصفح وينطبق على كل تصميم.</p>
 <p><strong class="ui">«الأشكال بالألوان»</strong> يضع على صور مكتبة الأشكال اللون الذي يبدأ به الشكل الجديد (لون نوعه، أو اللون الذي حفظته بـ<strong class="ui">«حفظ كقيم افتراضية»</strong>). أوقفه إذا كنت تفضّل الصور الرمادية؛ ويتذكر متصفحك اختيارك.</p>
 <p>يضع <strong class="ui">«موضع مكعب العرض»</strong> مكعب العرض في زاوية أخرى من سطح العمل: <strong class="ui">«أعلى اليسار»</strong> (كما كان دائمًا) أو <strong class="ui">«أعلى اليمين»</strong> أو <strong class="ui">«أسفل اليسار»</strong> أو <strong class="ui">«أسفل اليمين»</strong>. وفي أي زاوية غير أعلى اليسار، تصعد عناصر التحكم بالكاميرا إلى المكان الذي تركه المكعب. وفي أسفل اليمين يقف المكعب فوق عنصر <strong class="ui">«شبكة الالتقاط»</strong> مباشرة. وما دامت خصائص شكل مفتوحة على اليمين، يتنحى المكعب الموجود على اليمين إلى يسارها. وتُحفظ الزاوية في هذا المتصفح وتنطبق على كل تصميم. وفي النافذة الضيقة، مثل الهاتف، يُخفى هذا الإعداد ويبقى المكعب في أعلى اليسار.</p>
@@ -238,7 +233,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>ولعرض الرسم التخطيطي ألوان خاصة به: <strong class="ui">«الرسم التخطيطي: خلفية النافذة (الوضع الفاتح)»</strong> للنافذة حول الورقة، و<strong class="ui">«الرسم التخطيطي: المساحة تحت الشبكة (الوضع الفاتح)»</strong> للورقة تحت الشبكة، و<strong class="ui">«الرسم التخطيطي: لون الشبكة (الوضع الفاتح)»</strong>، وكلها للوضع الفاتح. و<strong class="ui">«الرسم التخطيطي مثل منطقة العمل»</strong> يأخذ ألوان منطقة العمل الثلاثة بنقرة واحدة.</p>
 <p>يضبط <strong class="ui">«المظهر الكلاسيكي»</strong> منطقة العمل كما يعرضها Tinkercad: أرضية بيضاء، وشبكة مليمترية زرقاء باهتة مع خط أغمق كل سنتيمتر، وخطوط حواف سوداء، وضوء من الأعلى مع ظلال ناعمة. ويمكن تغيير كل قيمة وحدها بعد ذلك. وتبدأ كلها بالشكل الذي بدا به PrintCaddy دائمًا، وما يناسبك يعتمد على شاشتك.</p>
 <figure><img src="/dalil/img/settings-appearance.webp" alt="الإعدادات تحت المظهر: ألوان الخلفية وسطح العمل للوضع الفاتح، ومفتاح خطوط الحواف على جميع الأجسام." width="1280" height="800" loading="lazy"><figcaption>الإعدادات تحت المظهر: ألوان الخلفية وسطح العمل للوضع الفاتح، ومفتاح خطوط الحواف على جميع الأجسام.</figcaption></figure>
-<figure><img src="/dalil/img/editor-dark.webp" alt="المحرر في نظام الألوان الداكن. تضبط نظام الألوان في أعلى اليمين: النظام، فاتح، داكن أو غرافيت." width="1280" height="800" loading="lazy"><figcaption>المحرر في نظام الألوان الداكن. تضبط نظام الألوان في أعلى اليمين: النظام، فاتح، داكن أو غرافيت.</figcaption></figure>
+<figure><img src="/dalil/img/editor-dark.webp" alt="المحرر في نظام الألوان الداكن." width="1280" height="800" loading="lazy"><figcaption>المحرر في نظام الألوان الداكن.</figcaption></figure>
 </section><section class="guide-part"><h3 id="appearance-axis-arrows-and-edge-lines">المظهر: أسهم المحاور وخطوط الحواف (Appearance: axis arrows and edge lines)</h3>
 <p><strong class="ui">«أسهم المحاور»</strong> (يعمل افتراضيًا) يرسم ثلاثة أسهم في الزاوية الخلفية اليسرى من اللوحة: <strong>X</strong> باللون الأحمر إلى اليمين، و<strong>Y</strong> باللون الأخضر إلى الخلف، و<strong>Z</strong> باللون الأزرق إلى الأعلى، بالاتجاه الذي تُحسب فيه حقول الموضع. هذه هي قاعدة اليد اليمنى التي يستخدمها Tinkercad وبرامج CAD وبرامج التقطيع أيضًا. ومع وجود سطح العمل على وجه، فإنها تتبعه. أوقف تشغيلها هنا إذا كانت تعيق طريقك.</p>
 <p><strong class="ui">«خطوط الحواف على جميع الأجسام»</strong> يرسم حدًا خارجيًا على كل جسم، بلون <strong class="ui">«لون خط الحافة»</strong> (أسود في البداية، كما في Tinkercad): يساعد ذلك عندما تختلط الألوان الداكنة ببعضها. وهو متوقف افتراضيًا، وتُستثنى الشبكات المستوردة الكبيرة جدًا.</p>

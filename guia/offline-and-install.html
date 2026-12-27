@@ -26,7 +26,7 @@
     <meta property="og:description" content="Como abrir o PrintCaddy como um programa comum, mesmo sem rede, e como rodá-lo no seu próprio computador.">
     <meta property="og:image" content="/assets/brand/app-social.png">
     <link rel="icon" href="/assets/brand/app-logo.svg">
-    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
     <style>
 :root {
   color-scheme: light;
@@ -44,11 +44,6 @@
   color-scheme: dark;
   --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b3a48d; --edge: #362d21;
   --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
-}
-/* Graphite is the dark theme with the warm browns turned grey (the program's own Graphite, see scripts/generate-graphite-theme.mjs); the orange accent stays. */
-:root[data-theme="dark"][data-palette="graphite"] {
-  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
-  --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 76px; }
@@ -161,7 +156,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 @media (max-width: 560px) { .print-contents { columns: 1; } }
 @media print {
   @page { margin: 16mm 14mm; }
-  :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"] {
+  :root, :root[data-theme="dark"] {
     color-scheme: light;
     --ground: #ffffff; --card: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c; --edge: #cfcfcf;
     --accent: #8a4d04; --tint: #f1f1f1; --code: #f1f1f1;
@@ -203,7 +198,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>O mesmo cartão aparece quando isso já aconteceu: os módulos de cálculo de CAD, que só carregam quando você precisa deles pela primeira vez, informam de qual versão são. Se não for a da própria página (depois de uma atualização, ou com uma cópia guardada de uma versão antiga), o cartão pede que você recarregue antes que os dois deixem de se entender.</p>
 <p>Quando o PrintCaddy está aberto em várias abas, elas cuidam umas das outras: se outra aba já roda uma versão mais nova, na parte de baixo da aba antiga, um aviso pede que você a recarregue. E se o mesmo projeto estiver aberto em duas abas, as duas avisam, porque salvam automaticamente e uma sobrescreveria a outra. Se você abrir o PrintCaddy em mais uma aba enquanto já há uma aberta, a nova aba sugere continuar na antiga e se oferece para fechar. Se você quiser duas abas de propósito, por exemplo para dois projetos lado a lado, clique em <strong class="ui">“Continuar trabalhando aqui”</strong> na nova aba. Este guia também abre numa aba própria: enquanto o PrintCaddy estiver aberto ao lado, o botão do guia, no canto superior direito, diz &quot;Voltar ao editor&quot; e fecha o guia, em vez de abrir o editor uma segunda vez.</p>
 </section><section class="guide-part"><h2 id="idioma-e-aparencia">Idioma e aparência</h2>
-<p>Você escolhe o idioma no canto superior direito, na lista de idiomas. O esquema de cores ao lado oferece <strong class="ui">“Sistema”</strong> (segue o sistema operacional), <strong class="ui">“Claro”</strong>, <strong class="ui">“Escuro”</strong> e <strong class="ui">“Grafite”</strong>, um cinza-escuro neutro.</p>
+<p>Você escolhe o idioma no canto superior direito, na lista de idiomas. <strong class="ui">“Tema”</strong>: <strong class="ui">“Claro”</strong> / <strong class="ui">“Escuro”</strong>.</p>
 </section><section class="guide-part"><h2 id="rodando-por-conta-propria">Rodando por conta própria</h2>
 <p>PrintCaddy é software livre (AGPL-3.0) e pode rodar no seu próprio computador ou servidor, por exemplo numa oficina, num clube ou numa escola. Há várias formas, descritas no <a href="/source/">README no GitHub</a>:</p>
 <ul><li><strong>O início rápido no Windows:</strong> uma única linha no PowerShell instala tudo e põe um atalho na área de trabalho. Se o PrintCaddy já estiver rodando, outro clique duplo não inicia um segundo servidor, só abre a página.</li><li><strong>Exportação estática:</strong> o resultado são arquivos simples que qualquer servidor web consegue servir. Eles precisam ficar na raiz de um endereço (<code>https://printcaddy.example.com/</code> ou <code>http://192.168.0.5:8080/</code>), não numa subpasta nem abertos direto do disco; o README traz o passo a passo. Se o servidor tiver PHP e houver uma pasta <code>store</code> gravável ao lado do <code>index.html</code>, a exportação também passa a ser o armazenamento compartilhado de projetos.</li></ul>

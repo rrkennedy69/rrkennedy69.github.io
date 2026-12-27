@@ -12,7 +12,7 @@
     <meta property="og:description" content="Vsa poglavja eno za drugim, za tiskanje ali shranjevanje kot PDF: pritisni Ctrl+P in v nastavitvah tiskanja izklopi »Glave in noge«. Če želiš natisniti le del, tam izberi številke strani.">
     <meta property="og:image" content="/assets/brand/app-social.png">
     <link rel="icon" href="/assets/brand/app-logo.svg">
-    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
     <style>
 :root {
   color-scheme: light;
@@ -30,11 +30,6 @@
   color-scheme: dark;
   --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b3a48d; --edge: #362d21;
   --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
-}
-/* Graphite is the dark theme with the warm browns turned grey (the program's own Graphite, see scripts/generate-graphite-theme.mjs); the orange accent stays. */
-:root[data-theme="dark"][data-palette="graphite"] {
-  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
-  --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 76px; }
@@ -147,7 +142,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 @media (max-width: 560px) { .print-contents { columns: 1; } }
 @media print {
   @page { margin: 16mm 14mm; }
-  :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"] {
+  :root, :root[data-theme="dark"] {
     color-scheme: light;
     --ground: #ffffff; --card: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c; --edge: #cfcfcf;
     --accent: #8a4d04; --tint: #f1f1f1; --code: #f1f1f1;
@@ -202,7 +197,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <h4 id="prvi-koraki--nastavitve-delovnega-prostora">Nastavitve delovnega prostora</h4>
 <p><strong class="ui">„Nastavitve delovnega prostora“</strong> odpre nastavitve delovne površine: enota, velikost plošče, tiskalnik, mreža, barve, svetloba in drugo. Več v poglavju <a href="#chapter-pogled-in-delovna-ravnina">Pogled in delovna ravnina</a>.</p>
 <h4 id="prvi-koraki--tema">Tema</h4>
-<p><strong class="ui">„Tema“</strong> čisto na vrhu določa videz PrintCaddya: kot sistem, svetel, temen ali grafiten.</p>
+<p><strong class="ui">„Tema“</strong>: <strong class="ui">„Svetla“</strong> / <strong class="ui">„Temna“</strong>.</p>
 <h4 id="prvi-koraki--preimenuj-projekt">Preimenuj projekt</h4>
 <p><strong class="ui">„Preimenuj projekt“</strong>: svinčnik ob imenu čisto na vrhu. Vpišite novo ime in pritisnite <kbd>Enter</kbd>.</p>
 <h4 id="prvi-koraki--ime-projekta">Ime projekta</h4>
@@ -277,7 +272,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>Dva drsnika pod <strong class="ui">„Videz“</strong> določata, kako so telesa osvetljena. <strong class="ui">„Moč sence“</strong> pove, kako temne so vržene sence, <strong class="ui">„Kontrast senčenja“</strong> pa premakne svetlobo z enakomerne okoliške svetlobe k glavni: proti »močno« postanejo senčne strani temnejše in sence bolje vidne, proti »mehko« postane vse bolj ploskovno. Na zgornjem koncu je kontrast zelo močan, tako da senčne strani in sence postanejo res temne. <strong class="ui">„Mehkoba senc“</strong> naredi robove senc mehke namesto ostrih. <strong class="ui">„Smer svetlobe“</strong> zavrti glavno svetlobo okoli plošče (0° od spredaj, 90° z desne), <strong class="ui">„Višina svetlobe“</strong> pa jo dvigne; pri 90° stoji kot v Tinkercadu navpično nad ploščo in sence padejo natanko pod telesa. <strong class="ui">„Ponastavi svetlobo in sence“</strong> vse vrne nazaj. <strong class="ui">„Klasičen videz“</strong> nastavi delovni prostor tako, kot ga kaže Tinkercad: bel ozadje, svetlomodra mreža v razmiku milimetra z močnejšo črto vsak centimeter, črne robne črte, svetloba od zgoraj z mehkimi senca­mi. Potem lahko vsako vrednost še posebej spremeniš. Vse se začne tako, kot je PrintCaddy vedno izgledal, kaj ustreza, pa je odvisno tudi od tvojega monitorja. Skicirni pogled ima lastne barve: <strong class="ui">„Ozadje skice (svetla tema)“</strong> za okno okoli ploskve, <strong class="ui">„Skica: površina pod mrežo (svetla tema)“</strong> za ploskev pod mrežo in <strong class="ui">„Barva mreže skice (svetla tema)“</strong>, vse za svetlo temo. <strong class="ui">„Skica kot delovno območje“</strong> z enim klikom prevzame tri barve delovnega prostora.</p>
 <figure><img src="/guide/img/settings-appearance.webp" alt="Nastavitve pod Videz: barva ozadja in delovne ravnine za svetlo temo ter stikalo za robne črte na vseh telesih." width="1280" height="800"><figcaption>Nastavitve pod Videz: barva ozadja in delovne ravnine za svetlo temo ter stikalo za robne črte na vseh telesih.</figcaption></figure>
 <figure><img src="/guide/img/edge-lines.webp" alt="Tri temna telesa z vklopljenimi robnimi črtami: obrisi jih ločijo med seboj." width="1280" height="800"><figcaption>Tri temna telesa z vklopljenimi robnimi črtami: obrisi jih ločijo med seboj.</figcaption></figure>
-<figure><img src="/guide/img/editor-dark.webp" alt="Urejevalnik v temni barvni shemi. Barvno shemo nastaviš zgoraj desno: Sistem, Svetla, Temna ali Grafit." width="1280" height="800"><figcaption>Urejevalnik v temni barvni shemi. Barvno shemo nastaviš zgoraj desno: Sistem, Svetla, Temna ali Grafit.</figcaption></figure>
+<figure><img src="/guide/img/editor-dark.webp" alt="Urejevalnik v temni barvni shemi." width="1280" height="800"><figcaption>Urejevalnik v temni barvni shemi.</figcaption></figure>
 <p><strong class="ui">„Velikost orodne vrstice“</strong> pod <strong class="ui">„Videz“</strong> naredi gumbe vrstice zgoraj, njen meni oblik, upravljanje kamere levo in ploščo lastnosti desno manjše ali večje: <strong class="ui">„Majhna“</strong>, <strong class="ui">„Srednja“</strong> (kot doslej) ali <strong class="ui">„Velika“</strong>. Majhna pusti na prenosniku več prostora za delovno ravnino, velika je lažje zadeti na velikem zaslonu ali s prstom. Z velikimi gumbi gredo skupine vrstice v drugo vrstico, če je okno zanje preozko. Velikost si zapomni ta brskalnik in velja za vsak načrt.</p>
 <p><strong class="ui">„Položaj kocke za usmerjanje“</strong> pod <strong class="ui">„Videz“</strong> postavi kocko za usmerjanje pogleda v drug kot delovne površine: <strong class="ui">„Zgoraj levo“</strong> (kot doslej), <strong class="ui">„Zgoraj desno“</strong>, <strong class="ui">„Spodaj levo“</strong> ali <strong class="ui">„Spodaj desno“</strong>. V vsakem kotu razen zgoraj levo se upravljanje kamere pomakne navzgor na mesto, ki ga je kocka izpraznila. Spodaj desno stoji kocka tik nad gumbom <strong class="ui">„Mreža pripenjanja“</strong>. Dokler so desno odprte lastnosti oblike, se kocka na desni strani umakne levo od njih. Kot si zapomni ta brskalnik in velja za vsak načrt. V ozkem oknu, na primer na telefonu, je nastavitev skrita in kocka ostane zgoraj levo.</p>
 <aside class="tip"><p><strong>Namig:</strong> Ne vrti več pogleda, ko deleže natančno postavljaš drug ob drugega. S številskimi tipkami preklopi na raven pogled od zgoraj ali od spredaj in s <kbd>O</kbd> preklopi na ploski prikaz. Tako takoj vidiš, ali sta dva roba res poravnana.</p></aside>
@@ -952,7 +947,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>Na the public site in na drugih spletnih strežnikih odprta stran posodobitev opazi sama. Strežnik vpraša za njegovo različico občasno, ko se vrneš na zavihek, in takoj, če datoteka programa, ki jo potrebuje, izgine. Če je medtem nameščeno kaj novega, kartica spodaj desno to pove in našteje novosti. <strong class="ui">„Shrani in naloži znova“</strong> najprej zapiše načrt, ki ga imaš odprtega, v brskalnik in nato znova naloži stran; načrt se vrne, kakor si ga pustil. <strong class="ui">„Pozneje“</strong> zadrži kartico za 15 minut. Naloži znova kmalu: stran, ki ostane na stari različici, lahko naloži dele nove, ki ne pašejo skupaj. Ista kartica se pokaže, ko se je to že zgodilo: delavci CAD, ki se naložijo šele, ko jih prvič potrebuješ, povedo, iz katere gradnje so, in če ni gradnja same strani – po posodobitvi ali s shranjeno kopijo starejše različice – kartica zahteva ponovno nalaganje, preden se oba nesporazumeta.</p>
 <p>Če je PrintCaddy odprt v več zavihkih, zavihki pazijo drug na drugega: če v drugem zavihku že teče novejša različica, opomba spodaj v starem zavihku prosi, naj ga ponovno naložiš. In če je isti načrt odprt v dveh zavihkih, oba na to opozorita, saj se shranjujeta samodejno in bi drug drugega prepisovala. Če PrintCaddy odpreš v še enem zavihku, čeprav je en že odprt, ti novi zavihek svetuje, da nadaljuješ v starem, in ponudi, da se sam zapre. Če namerno želiš dva zavihka, na primer za dva načrta drug ob drugem, tam klikni <strong class="ui">„Nadaljuj z delom tukaj“</strong>. Tudi ta navodila se odprejo v lastnem zavihku: če je PrintCaddy zraven odprt, se njihov gumb zgoraj desno imenuje »Nazaj v urejevalnik« in zapre navodila, namesto da bi urejevalnik odprl drugič.</p>
 <h3 id="offline-in-namestitev--jezik-in-videz">Jezik in videz</h3>
-<p>Jezik izbereš zgoraj desno, na seznamu jezikov. Barvna shema ob njem ponuja <strong class="ui">„Sistemska“</strong> (sledi operacijskemu sistemu), <strong class="ui">„Svetla“</strong>, <strong class="ui">„Temna“</strong> in <strong class="ui">„Grafitna“</strong>, nevtralno temno sivo.</p>
+<p>Jezik izbereš zgoraj desno, na seznamu jezikov. <strong class="ui">„Tema“</strong>: <strong class="ui">„Svetla“</strong> / <strong class="ui">„Temna“</strong>.</p>
 <h3 id="offline-in-namestitev--lastno-upravljanje">Lastno upravljanje</h3>
 <p>PrintCaddy je prosta programska oprema (AGPL-3.0) in ga lahko upravljaš na lastnem računalniku ali strežniku, na primer v delavnici, društvu ali šoli. Za to je več poti, opisanih v <a href="/source/">README na GitHubu</a>:</p>
 <ul><li><strong>Hitri začetek v Windowsih:</strong> Ena sama vrstica v PowerShellu vse namesti in ustvari bližnjico na namizju. Če PrintCaddy že teče, nov dvoklik ne zažene drugega strežnika, ampak samo odpre stran.</li><li><strong>Statični izvoz:</strong> Rezultat sestoji iz samih datotek, ki jih lahko dostavi vsak spletni strežnik. Sodijo na koren naslova (<code>https://printcaddy.example.com/</code> ali <code>http://192.168.0.5:8080/</code>), ne v podmapo in ne odprte z diska; koraki so v README. Z zapisljivo mapo <code>store</code> ob <code>index.html</code> in PHP na strežniku iz tega nastane tudi skupno odlagališče za načrte.</li></ul>

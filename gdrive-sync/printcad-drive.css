@@ -14,7 +14,6 @@
 
 .pcd-home-sync{position:fixed;right:12px;bottom:34px;width:10px;height:10px;border-radius:50%;border:2px solid #4285f4;border-top-color:transparent;animation:pcd-spin .9s linear infinite;z-index:50;pointer-events:none;opacity:.8}
 .pcd-home-sync[hidden]{display:none}
-html[data-palette="night"] .pcd-home-sync{border-color:#ff2a2a;border-top-color:transparent}
 @keyframes pcd-spin{to{transform:rotate(360deg)}}
 .pc-save-settings{margin:0 0 18px;padding-left:12px;border-left:3px solid #8A98A6}
 .pc-save-settings .workspace-toggle input,.pc-save-settings select{accent-color:#8A98A6}

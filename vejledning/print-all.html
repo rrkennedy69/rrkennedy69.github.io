@@ -12,7 +12,7 @@
     <meta property="og:description" content="Hvert kapitel efter hinanden, til udskrivning eller til at gemme som PDF: tryk Ctrl+P og slå &quot;Sidehoveder og sidefødder&quot; fra i udskriftsindstillingerne. For kun at udskrive en del, vælg sidetallene der.">
     <meta property="og:image" content="/assets/brand/app-social.png">
     <link rel="icon" href="/assets/brand/app-logo.svg">
-    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
     <style>
 :root {
   color-scheme: light;
@@ -30,11 +30,6 @@
   color-scheme: dark;
   --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b3a48d; --edge: #362d21;
   --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
-}
-/* Graphite is the dark theme with the warm browns turned grey (the program's own Graphite, see scripts/generate-graphite-theme.mjs); the orange accent stays. */
-:root[data-theme="dark"][data-palette="graphite"] {
-  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
-  --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 76px; }
@@ -147,7 +142,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 @media (max-width: 560px) { .print-contents { columns: 1; } }
 @media print {
   @page { margin: 16mm 14mm; }
-  :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"] {
+  :root, :root[data-theme="dark"] {
     color-scheme: light;
     --ground: #ffffff; --card: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c; --edge: #cfcfcf;
     --accent: #8a4d04; --tint: #f1f1f1; --code: #f1f1f1;
@@ -202,7 +197,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <h4 id="getting-started--arbejdsomradeindstillinger">Arbejdsområdeindstillinger</h4>
 <p><strong class="ui">“Arbejdsområdeindstillinger”</strong> åbner indstillingerne for arbejdsområdet: enhed, pladens størrelse, printer, gitter, farver, lys og mere. Mere i <a href="#chapter-view-and-workplane">Visning og arbejdsplan</a>.</p>
 <h4 id="getting-started--farveskema">Farveskema</h4>
-<p><strong class="ui">“Farveskema”</strong> helt øverst bestemmer, hvordan PrintCaddy ser ud: som dit system, lyst, mørkt eller grafit.</p>
+<p><strong class="ui">“Farveskema”</strong>: <strong class="ui">“Lys”</strong> / <strong class="ui">“Mørk”</strong>.</p>
 <h4 id="getting-started--omd-b-design">Omdøb design</h4>
 <p><strong class="ui">“Omdøb design”</strong>: blyanten ved siden af navnet helt øverst. Skriv det nye navn og tryk <kbd>Enter</kbd>.</p>
 <h4 id="getting-started--designnavn">Designnavn</h4>
@@ -276,7 +271,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <h4 id="view-and-workplane--indstillingsvinduet">Indstillingsvinduet</h4>
 <p>Tandhjulet i båndet (<strong class="ui">“Arbejdsområdeindstillinger”</strong>) åbner indstillingerne. Til venstre er fem områder: <strong class="ui">“Udseende”</strong>, <strong class="ui">“Mål”</strong>, <strong class="ui">“Arbejdsplan”</strong>, <strong class="ui">“Formstandarder”</strong> og <strong class="ui">“Historik”</strong>. En ændring gælder med det samme. <strong class="ui">“Anvend ændringer”</strong> nederst gemmer de aktuelle indstillinger som standard, så et nyt design starter med dem. En fil du åbner bringer sine egne indstillinger med; <strong class="ui">“Brug min standard”</strong> ved siden af den lægger dine gemte farver, dit gitter og resten på det åbne design, mens enhederne bliver som de er. Står der en printer i din standard, kommer den med sin pladestørrelse; ellers beholder designet sin plade og sin printer. <strong class="ui">“Luk”</strong> øverst til højre lukker vinduet. Det her gennemgår indstillingerne én for én.</p>
 <h4 id="view-and-workplane--udseende-tema-v-rkt-jsbj-lke-og-visningskube">Udseende: tema, værktøjsbjælke og visningskube</h4>
-<p><strong class="ui">“Farveskema”</strong> sætter farveskemaet for hele programmet: <strong class="ui">“System”</strong> følger din computer, de andre er <strong class="ui">“Lys”</strong>, <strong class="ui">“Mørk”</strong> og <strong class="ui">“Grafit (neutral mørk)”</strong>. Du kan også ændre det øverst til højre i editoren.</p>
+<p><strong class="ui">“Farveskema”</strong>: <strong class="ui">“Lys”</strong> / <strong class="ui">“Mørk”</strong>. Du kan også ændre det øverst til højre i editoren.</p>
 <p><strong class="ui">“Værktøjsbjælke-størrelse”</strong> gør knapperne i båndet øverst, dets formmenu, kamerakontrollerne til venstre og egenskabspanelet til højre mindre eller større: <strong class="ui">“Lille”</strong>, <strong class="ui">“Mellem”</strong> (som det altid var) eller <strong class="ui">“Stor”</strong>. Små efterlader mere plads til arbejdsplanet på en bærbar; store er lettere at ramme på en stor skærm eller med en finger. Med store knapper går båndets grupper på en anden række når vinduet er for smalt til dem. Størrelsen gemmes i denne browser og holder for hvert design.</p>
 <p><strong class="ui">“Former i farve”</strong> sætter den farve, en ny form starter med, på billederne i formbiblioteket (farven for sin art, eller den du gemte med <strong class="ui">“Gem som standard”</strong>). Slå det fra, hvis du foretrækker grå billeder; din browser husker valget.</p>
 <p><strong class="ui">“Placering af orienteringskuben”</strong> sætter visningskuben i et andet hjørne af arbejdsplanet: <strong class="ui">“Øverst til venstre”</strong> (som det altid var), <strong class="ui">“Øverst til højre”</strong>, <strong class="ui">“Nederst til venstre”</strong> eller <strong class="ui">“Nederst til højre”</strong>. I alle hjørner undtagen øverst til venstre rykker kamerakontrollerne op på den plads, kuben forlod. Nederst til højre står kuben lige over <strong class="ui">“Snap til gitter”</strong>-kontrollen. Mens en forms egenskaber er åbne til højre, viger en kube i højre side til venstre for dem. Hjørnet gemmes i denne browser og holder for hvert design. I et smalt vindue, som på en telefon, er indstillingen skjult, og kuben bliver øverst til venstre.</p>
@@ -287,7 +282,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>Skitsevisningen har sine egne farver: <strong class="ui">“Skitse: vinduesbaggrund (lys tema)”</strong> for vinduet omkring arket, <strong class="ui">“Skitse: område under gitteret (lys tema)”</strong> for arket under gitteret, og <strong class="ui">“Skitse: gitterfarve (lys tema)”</strong>, alle for det lyse tema. <strong class="ui">“Skitse som arbejdsområde”</strong> tager arbejdsområdets tre farver i ét klik.</p>
 <p><strong class="ui">“Klassisk udseende”</strong> sætter arbejdsområdet op som Tinkercad viser det: hvid bund, et lyseblåt millimetergitter med en mørkere linje hver centimeter, sorte kantlinjer, lys fra oven med bløde skygger. Hver værdi kan stadig ændres for sig bagefter. Alle starter som PrintCaddy altid har set ud, og hvad der passer dig afhænger af din skærm.</p>
 <figure><img src="/guide/img/settings-appearance.webp" alt="Indstillingerne under Udseende: baggrunds- og arbejdsplanfarver for det lyse tema, og kontakten for kantlinjer på alle former." width="1280" height="800"><figcaption>Indstillingerne under Udseende: baggrunds- og arbejdsplanfarver for det lyse tema, og kontakten for kantlinjer på alle former.</figcaption></figure>
-<figure><img src="/guide/img/editor-dark.webp" alt="Editoren i det mørke farveskema. Du sætter farveskemaet øverst til højre: System, Lys, Mørk eller Grafit." width="1280" height="800"><figcaption>Editoren i det mørke farveskema. Du sætter farveskemaet øverst til højre: System, Lys, Mørk eller Grafit.</figcaption></figure>
+<figure><img src="/guide/img/editor-dark.webp" alt="Editoren i det mørke farveskema." width="1280" height="800"><figcaption>Editoren i det mørke farveskema.</figcaption></figure>
 <h4 id="view-and-workplane--udseende-aksepile-og-kantlinjer">Udseende: aksepile og kantlinjer</h4>
 <p><strong class="ui">“Aksepile”</strong> (til som standard) tegner tre pile ved pladens bagerste venstre hjørne: <strong>X</strong> i rød til højre, <strong>Y</strong> i grøn bagud og <strong>Z</strong> i blå opad, den måde positionsfelterne tæller på. Det er højrehåndsreglen Tinkercad, CAD-programmer og slicerne også bruger. Med arbejdsplanet på en flade følger de den. Slå dem fra her hvis de er i vejen.</p>
 <p><strong class="ui">“Kantlinjer på alle former”</strong> tegner et omrids på hvert legeme, i farven <strong class="ui">“Kantlinjefarve”</strong> (sort til at begynde med, som i Tinkercad): det hjælper når mørke farver løber sammen. Det er fra som standard, og meget store importerede meshes udelades.</p>
@@ -1022,7 +1017,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>På the public site og på andre webservere lægger en åben side selv mærke til en opdatering. Den spørger serveren om dens version nu og da, når du kommer tilbage til fanen, og med det samme hvis en programfil den har brug for er forsvundet. Når noget nyt er installeret i mellemtiden, siger et kort i nederste højre hjørne det og lister hvad der er nyt. <strong class="ui">“Gem og genindlæs”</strong> skriver designet du har åbent i browseren først og indlæser så siden igen; designet kommer tilbage som du forlod det. <strong class="ui">“Senere”</strong> holder kortet tilbage i 15 minutter. Genindlæs snart: en side der bliver på den gamle version kan indlæse dele af den nye der ikke passer. Det samme kort vises når det allerede er sket: CAD-arbejderne, som kun indlæses når du først har brug for dem, siger hvilken build de er fra, og hvis det ikke er sidens egen - efter en opdatering, eller med en gemt kopi af en ældre version - beder kortet om en genindlæsning før de to misforstår hinanden.</p>
 <p>Når PrintCaddy er åben i flere faner, holder de øje med hinanden: hvis en anden fane allerede kører en nyere version, beder en note i bunden af den gamle fane dig genindlæse den. Og hvis det samme design er åbent i to faner, advarer begge, fordi de gemmer automatisk og ville overskrive hinanden. Hvis du åbner PrintCaddy i endnu en fane mens en allerede er åben, foreslår den nye fane at fortsætte i den gamle og tilbyder at lukke sig selv. Hvis du vil have to faner med vilje, for eksempel til to designs side om side, klik der på <strong class="ui">“Bliv ved med at arbejde her”</strong>. Denne vejledning åbner også i sin egen fane: mens PrintCaddy er åben ved siden af, læser dens knap øverst til højre &quot;Tilbage til editoren&quot; og lukker vejledningen i stedet for at åbne editoren en gang til.</p>
 <h3 id="offline-and-install--sprog-og-udseende">Sprog og udseende</h3>
-<p>Du sætter sproget øverst til højre, tysk eller engelsk. Farveskemaet ved siden af tilbyder <strong class="ui">“System”</strong> (følger operativsystemet), <strong class="ui">“Lys”</strong>, <strong class="ui">“Mørk”</strong> og <strong class="ui">“Grafit”</strong>, en neutral mørkegrå.</p>
+<p>Du sætter sproget øverst til højre, tysk eller engelsk. <strong class="ui">“Farveskema”</strong>: <strong class="ui">“Lys”</strong> / <strong class="ui">“Mørk”</strong>.</p>
 <h3 id="offline-and-install--k-r-det-selv">Kør det selv</h3>
 <p>PrintCaddy er fri software (AGPL-3.0) og kan køres på din egen computer eller server, for eksempel i et værksted, en klub eller en skole. Der er flere måder, beskrevet i <a href="/source/">README på GitHub</a>:</p>
 <ul><li><strong>Hurtig start på Windows:</strong> En enkelt linje i PowerShell installerer alt og lægger en genvej på skrivebordet. Når PrintCaddy allerede kører, starter endnu et dobbeltklik ikke en anden server og åbner kun siden.</li><li><strong>Statisk eksport:</strong> Resultatet er almindelige filer som enhver webserver kan servere. De hører hjemme ved roden af en adresse (<code>https://printcaddy.eksempel.dk/</code> eller <code>http://192.168.0.5:8080/</code>), ikke i en undermappe og ikke åbnet fra disk; README har trinnene. Med en skrivbar mappe <code>store</code> ved siden af <code>index.html</code> og PHP på serveren bliver det også den delte lagring for designs.</li></ul>
