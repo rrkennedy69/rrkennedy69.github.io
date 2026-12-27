@@ -229,5 +229,23 @@
     return out;
   }
 
-  return { footprints: footprints, fromMesh: fromMesh, boxOf: boxOf, clear: function () { cache.clear(); } };
+  /** The same, exact: worked out by the editor's own geometry, one body at a time. onStep gets the list as far as it is. */
+  function exact(shapes, onStep) {
+    var api = host.PrintCADMesh, list = (shapes || []).filter(function (s) { return s && !s.hidden; });
+    if (!api || !api.silhouette) return Promise.resolve(false);
+    return list.reduce(function (before, shape) {
+      return before.then(function () {
+        var sig = signature(shape, 0), hit = cache.get(shape.id);
+        if (hit && hit.sig === sig && hit.exact) return;
+        return api.silhouette(shape).then(function (loops) {
+          if (!loops || !loops.length) return;
+          cache.set(shape.id, { sig: sig, exact: true, value: [{ pts: loops[0], loops: loops, exact: true }] });
+          if (onStep) onStep(footprints(shapes));
+          return new Promise(function (next) { setTimeout(next, 0); });
+        }).catch(function () {});
+      });
+    }, Promise.resolve()).then(function () { return true; });
+  }
+
+  return { exact: exact, footprints: footprints, fromMesh: fromMesh, boxOf: boxOf, clear: function () { cache.clear(); } };
 });

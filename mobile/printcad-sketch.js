@@ -123,7 +123,7 @@
     if (outlinesPromise) return outlinesPromise;
     outlinesPromise = new Promise(function (resolve) {
       var s = document.createElement("script");
-      s.src = "/mobile/printcad-sketch-outlines.js?v=202612160001-outlines";
+      s.src = "/mobile/printcad-sketch-outlines.js?v=202612280001-exact";
       s.onload = function () { resolve(); };
       s.onerror = function () { resolve(); };
       document.head.appendChild(s);
@@ -134,7 +134,13 @@
     if (!st) return;
     var scene = window.__pcScene, engine = window.PrintCADSketchOutlines;
     if (engine && scene && scene.shapes) {
-      try { st.refs = engine.footprints(scene.shapes) || []; return; } catch (e) {}
+      try {
+        // A rough outline at once, the exact one as soon as it is worked out.
+        var mine = st;
+        st.refs = engine.footprints(scene.shapes) || [];
+        if (engine.exact) engine.exact(scene.shapes, function (refs) { if (st && st === mine) { st.refs = refs; render(); } });
+        return;
+      } catch (e) {}
     }
     var b = bridge();
     st.refs = (b && b.footprints ? b.footprints() : []) || [];
@@ -244,7 +250,11 @@
   function pathD(pts, closed) { return pts.map(function (p, i) { var q = toS(p); return (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1); }).join("") + (closed ? "Z" : ""); }
   function refPath(f) {
     var rings = f.loops && f.loops.length ? f.loops : (f.pts && f.pts.length > 2 ? [f.pts] : []);
-    return rings.filter(function (p) { return p && p.length > 2; }).map(function (p) { return pathD(p, true); }).join("");
+    // The outlines can have thousands of corners: the size of the view is read once, not for each of them.
+    var z = size(), ox = z.w / 2 - st.view.cx * st.view.s, oy = z.h / 2 - st.view.cy * st.view.s;
+    return rings.filter(function (p) { return p && p.length > 2; }).map(function (ring) {
+      return "M" + ring.map(function (p) { return (ox + p[0] * st.view.s).toFixed(2) + " " + (oy + p[1] * st.view.s).toFixed(2); }).join("L") + "Z";
+    }).join("");
   }
   function dims(pts, g) {
     if (pts.length < 2) return; var b = bbox(pts), w = b[2] - b[0], d = b[3] - b[1]; if (w < 0.01 && d < 0.01) return;
@@ -275,13 +285,15 @@
     _add: function (pts) { if (!st) return; push(); st.shapes.push({ pts: pts }); st.sel = st.shapes.length - 1; render(); }, _finish: finish };
 
   // The "Sketch" tile in the Shapes panel, next to the basic shapes.
-  var ICON = '<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path d="M9 36l6-20 16 4 6 14z" fill="#9cc8f2" stroke="#2f80d8" stroke-width="2" stroke-linejoin="round"/><path d="M27 31l13-13 4 4-13 13-6 2z" fill="#fff" stroke="#1f2a37" stroke-width="2" stroke-linejoin="round"/><path d="M38 20l4 4" stroke="#1f2a37" stroke-width="2"/></svg>';
+  // Its picture is drawn like the others: grey shading, coloured through the outline.
+  var ICON = "/assets/editor/shape-icons-gray/sketch.svg";
   function addTile() {
     document.querySelectorAll(".shape-menu-dropdown .shape-menu-list").forEach(function (list) {
       if (list.querySelector(".printcad-sketch-tile") || !list.querySelector('.shape-menu-item[aria-label="Box"]')) return;
       var b = document.createElement("button"); b.type = "button"; b.className = "shape-menu-item printcad-sketch-tile"; b.title = "Sketch";
       b.setAttribute("aria-label", "Sketch"); b.setAttribute("data-pctip-title", "Sketch");
-      b.innerHTML = '<span class="shape-menu-thumb" style="display:flex;align-items:center;justify-content:center">' + ICON + "</span><span>Sketch</span>";
+      b.style.setProperty("--shape-default-color", "#8a98a6");
+      b.innerHTML = '<span class="shape-menu-thumb" style="--shape-icon:url(' + ICON + ')"><img alt="" draggable="false" src="' + ICON + '"></span><span>Sketch</span>';
       b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); open(); });
       var third = list.children[2]; list.insertBefore(b, third || null);
     });
