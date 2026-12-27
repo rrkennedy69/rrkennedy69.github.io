@@ -157,18 +157,21 @@
     return still;
   }
 
-  /** While the glass still spreads, the contents show only where it has got to. */
-  function clip(g) {
-    if (g.settled || g.closing) { g.menu.style.removeProperty("clip-path"); return; }
+  /** While the glass still spreads, the contents show only where it has got to. (A mask, not a clip: a quick tap must still reach the menu.) */
+  function reveal(g) {
+    var style = g.menu.style, names = ["mask", "-webkit-mask"];
+    if (g.settled || g.closing) { names.forEach(function (n) { style.removeProperty(n); }); g.masked = false; return; }
     var zoom = parseFloat(getComputedStyle(g.menu).zoom) || 1, m = box(g.menu);
-    var v = [g.now.t - m.t, m.r - g.now.r, m.b - g.now.b, g.now.l - m.l].map(function (d) { return Math.max(0, d) / zoom + "px"; });
-    g.menu.style.clipPath = "inset(" + v.join(" ") + " round " + ROUND + "px)";
+    var l = Math.max(0, g.now.l - m.l), t = Math.max(0, g.now.t - m.t), w = Math.max(0, Math.min(g.now.r, m.r) - m.l - l), h = Math.max(0, Math.min(g.now.b, m.b) - m.t - t);
+    var value = "linear-gradient(#000, #000) " + l / zoom + "px " + t / zoom + "px / " + w / zoom + "px " + h / zoom + "px no-repeat border-box";
+    names.forEach(function (n) { style.setProperty(n, value); });
+    g.masked = true;
   }
 
   function draw(g, force) {
     var P = g.now, T = g.joined ? g.T : null;
     var key = [P.l, P.r, P.t, P.b, T && T.l, T && T.t, innerWidth].map(function (v) { return Math.round((v || 0) * 10); }).join();
-    if (!g.closing && !calm.matches && (!g.settled || g.menu.style.clipPath)) clip(g);
+    if (!g.closing && !calm.matches && (!g.settled || g.masked)) reveal(g);
     if (!force && key === g.key) return;
     g.key = key;
     var goal = g.goal, a = T || goal;
