@@ -8,12 +8,14 @@
     { id: "view", label: "View" }
   ];
   var PINNED = ["import", "export", "exportPlates", "attachments", "flatPattern", "dimDrawing", "slice", "layers", "bambu", "note"];
+  /** A tool that stands in the row of tabs itself, right of View: it is always in reach. */
+  var ROW_TOOL = "graveyard";
   var LISTS = {
-    home: ["home-dash", "paste", "copy", "duplicate", "|", "send-to-graveyard", "graveyard", "|", "history", "|", "outliner", "toggle-hidden", "visibility-options", "|", "group", "bundle", "ungroup", "|", "command-search", "guide", "shortcuts", "interactive-help", "ai"],
+    home: ["home-dash", "paste", "copy", "duplicate", "|", "send-to-graveyard", "|", "history", "|", "outliner", "toggle-hidden", "visibility-options", "|", "group", "bundle", "ungroup", "|", "command-search", "guide", "shortcuts", "interactive-help", "ai"],
     create: ["add-shape", "|", "shape:Box", "shape:Rounded Box", "shape:Cylinder", "shape:Sphere", "shape:Cone", "shape:Torus", "|", "sketch-mode", "loftSketches", "|", "shape:Counterbore", "shape:Countersink", "shape:Thread", "shape:Spring", "|", "shape:Text", "shape:Name tag", "shape:Icon tag", "shape:QR code"],
     modify: ["mirror", "pivot", "array", "holePattern", "|", "faceTool", "split", "flexi", "cookieCutter", "|", "chamfer", "fillet", "|", "hollow", "offset", "deleteFace", "|", "simplify", "surfaceTexture"],
     arrange: ["align", "snap", "drop", "layFlat", "mateFaces", "center", "|", "group", "bundle", "ungroup", "|", "intersect", "cutOut", "hull", "intersect-preview"],
-    view: ["outliner", "toggle-hidden", "visibility-options", "|", "send-to-graveyard", "graveyard", "|", "collision", "gravity", "add-plate", "|", "fullscreen", "|", "settings"]
+    view: ["outliner", "toggle-hidden", "visibility-options", "|", "send-to-graveyard", "|", "collision", "gravity", "add-plate", "|", "fullscreen", "|", "settings"]
   };
   var NAMES = {
     "home-dash": "Dashboard",
@@ -209,6 +211,15 @@
         b.addEventListener("click", function () { setTab(t.id); });
         tabs.appendChild(b);
       });
+      var rowTool = document.createElement("button");
+      rowTool.type = "button";
+      rowTool.className = "pc-ribbon-tab pc-ribbon-row-tool";
+      rowTool.dataset.pcRowTool = ROW_TOOL;
+      rowTool.addEventListener("click", function () {
+        var src = sourceButton(ROW_TOOL);
+        if (src && !isOff(src)) src.click();
+      });
+      tabs.appendChild(rowTool);
       var chevron = document.createElement("button");
       chevron.type = "button";
       chevron.className = "pc-ribbon-chevron";
@@ -307,7 +318,7 @@
   var headerPage = false;
   function knownTool(key) {
     if (key === "delete" || key === "undo" || key === "redo") return true;
-    if (PINNED.indexOf(key) >= 0) return true;
+    if (key === ROW_TOOL || PINNED.indexOf(key) >= 0) return true;
     return TABS.some(function (t) { return LISTS[t.id].indexOf(key) >= 0; });
   }
   function readHeader() {
@@ -433,7 +444,7 @@
       });
       if (list.length) groups.push({ id: id, label: label, keys: list });
     }
-    TABS.forEach(function (t) { add(t.id, t.label, LISTS[t.id]); });
+    TABS.forEach(function (t) { add(t.id, t.label, t.id === "home" ? LISTS.home.concat(ROW_TOOL) : LISTS[t.id]); });
     add("manage", "Manage", PINNED);
     add("header", "Header", ["delete", "undo", "redo"]);
     return groups;
@@ -544,6 +555,8 @@
     if (!tabs) return;
     var pins = tabs.querySelector(".pc-ribbon-pins");
     if (!pins) return;
+    var rowTool = tabs.querySelector(".pc-ribbon-row-tool");
+    if (rowTool) copyFace(rowTool, sourceButton(ROW_TOOL), ROW_TOOL);
     PINNED.forEach(function (key) {
       var btn = pins.querySelector('[data-pc-pin="' + key + '"]');
       if (btn) copyFace(btn, sourceButton(key), key);
@@ -655,7 +668,7 @@
     var tabs = mode.parentElement.querySelector(".pc-ribbon-tabs");
     if (tabs) {
       tabs.hidden = sketch;
-      Array.prototype.forEach.call(tabs.querySelectorAll(".pc-ribbon-tab"), function (b) {
+      Array.prototype.forEach.call(tabs.querySelectorAll(".pc-ribbon-tab[data-pc-tab]"), function (b) {
         var on = b.dataset.pcTab === tab;
         b.setAttribute("aria-selected", on ? "true" : "false");
       });
@@ -673,7 +686,7 @@
       if (!key) return;
       btn.dataset.pcKey = key;
       applyLabels(btn, key);
-      if (key === "undo" || key === "redo" || key === "delete" || PINNED.indexOf(key) >= 0) {
+      if (key === "undo" || key === "redo" || key === "delete" || key === ROW_TOOL || PINNED.indexOf(key) >= 0) {
         btn.dataset.pcOn = "0";
         btn.hidden = false;
         btn.dataset.pcOverflow = "0";
@@ -681,7 +694,7 @@
         btn.classList.remove("pc-ribbon-split");
         if (!seen[key]) {
           seen[key] = true;
-          placed[key] = { label: labelFor(btn, key), tabs: key === "undo" || key === "redo" || key === "delete" ? ["header"] : ["pin"] };
+          placed[key] = { label: labelFor(btn, key), tabs: key === "undo" || key === "redo" || key === "delete" ? ["header"] : key === ROW_TOOL ? ["row"] : ["pin"] };
         }
         return;
       }

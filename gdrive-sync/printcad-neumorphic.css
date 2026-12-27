@@ -176,7 +176,6 @@ html[data-pc-ribbon] .pc-header-history {
 html[data-pc-ribbon] .pc-header-history-btn,
 html[data-pc-ribbon] .pc-header-btn,
 html[data-pc-ribbon] .theme-switch-button,
-html[data-pc-ribbon] .language-switch button,
 html[data-pc-ribbon] .toolbar-workspace-tabs button {
   height: 43px !important;
   min-height: 43px !important;
@@ -271,7 +270,6 @@ html[data-theme="dark"] .workspace-modal:not(.shortcuts-modal) .workspace-settin
   html[data-pc-ribbon] .pc-header-history-btn,
   html[data-pc-ribbon] .pc-header-btn,
   html[data-pc-ribbon] .theme-switch-button,
-  html[data-pc-ribbon] .language-switch button,
   html[data-pc-ribbon] .toolbar-workspace-tabs button {
     padding: 0 8px !important;
   }
@@ -623,19 +621,9 @@ html.pc-large-handles .transform-handle.height-lift.lower {
   border-bottom-width: 0 !important;
 }
 
-/* Hide the unused 3D Editor / Sketch switcher and the header language chip. */
+/* Hide the unused 3D Editor / Sketch switcher. */
 html[data-pc-ribbon] .toolbar-workspace-tabs {
   display: none !important;
-}
-html[data-pc-ribbon] .toolbar-title-row .language-switch,
-body[data-printcad-view="start"] .language-switch {
-  position: absolute !important;
-  width: 1px !important;
-  height: 1px !important;
-  overflow: hidden !important;
-  clip: rect(0 0 0 0) !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
 }
 
 /* Bottom-left Apple Pencil hold button and centered Quick Menu. */
@@ -877,7 +865,6 @@ html[data-pc-ribbon] .toolbar-project-name input {
    Rows are as tall as their text. (In a page long enough to scroll, a grid row falls back to the 56px
    min-height of what is in it, and the second line of a description ran out of its box.) */
 .workspace-modal:not(.shortcuts-modal) .workspace-modal-body,
-.workspace-modal .pc-language-page,
 .workspace-modal .pc-pencil-page,
 .workspace-modal .pc-header-tools {
   display: grid;
@@ -892,11 +879,9 @@ html[data-pc-ribbon] .toolbar-project-name input {
   overflow: hidden auto;
   overscroll-behavior: contain;
 }
-.workspace-modal .pc-language-page,
 .workspace-modal .pc-pencil-page,
 .workspace-modal .pc-header-tools { grid-row: 1 / -1; }
 .workspace-modal:not(.shortcuts-modal) .workspace-modal-body > *,
-.workspace-modal .pc-language-page > *,
 .workspace-modal .pc-pencil-page > *,
 .workspace-modal .pc-header-tools > * { min-width: 0; }
 .workspace-modal[data-pc-sync-page="1"] .workspace-modal-body { display: block; }
@@ -986,8 +971,8 @@ html[data-theme] .pc-start-settings .pc-save-now { justify-content: center; marg
 html[data-theme] .workspace-modal:not(.shortcuts-modal) .pcd-settings,
 html[data-theme] .pc-start-settings .pcd-settings { margin-top: 12px; padding: 16px; }
 
-/* The lists of the Language, Apple Pencil and Header tools pages: the page scrolls, not a box inside it. */
-.workspace-modal :is(.pc-language-list, .pc-quick-tools-list, .pc-quick-order, .pc-header-tools-list) {
+/* The lists of the Apple Pencil and Header tools pages: the page scrolls, not a box inside it. */
+.workspace-modal :is(.pc-quick-tools-list, .pc-quick-order, .pc-header-tools-list) {
   display: grid;
   min-height: 0;
   max-height: none;
@@ -996,7 +981,7 @@ html[data-theme] .pc-start-settings .pcd-settings { margin-top: 12px; padding: 1
   border-radius: 12px;
   background: var(--ios-card);
 }
-html[data-theme] .workspace-modal:not(#_) :is(.pc-language-row, .pc-quick-tools-row, .pc-header-tools-row) {
+html[data-theme] .workspace-modal:not(#_) :is(.pc-quick-tools-row, .pc-header-tools-row) {
   margin: 0;
   border-top: 1px solid var(--ios-sep) !important;
   border-radius: 0 !important;
@@ -1005,7 +990,7 @@ html[data-theme] .workspace-modal:not(#_) :is(.pc-language-row, .pc-quick-tools-
   font-size: 15px !important;
   font-weight: 550 !important;
 }
-.workspace-modal :is(.pc-language-row, .pc-quick-order-row):first-child { border-top: 0 !important; }
+.workspace-modal .pc-quick-order-row:first-child { border-top: 0 !important; }
 .workspace-modal .pc-quick-order-row { cursor: default; }
 .workspace-modal .pc-quick-order-row button { min-height: 32px !important; height: 32px; }
 
@@ -1070,7 +1055,6 @@ html[data-theme] .workspace-modal:not(#_) .apply-changes-button { background: va
   }
   html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-settings-nav button { flex: none; width: auto; }
   .workspace-modal:not(.shortcuts-modal) .workspace-modal-body,
-  .workspace-modal .pc-language-page,
   .workspace-modal .pc-pencil-page,
   .workspace-modal .pc-header-tools { padding: 12px 16px 24px !important; }
   html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-modal-footer { flex-direction: column; align-items: stretch; padding: 10px 16px !important; }
@@ -1255,7 +1239,7 @@ html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs:not(#_) .pc-ribbon-pin-more:
 .shape-state-card:not(#_) > :is(.solid-choice, .hole-choice) > span:last-child { display: block; margin: 0 !important; padding: 0 !important; line-height: 1.25; text-align: center; }
 .shape-state-card:not(#_) > :is(.solid-choice, .hole-choice) .key-hint { display: block; margin: 0 !important; }
 
-/* An open menu of the title row (theme, language) lies over the tool rows below, which are a layer higher. */
+/* An open menu of the title row (theme) lies over the tool rows below, which are a layer higher. */
 html .secondary-toolbar .toolbar-title-row:not(#_):has(.theme-dropdown-menu) { z-index: 30 !important; overflow: visible !important; }
 
 /* Colours to choose from show their colour: the button face above would paint over them. */
@@ -1334,6 +1318,30 @@ html.printcad-phone body[data-printcad-view="start"] .pc-build-label { white-spa
 }
 @media (max-width: 345px) {
   html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs:not(#_):not(#_) .pc-ribbon-tab { padding: 0 2px !important; font-size: 11px !important; }
+}
+
+/* Graveyard stands in the row of tabs, as a word like them; where a narrow phone has no room for the word, its headstone. */
+html[data-pc-ribbon] .pc-ribbon-tabs:not(#_) .pc-ribbon-row-tool svg { display: none; width: 17px; height: 17px; }
+html[data-pc-ribbon] .pc-ribbon-tabs:not(#_) .pc-ribbon-row-tool .toolbar-short-label { display: inline !important; font: inherit; letter-spacing: inherit; color: inherit; white-space: nowrap; }
+html[data-pc-ribbon]:not(.printcad-phone) .pc-ribbon-tabs:not(#_) .pc-ribbon-tab.pc-ribbon-row-tool { width: calc(var(--pc-tab-w) + 20px); }
+/* With it in the row, the others draw in a little, so that Note stays in the row on a large iPad and Drawing on a small one. */
+@media (min-width: 1440px) { html[data-pc-ribbon]:not(.printcad-phone) { --pc-pin-w: 90px; --pc-tab-w: 61px; } }
+@media (min-width: 1101px) and (max-width: 1439px) {
+  html[data-pc-ribbon]:not(.printcad-phone) { --pc-pin-w: 86px; --pc-tab-w: 56px; }
+  html[data-pc-ribbon] .pc-ribbon-tabs:not(#_) .pc-ribbon-tab { font-size: 12.5px; }
+  html[data-pc-ribbon] .pc-ribbon-tabs:not(#_) .pc-ribbon-pin .toolbar-short-label { font-size: 10.5px; }
+  html[data-pc-ribbon] .pc-ribbon-tabs:not(#_) .pc-ribbon-pin { gap: 2px; }
+}
+@media (max-width: 1100px) {
+  html[data-pc-ribbon]:not(.printcad-phone) { --pc-pin-w: 80px; --pc-tab-w: 51px; }
+  html[data-pc-ribbon]:not(.printcad-phone) .pc-ribbon-tabs:not(#_) { gap: 4px !important; }
+  html[data-pc-ribbon]:not(.printcad-phone) .pc-ribbon-tabs:not(#_) .pc-ribbon-tab { padding: 0 2px; font-size: 12px; }
+  html[data-pc-ribbon]:not(.printcad-phone) .pc-ribbon-tabs:not(#_) .pc-ribbon-pin .toolbar-short-label { font-size: 10px; letter-spacing: -0.025em; }
+  html[data-pc-ribbon]:not(.printcad-phone) .pc-ribbon-tabs:not(#_) .pc-ribbon-pin :is(svg, img) { width: 11px; height: 11px; }
+}
+@media (max-width: 408px) {
+  html[data-pc-ribbon] .pc-ribbon-tabs:not(#_) .pc-ribbon-row-tool svg { display: block; margin: 0 auto; }
+  html[data-pc-ribbon] .pc-ribbon-tabs:not(#_) .pc-ribbon-row-tool .toolbar-short-label { display: none !important; }
 }
 
 /* ==== Soft molded look (1.0.31) ====
