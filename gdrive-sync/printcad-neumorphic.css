@@ -1315,3 +1315,7 @@ body[data-printcad-view="start"] .install-app-hint { margin-top: 22px; }
   html[data-theme] body[data-printcad-view="start"] .browser-backup-note:not(#_) { gap: 8px !important; margin: 0 0 10px !important; padding: 8px 10px !important; font-size: 12px !important; line-height: 1.3 !important; }
   body[data-printcad-view="start"] details:not([open]) .dashboard-welcome-summary-hint { display: none !important; }
 }
+
+/* The version on a phone's start page stands in the middle (tablets and computers keep it on the left). */
+html.printcad-phone body[data-printcad-view="start"] .pc-build-bar { left: 0 !important; right: 0 !important; width: max-content !important; max-width: calc(100vw - 16px) !important; margin: 0 auto !important; pointer-events: none; }
+html.printcad-phone body[data-printcad-view="start"] .pc-build-label { white-space: nowrap !important; font-size: 10px !important; text-align: center !important; }
