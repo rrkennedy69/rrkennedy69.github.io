@@ -139,7 +139,6 @@
   .pc-sync-actions button.pc-sync-primary { background: #8A98A6; color: #1b1714; border-color: #8A98A6; }
   .pc-sync-card img { background: #1f1812; border-color: #4a3d30; }
 }
-html[data-palette="night"] .pc-activity-label,
 html[data-theme="dark"] .pc-activity-label {
   background: rgba(20, 16, 14, 0.94);
   color: #f4efe6;

@@ -12,7 +12,7 @@
     <meta property="og:description" content="Todos os capítulos em sequência, para imprimir ou salvar como PDF: pressione Ctrl+P e desative &quot;Cabeçalhos e rodapés&quot; nas configurações de impressão. Para imprimir só uma parte, escolha ali os números das páginas.">
     <meta property="og:image" content="/assets/brand/app-social.png">
     <link rel="icon" href="/assets/brand/app-logo.svg">
-    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
     <style>
 :root {
   color-scheme: light;
@@ -30,11 +30,6 @@
   color-scheme: dark;
   --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b3a48d; --edge: #362d21;
   --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
-}
-/* Graphite is the dark theme with the warm browns turned grey (the program's own Graphite, see scripts/generate-graphite-theme.mjs); the orange accent stays. */
-:root[data-theme="dark"][data-palette="graphite"] {
-  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
-  --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 76px; }
@@ -147,7 +142,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 @media (max-width: 560px) { .print-contents { columns: 1; } }
 @media print {
   @page { margin: 16mm 14mm; }
-  :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"] {
+  :root, :root[data-theme="dark"] {
     color-scheme: light;
     --ground: #ffffff; --card: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c; --edge: #cfcfcf;
     --accent: #8a4d04; --tint: #f1f1f1; --code: #f1f1f1;
@@ -202,7 +197,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <h4 id="getting-started--configuracoes-da-area-de-trabalho">Configurações da área de trabalho</h4>
 <p><strong class="ui">“Configurações da área de trabalho”</strong> abre as configurações da área de trabalho: unidade, tamanho da mesa, impressora, grade, cores, luz e mais. Mais em <a href="#chapter-view-and-workplane">Vista e plano de trabalho</a>.</p>
 <h4 id="getting-started--tema">Tema</h4>
-<p><strong class="ui">“Tema”</strong>, bem no topo, escolhe a aparência do PrintCaddy: igual ao sistema, claro, escuro ou grafite.</p>
+<p><strong class="ui">“Tema”</strong>: <strong class="ui">“Claro”</strong> / <strong class="ui">“Escuro”</strong>.</p>
 <h4 id="getting-started--renomear-projeto">Renomear projeto</h4>
 <p><strong class="ui">“Renomear projeto”</strong>: o lápis ao lado do nome, bem no topo. Digite o novo nome e pressione <kbd>Enter</kbd>.</p>
 <h4 id="getting-started--nome-do-projeto">Nome do projeto</h4>
@@ -275,7 +270,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <h4 id="view-and-workplane--the-settings-window">The settings window</h4>
 <p>The cogwheel in the ribbon (<strong class="ui">“Configurações da área de trabalho”</strong>) opens the settings. On the left are five areas: <strong class="ui">“Aparência”</strong>, <strong class="ui">“Medidas”</strong>, <strong class="ui">“Plano de trabalho”</strong>, <strong class="ui">“Padrões das formas”</strong> and <strong class="ui">“Histórico”</strong>. A change counts at once. <strong class="ui">“Aplicar alterações”</strong> at the bottom saves the current settings as the default, so that a new design starts with them. A file you open brings its own settings; <strong class="ui">“Usar minha configuração padrão”</strong> next to it puts your saved colours, grid and the rest on the open design, keeping its units. If your default has a printer, that printer comes along with its plate size; without one the design keeps its plate and printer. <strong class="ui">“Fechar configurações”</strong> at the top right closes the window. This part goes through the settings one by one.</p>
 <h4 id="view-and-workplane--appearance-theme-toolbar-and-view-cube">Appearance: theme, toolbar and view cube</h4>
-<p><strong class="ui">“Tema”</strong> sets the colour scheme of the whole program: <strong class="ui">“Sistema”</strong> follows your computer, the others are <strong class="ui">“Claro”</strong>, <strong class="ui">“Escuro”</strong> and <strong class="ui">“Grafite (escuro neutro)”</strong>. You can also change it at the top right of the editor.</p>
+<p><strong class="ui">“Tema”</strong>: <strong class="ui">“Claro”</strong> / <strong class="ui">“Escuro”</strong>. You can also change it at the top right of the editor.</p>
 <p><strong class="ui">“Tamanho da barra de ferramentas”</strong> makes the buttons of the ribbon on top, its shape menu, the camera controls on the left and the properties panel on the right smaller or larger: <strong class="ui">“Pequeno”</strong>, <strong class="ui">“Médio”</strong> (as it always was) or <strong class="ui">“Grande”</strong>. Small leaves more room for the workplane on a laptop; large is easier to hit on a big screen or with a finger. With large buttons the groups of the ribbon go onto a second row when the window is too narrow for them. The size is kept in this browser and holds for every design.</p>
 <p><strong class="ui">“Cor das formas”</strong> puts the colour a new shape starts with on the pictures of the shape library (the colour of its kind, or the one you saved with <strong class="ui">“Salvar como padrão”</strong>). Switch it off if you prefer grey pictures; your browser remembers the choice.</p>
 <p><strong class="ui">“Posição do cubo de visualização”</strong> puts the view cube in another corner of the workplane: <strong class="ui">“Superior esquerdo”</strong> (as it always was), <strong class="ui">“Superior direito”</strong>, <strong class="ui">“Inferior esquerdo”</strong> or <strong class="ui">“Inferior direito”</strong>. In any corner but the top left, the camera controls move up into the spot the cube left. In the bottom right the cube stands just above the <strong class="ui">“Grade de encaixe”</strong> control. While the properties of a shape are open on the right, a cube on the right steps to the left of them. The corner is kept in this browser and holds for every design. On a narrow window, such as a phone, the setting is hidden and the cube stays in the top left.</p>
@@ -286,7 +281,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>The sketch view has its own colours: <strong class="ui">“Esboço: fundo da janela (tema claro)”</strong> for the window round the sheet, <strong class="ui">“Esboço: área sob a grade (tema claro)”</strong> for the sheet under the grid, and <strong class="ui">“Esboço: cor da grade (tema claro)”</strong>, all for the light theme. <strong class="ui">“Esboço igual à área de trabalho”</strong> takes over the work area's three colours in one click.</p>
 <p><strong class="ui">“Visual clássico”</strong> sets the work area up as Tinkercad shows it: white ground, a pale blue millimetre grid with a darker line every centimetre, black edge lines, light from above with soft shadows. Every value can still be changed on its own afterwards. All of them start as PrintCaddy always looked, and what suits you depends on your monitor.</p>
 <figure><img src="/guide/img/settings-appearance.webp" alt="The settings under Appearance: background and workplane colours for the light theme, and the switch for edge lines on all bodies." width="1280" height="800"><figcaption>The settings under Appearance: background and workplane colours for the light theme, and the switch for edge lines on all bodies.</figcaption></figure>
-<figure><img src="/guide/img/editor-dark.webp" alt="The editor in the dark colour scheme. You set the colour scheme at the top right: System, Light, Dark or Graphite." width="1280" height="800"><figcaption>The editor in the dark colour scheme. You set the colour scheme at the top right: System, Light, Dark or Graphite.</figcaption></figure>
+<figure><img src="/guide/img/editor-dark.webp" alt="The editor in the dark colour scheme." width="1280" height="800"><figcaption>The editor in the dark colour scheme.</figcaption></figure>
 <h4 id="view-and-workplane--appearance-axis-arrows-and-edge-lines">Appearance: axis arrows and edge lines</h4>
 <p><strong class="ui">“Setas dos eixos”</strong> (on by default) draws three arrows at the back left corner of the plate: <strong>X</strong> in red to the right, <strong>Y</strong> in green to the back and <strong>Z</strong> in blue upwards, the way the position fields count. That is the right-hand rule Tinkercad, CAD programs and the slicers use too. With the workplane on a face they follow it. Switch them off here if they are in your way.</p>
 <p><strong class="ui">“Linhas de aresta em todos os sólidos”</strong> draws an outline on every body, in the colour of <strong class="ui">“Cor das linhas de aresta”</strong> (black to begin with, as in Tinkercad): it helps when dark colours run into each other. It is off by default, and very large imported meshes are left out.</p>
@@ -1029,7 +1024,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>O mesmo cartão aparece quando isso já aconteceu: os módulos de cálculo de CAD, que só carregam quando você precisa deles pela primeira vez, informam de qual versão são. Se não for a da própria página (depois de uma atualização, ou com uma cópia guardada de uma versão antiga), o cartão pede que você recarregue antes que os dois deixem de se entender.</p>
 <p>Quando o PrintCaddy está aberto em várias abas, elas cuidam umas das outras: se outra aba já roda uma versão mais nova, na parte de baixo da aba antiga, um aviso pede que você a recarregue. E se o mesmo projeto estiver aberto em duas abas, as duas avisam, porque salvam automaticamente e uma sobrescreveria a outra. Se você abrir o PrintCaddy em mais uma aba enquanto já há uma aberta, a nova aba sugere continuar na antiga e se oferece para fechar. Se você quiser duas abas de propósito, por exemplo para dois projetos lado a lado, clique em <strong class="ui">“Continuar trabalhando aqui”</strong> na nova aba. Este guia também abre numa aba própria: enquanto o PrintCaddy estiver aberto ao lado, o botão do guia, no canto superior direito, diz &quot;Voltar ao editor&quot; e fecha o guia, em vez de abrir o editor uma segunda vez.</p>
 <h3 id="offline-and-install--idioma-e-aparencia">Idioma e aparência</h3>
-<p>Você escolhe o idioma no canto superior direito, na lista de idiomas. O esquema de cores ao lado oferece <strong class="ui">“Sistema”</strong> (segue o sistema operacional), <strong class="ui">“Claro”</strong>, <strong class="ui">“Escuro”</strong> e <strong class="ui">“Grafite”</strong>, um cinza-escuro neutro.</p>
+<p>Você escolhe o idioma no canto superior direito, na lista de idiomas. <strong class="ui">“Tema”</strong>: <strong class="ui">“Claro”</strong> / <strong class="ui">“Escuro”</strong>.</p>
 <h3 id="offline-and-install--rodando-por-conta-propria">Rodando por conta própria</h3>
 <p>PrintCaddy é software livre (AGPL-3.0) e pode rodar no seu próprio computador ou servidor, por exemplo numa oficina, num clube ou numa escola. Há várias formas, descritas no <a href="/source/">README no GitHub</a>:</p>
 <ul><li><strong>O início rápido no Windows:</strong> uma única linha no PowerShell instala tudo e põe um atalho na área de trabalho. Se o PrintCaddy já estiver rodando, outro clique duplo não inicia um segundo servidor, só abre a página.</li><li><strong>Exportação estática:</strong> o resultado são arquivos simples que qualquer servidor web consegue servir. Eles precisam ficar na raiz de um endereço (<code>https://printcaddy.example.com/</code> ou <code>http://192.168.0.5:8080/</code>), não numa subpasta nem abertos direto do disco; o README traz o passo a passo. Se o servidor tiver PHP e houver uma pasta <code>store</code> gravável ao lado do <code>index.html</code>, a exportação também passa a ser o armazenamento compartilhado de projetos.</li></ul>

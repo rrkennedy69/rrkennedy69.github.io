@@ -25,7 +25,7 @@
     <meta property="og:description" content="Door de scène bewegen, recht van voren kijken en nieuwe vormen op elk vlak neerzetten dat je maar wilt.">
     <meta property="og:image" content="/assets/brand/app-social.png">
     <link rel="icon" href="/assets/brand/app-logo.svg">
-    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
     <style>
 :root {
   color-scheme: light;
@@ -43,11 +43,6 @@
   color-scheme: dark;
   --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b3a48d; --edge: #362d21;
   --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
-}
-/* Graphite is the dark theme with the warm browns turned grey (the program's own Graphite, see scripts/generate-graphite-theme.mjs); the orange accent stays. */
-:root[data-theme="dark"][data-palette="graphite"] {
-  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
-  --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 76px; }
@@ -160,7 +155,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 @media (max-width: 560px) { .print-contents { columns: 1; } }
 @media print {
   @page { margin: 16mm 14mm; }
-  :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"] {
+  :root, :root[data-theme="dark"] {
     color-scheme: light;
     --ground: #ffffff; --card: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c; --edge: #cfcfcf;
     --accent: #8a4d04; --tint: #f1f1f1; --code: #f1f1f1;
@@ -230,7 +225,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>Twee schuifregelaars onder <strong class="ui">“Weergave”</strong> bepalen hoe de lichamen belicht worden. <strong class="ui">“Schaduwsterkte”</strong> bepaalt hoe donker de slagschaduwen zijn, en <strong class="ui">“Schaduwcontrast”</strong> verschuift licht van het gelijkmatige omgevingslicht naar het hoofdlicht: richting &quot;krachtig&quot; worden de schaduwzijden donkerder en vallen de schaduwen meer op, richting &quot;zacht&quot; wordt alles vlakker. Aan de bovenkant wordt het contrast heel sterk, zodat schaduwzijden en schaduwen echt donker worden. <strong class="ui">“Schaduwzachtheid”</strong> maakt de randen van de schaduwen zacht in plaats van scherp. <strong class="ui">“Lichtrichting”</strong> draait het hoofdlicht rond de plaat (0° van voren, 90° van rechts), en <strong class="ui">“Lichthoogte”</strong> tilt het op; bij 90° staat het recht boven de plaat zoals in Tinkercad, en vallen de schaduwen recht onder de lichamen. <strong class="ui">“Licht en schaduwen herstellen”</strong> zet alles terug. <strong class="ui">“Klassieke weergave”</strong> richt het werkgebied in zoals Tinkercad het toont: witte ondergrond, een lichtblauw millimeterraster met een donkerdere lijn elke centimeter, zwarte randlijnen, licht van boven met zachte schaduwen. Elke waarde kun je daarna nog los aanpassen. Ze beginnen allemaal zoals PrintCaddy er altijd uitzag, en wat bij je past hangt af van je beeldscherm. De schetsweergave heeft eigen kleuren: <strong class="ui">“Schets: vensterachtergrond (licht thema)”</strong> voor het venster rond het vel, <strong class="ui">“Schets: vlak onder het raster (licht thema)”</strong> voor het vel onder het raster, en <strong class="ui">“Schets: rasterkleur (licht thema)”</strong>, allemaal voor het lichte thema. <strong class="ui">“Schets zoals werkgebied”</strong> neemt in één klik de drie kleuren van het werkgebied over.</p>
 <figure><img src="/guide/img/settings-appearance.webp" alt="De instellingen onder Weergave: achtergrond- en werkvlakkleuren voor het lichte thema, en de schakelaar voor randlijnen op alle lichamen." width="1280" height="800" loading="lazy"><figcaption>De instellingen onder Weergave: achtergrond- en werkvlakkleuren voor het lichte thema, en de schakelaar voor randlijnen op alle lichamen.</figcaption></figure>
 <figure><img src="/guide/img/edge-lines.webp" alt="Drie donkere lichamen met randlijnen aan: de omtrekken houden ze uit elkaar." width="1280" height="800" loading="lazy"><figcaption>Drie donkere lichamen met randlijnen aan: de omtrekken houden ze uit elkaar.</figcaption></figure>
-<figure><img src="/guide/img/editor-dark.webp" alt="De editor in het donkere kleurenschema. Het kleurenschema stel je rechtsboven in: Systeem, Licht, Donker of Grafiet." width="1280" height="800" loading="lazy"><figcaption>De editor in het donkere kleurenschema. Het kleurenschema stel je rechtsboven in: Systeem, Licht, Donker of Grafiet.</figcaption></figure>
+<figure><img src="/guide/img/editor-dark.webp" alt="De editor in het donkere kleurenschema." width="1280" height="800" loading="lazy"><figcaption>De editor in het donkere kleurenschema.</figcaption></figure>
 <p><strong class="ui">“Grootte van werkbalk”</strong> onder <strong class="ui">“Weergave”</strong> maakt de knoppen van het lint bovenaan, het vormenmenu daarvan, de camerabediening links en het eigenschappenpaneel rechts kleiner of groter: <strong class="ui">“Klein”</strong>, <strong class="ui">“Middel”</strong> (zoals het altijd was) of <strong class="ui">“Groot”</strong>. Klein laat op een laptop meer ruimte voor het werkvlak; groot is makkelijker te raken op een groot scherm of met een vinger. Met grote knoppen gaan de groepen van het lint naar een tweede rij als het venster er te smal voor is. De grootte wordt in deze browser bewaard en geldt voor elk ontwerp.</p>
 <p><strong class="ui">“Positie van de richtingskubus”</strong> onder <strong class="ui">“Weergave”</strong> zet de richtingskubus in een andere hoek van het werkvlak: <strong class="ui">“Linksboven”</strong> (zoals het altijd was), <strong class="ui">“Rechtsboven”</strong>, <strong class="ui">“Linksonder”</strong> of <strong class="ui">“Rechtsonder”</strong>. In elke hoek behalve linksboven schuift de camerabediening omhoog naar de plek die de kubus vrijliet. Rechtsonder staat de kubus net boven de <strong class="ui">“Uitlijnraster”</strong>-knop. Zolang rechts de eigenschappen van een vorm open zijn, wijkt een kubus aan de rechterkant links ervan uit. De hoek wordt in deze browser bewaard en geldt voor elk ontwerp. In een smal venster, zoals op een telefoon, is de instelling verborgen en blijft de kubus linksboven.</p>
 <aside class="tip"><p><strong>Tip:</strong> Stop met draaien als je onderdelen precies op elkaar laat aansluiten. Ga met de cijfertoetsen naar het rechte aanzicht van boven of voren en druk op <kbd>O</kbd> voor de platte weergave. Dan zie je meteen of twee randen echt gelijk liggen.</p></aside>

@@ -1230,3 +1230,27 @@ html.printcad-phone .dashboard-brand:not(#_) img { width: 30px; height: 46px; }
 html.printcad-phone .toolbar-brand:not(#_) img { width: 26px; height: 40px; }
 /* On a phone only More is left of the pinned tools: narrow enough to stop before the arrow. */
 html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs:not(#_) .pc-ribbon-pin-more:not(#_) { width: 62px; min-width: 0; }
+
+/* ---- Solid and Hole: two equal squircles with the name in the middle ----
+   The colour and hatching pictures never painted here; the name says it. */
+.shape-state-card:not(#_) > :is(.solid-choice, .hole-choice) {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  justify-self: center !important;
+  width: 92px !important;
+  min-width: 0 !important;
+  height: 92px !important;
+  min-height: 0 !important;
+  padding: 0 6px !important;
+  border-radius: 28px !important;
+  text-align: center !important;
+}
+@supports (corner-shape: squircle) {
+  .shape-state-card:not(#_) > :is(.solid-choice, .hole-choice) { corner-shape: squircle; border-radius: 40px !important; }
+}
+.shape-state-card:not(#_) > :is(.solid-choice, .hole-choice) > :is(.large-solid-swatch, .large-hole-swatch) { display: none !important; }
+.shape-state-card:not(#_) > :is(.solid-choice, .hole-choice) > span:last-child { display: block; margin: 0 !important; padding: 0 !important; line-height: 1.25; text-align: center; }
+.shape-state-card:not(#_) > :is(.solid-choice, .hole-choice) .key-hint { display: block; margin: 0 !important; }

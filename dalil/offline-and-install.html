@@ -26,7 +26,7 @@
     <meta property="og:description" content="شغّل PrintCaddy كبرنامج عادي، حتى دون شبكة، وتعرّف على طريقة تشغيله على جهازك الخاص.">
     <meta property="og:image" content="/assets/brand/app-social.png">
     <link rel="icon" href="/assets/brand/app-logo.svg">
-    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
     <style>
 :root {
   color-scheme: light;
@@ -44,11 +44,6 @@
   color-scheme: dark;
   --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b3a48d; --edge: #362d21;
   --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
-}
-/* Graphite is the dark theme with the warm browns turned grey (the program's own Graphite, see scripts/generate-graphite-theme.mjs); the orange accent stays. */
-:root[data-theme="dark"][data-palette="graphite"] {
-  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
-  --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 76px; }
@@ -161,7 +156,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 @media (max-width: 560px) { .print-contents { columns: 1; } }
 @media print {
   @page { margin: 16mm 14mm; }
-  :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"] {
+  :root, :root[data-theme="dark"] {
     color-scheme: light;
     --ground: #ffffff; --card: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c; --edge: #cfcfcf;
     --accent: #8a4d04; --tint: #f1f1f1; --code: #f1f1f1;
@@ -202,7 +197,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>على the public site وعلى خوادم الويب الأخرى تلاحظ الصفحة المفتوحة التحديث بنفسها. فهي تسأل الخادم عن إصداره من حين لآخر، وعندما تعود إلى التبويب، وفورًا إذا اختفى ملف برنامج تحتاج إليه. وإذا ثُبّت شيء جديد في الأثناء، تذكر ذلك بطاقة في الزاوية السفلى اليمنى وتسرد الجديد. يحفظ <strong class="ui">«حفظ وإعادة التحميل»</strong> التصميم المفتوح في المتصفح أولًا، ثم يعيد تحميل الصفحة؛ فيعود التصميم كما تركته. و<strong class="ui">«لاحقًا»</strong> يؤجل البطاقة 15 دقيقة. أعد التحميل قريبًا: فالصفحة التي تبقى على الإصدار القديم قد تحمّل أجزاء من الإصدار الجديد لا تتوافق معها. وتظهر البطاقة نفسها إذا حدث ذلك فعلًا: فوحدات معالجة CAD (CAD workers)، التي لا تُحمَّل إلا عند أول حاجة إليها، تذكر من أي إصدار بناء هي، وإذا لم يكن إصدار الصفحة نفسها - بعد تحديث، أو مع نسخة مخزنة من إصدار أقدم - تطلب البطاقة إعادة التحميل قبل أن يسيء الطرفان فهم أحدهما الآخر.</p>
 <p>عندما يكون PrintCaddy مفتوحًا في عدة تبويبات، يراقب بعضها بعضًا: إذا كان تبويب آخر يشغّل إصدارًا أحدث، تطلب منك ملاحظة في أسفل التبويب القديم إعادة تحميله. وإذا كان التصميم نفسه مفتوحًا في تبويبين، ينبهك كلاهما، لأنهما يحفظان تلقائيًا وسيكتب كل منهما فوق الآخر. وإذا فتحت PrintCaddy في تبويب إضافي وهو مفتوح من قبل، يقترح التبويب الجديد متابعة العمل في القديم ويعرض إغلاق نفسه. وإذا أردت تبويبين عن قصد، لتصميمين جنبًا إلى جنب مثلًا، فانقر هناك على <strong class="ui">«متابعة العمل هنا»</strong>. وهذا الدليل يُفتح في تبويب خاص به أيضًا: وما دام PrintCaddy مفتوحًا بجانبه، يحمل زره في الأعلى اليمين عبارة &quot;العودة إلى المحرّر&quot; ويغلق الدليل بدلًا من فتح المحرر مرة ثانية.</p>
 </section><section class="guide-part"><h2 id="language-and-appearance">اللغة والمظهر</h2>
-<p>تختار اللغة في الأعلى اليمين، من قائمة اللغات. وبجانبها نظام الألوان، وفيه <strong class="ui">«النظام»</strong> (يتبع نظام التشغيل) و<strong class="ui">«فاتح»</strong> و<strong class="ui">«داكن»</strong> و<strong class="ui">«غرافيت»</strong>، وهو رمادي داكن محايد.</p>
+<p>تختار اللغة في الأعلى اليمين، من قائمة اللغات. <strong class="ui">«نظام الألوان»</strong>: <strong class="ui">«فاتح»</strong> / <strong class="ui">«داكن»</strong>.</p>
 </section><section class="guide-part"><h2 id="running-it-yourself">التشغيل على جهازك</h2>
 <p>PrintCaddy برنامج حر (AGPL-3.0) ويمكن تشغيله على كمبيوترك أو خادمك الخاص، في ورشة أو نادٍ أو مدرسة مثلًا. وهناك عدة طرق، مشروحة في <a href="/source/">README على GitHub</a>:</p>
 <ul><li><strong>البدء السريع على Windows:</strong> سطر واحد في PowerShell يثبّت كل شيء ويضع اختصارًا على سطح المكتب. وإذا كان PrintCaddy يعمل من قبل، فإن نقرة مزدوجة أخرى لا تشغّل خادمًا ثانيًا، بل تفتح الصفحة فقط.</li><li><strong>التصدير الثابت:</strong> النتيجة ملفات عادية يستطيع أي خادم ويب تقديمها. ومكانها جذر العنوان (<code>https://printcaddy.example.com/</code> أو <code>http://192.168.0.5:8080/</code>)، لا في مجلد فرعي، ولا تُفتح من القرص مباشرة؛ والخطوات في ملف README. ومع مجلد <code>store</code> قابل للكتابة بجانب <code>index.html</code> ووجود PHP على الخادم، تصبح أيضًا مساحة التخزين المشتركة للتصاميم.</li></ul>

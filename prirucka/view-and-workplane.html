@@ -25,7 +25,7 @@
     <meta property="og:description" content="Pohyb ve scéně, kolmé pohledy a umísťování nových tvarů na libovolnou plochu.">
     <meta property="og:image" content="/assets/brand/app-social.png">
     <link rel="icon" href="/assets/brand/app-logo.svg">
-    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
     <style>
 :root {
   color-scheme: light;
@@ -43,11 +43,6 @@
   color-scheme: dark;
   --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b3a48d; --edge: #362d21;
   --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
-}
-/* Graphite is the dark theme with the warm browns turned grey (the program's own Graphite, see scripts/generate-graphite-theme.mjs); the orange accent stays. */
-:root[data-theme="dark"][data-palette="graphite"] {
-  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
-  --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 76px; }
@@ -160,7 +155,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 @media (max-width: 560px) { .print-contents { columns: 1; } }
 @media print {
   @page { margin: 16mm 14mm; }
-  :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"] {
+  :root, :root[data-theme="dark"] {
     color-scheme: light;
     --ground: #ffffff; --card: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c; --edge: #cfcfcf;
     --accent: #8a4d04; --tint: #f1f1f1; --code: #f1f1f1;
@@ -230,7 +225,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>V <strong class="ui">„Vzhled“</strong> upravujete i osvětlení. <strong class="ui">„Intenzita stínů“</strong> určuje tmavost vržených stínů. <strong class="ui">„Kontrast stínování“</strong> mění poměr rovnoměrného okolního a hlavního světla: výraznější nastavení ztmaví odvrácené strany a zvýrazní stíny, měkčí je zploští. Na horním konci je kontrast velmi silný. <strong class="ui">„Měkkost stínů“</strong> změkčí okraje stínů. <strong class="ui">„Směr světla“</strong> otáčí hlavním světlem kolem podložky, 0° zepředu a 90° zprava. <strong class="ui">„Výška světla“</strong> mění jeho výšku; při 90° svítí shora jako v Tinkercadu a stíny leží přímo pod tělesy. <strong class="ui">„Obnovit světlo a stíny“</strong> vše obnoví. <strong class="ui">„Klasický vzhled“</strong> nastaví bílou podložku, světle modrou milimetrovou mřížku s tmavší centimetrovou čárou, černé obrysy a horní světlo s měkkými stíny. Každou hodnotu můžete následně změnit samostatně. Výchozí hodnoty odpovídají původnímu vzhledu PrintCaddyu; vhodné nastavení záleží i na monitoru. Náčrt má vlastní barvy světlého motivu: <strong class="ui">„Náčrt: pozadí okna (světlý motiv)“</strong> pro okolí listu, <strong class="ui">„Náčrt: plocha pod mřížkou (světlý motiv)“</strong> pro list a <strong class="ui">„Náčrt: barva mřížky (světlý motiv)“</strong> pro mřížku. <strong class="ui">„Stejný vzhled náčrtu a pracovní plochy“</strong> převezme všechny tři barvy z 3D plochy jedním kliknutím.</p>
 <figure><img src="/guide/img/settings-appearance.webp" alt="Nastavení vzhledu: barvy pozadí a pracovní roviny pro světlý motiv a zapnutí obrysů těles." width="1280" height="800" loading="lazy"><figcaption>Nastavení vzhledu: barvy pozadí a pracovní roviny pro světlý motiv a zapnutí obrysů těles.</figcaption></figure>
 <figure><img src="/guide/img/edge-lines.webp" alt="Tři tmavá tělesa se zapnutými obrysy, které je navzájem oddělují." width="1280" height="800" loading="lazy"><figcaption>Tři tmavá tělesa se zapnutými obrysy, které je navzájem oddělují.</figcaption></figure>
-<figure><img src="/guide/img/editor-dark.webp" alt="Editor v tmavém motivu. Vpravo nahoře lze vybrat systémový, světlý, tmavý nebo grafitový motiv." width="1280" height="800" loading="lazy"><figcaption>Editor v tmavém motivu. Vpravo nahoře lze vybrat systémový, světlý, tmavý nebo grafitový motiv.</figcaption></figure>
+<figure><img src="/guide/img/editor-dark.webp" alt="Editor v tmavém motivu." width="1280" height="800" loading="lazy"><figcaption>Editor v tmavém motivu.</figcaption></figure>
 <p><strong class="ui">„Velikost nástrojové lišty“</strong> v <strong class="ui">„Vzhled“</strong> mění velikost pásu nástrojů, nabídky tvarů, levého ovládání pohledu a panelu vlastností vpravo: <strong class="ui">„Malá“</strong>, <strong class="ui">„Střední“</strong> nebo <strong class="ui">„Velká“</strong>. Malé ovládání nechá více místa na notebooku, velké usnadňuje dotyk i použití na velké obrazovce. Nevejdou-li se velká tlačítka, skupiny pásu se zalomí do dalšího řádku. Nastavení se uchovává v tomto prohlížeči pro všechny projekty.</p>
 <p><strong class="ui">„Umístění orientační krychle“</strong> v <strong class="ui">„Vzhled“</strong> přesune orientační krychli do jiného rohu pracovní plochy: <strong class="ui">„Vlevo nahoře“</strong> (jako dosud), <strong class="ui">„Vpravo nahoře“</strong>, <strong class="ui">„Vlevo dole“</strong> nebo <strong class="ui">„Vpravo dole“</strong>. V každém rohu kromě levého horního se ovládání pohledu posune nahoru na místo, které krychle uvolnila. Vpravo dole stojí krychle těsně nad ovládáním <strong class="ui">„Krok přichytávání“</strong>. Dokud jsou vpravo otevřené vlastnosti tvaru, krychle na pravé straně uhne vlevo od nich. Roh se uchovává v tomto prohlížeči pro všechny projekty. V úzkém okně, třeba na telefonu, je nastavení skryté a krychle zůstává vlevo nahoře.</p>
 <aside class="tip"><p><strong>Tip:</strong> Při přesném lícování dílů přestaňte pohledem otáčet. Číselnou klávesou zvolte pohled shora nebo zepředu a <kbd>O</kbd> přepněte na rovnoběžné promítání. Snadněji pak poznáte, zda jsou hrany skutečně v jedné rovině.</p></aside>

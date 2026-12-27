@@ -26,7 +26,7 @@
     <meta property="og:description" content="Moving around the scene, looking straight on, and placing new shapes on any surface you like.">
     <meta property="og:image" content="/assets/brand/app-social.png">
     <link rel="icon" href="/assets/brand/app-logo.svg">
-    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
     <style>
 :root {
   color-scheme: light;
@@ -44,11 +44,6 @@
   color-scheme: dark;
   --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b3a48d; --edge: #362d21;
   --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
-}
-/* Graphite is the dark theme with the warm browns turned grey (the program's own Graphite, see scripts/generate-graphite-theme.mjs); the orange accent stays. */
-:root[data-theme="dark"][data-palette="graphite"] {
-  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
-  --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 76px; }
@@ -161,7 +156,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 @media (max-width: 560px) { .print-contents { columns: 1; } }
 @media print {
   @page { margin: 16mm 14mm; }
-  :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"] {
+  :root, :root[data-theme="dark"] {
     color-scheme: light;
     --ground: #ffffff; --card: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c; --edge: #cfcfcf;
     --accent: #8a4d04; --tint: #f1f1f1; --code: #f1f1f1;
@@ -229,7 +224,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <section class="guide-part"><h3 id="the-settings-window">The settings window</h3>
 <p>The cogwheel in the ribbon (<strong class="ui">“Çalışma alanı ayarları”</strong>) opens the settings. On the left are five areas: <strong class="ui">“Görünüm”</strong>, <strong class="ui">“Ölçüm”</strong>, <strong class="ui">“Çalışma düzlemi”</strong>, <strong class="ui">“Şekil varsayılanları”</strong> and <strong class="ui">“Geçmiş”</strong>. A change counts at once. <strong class="ui">“Değişiklikleri uygula”</strong> at the bottom saves the current settings as the default, so that a new design starts with them. A file you open brings its own settings; <strong class="ui">“Use applied settings”</strong> next to it puts your saved colours, grid and the rest on the open design, keeping its units. If your default has a printer, that printer comes along with its plate size; without one the design keeps its plate and printer. <strong class="ui">“Ayarları kapat”</strong> at the top right closes the window. This part goes through the settings one by one.</p>
 </section><section class="guide-part"><h3 id="appearance-theme-toolbar-and-view-cube">Appearance: theme, toolbar and view cube</h3>
-<p><strong class="ui">“Tema”</strong> sets the colour scheme of the whole program: <strong class="ui">“Sistem”</strong> follows your computer, the others are <strong class="ui">“Açık”</strong>, <strong class="ui">“Koyu”</strong> and <strong class="ui">“Grafit (nötr koyu)”</strong>. You can also change it at the top right of the editor.</p>
+<p><strong class="ui">“Tema”</strong>: <strong class="ui">“Açık”</strong> / <strong class="ui">“Koyu”</strong>. You can also change it at the top right of the editor.</p>
 <p><strong class="ui">“Araç çubuğu boyutu”</strong> makes the buttons of the ribbon on top, its shape menu, the camera controls on the left and the properties panel on the right smaller or larger: <strong class="ui">“Küçük”</strong>, <strong class="ui">“Orta”</strong> (as it always was) or <strong class="ui">“Büyük”</strong>. Small leaves more room for the workplane on a laptop; large is easier to hit on a big screen or with a finger. With large buttons the groups of the ribbon go onto a second row when the window is too narrow for them. The size is kept in this browser and holds for every design.</p>
 <p><strong class="ui">“Shapes in colour”</strong> puts the colour a new shape starts with on the pictures of the shape library (the colour of its kind, or the one you saved with <strong class="ui">“Varsayılan olarak kaydet”</strong>). Switch it off if you prefer grey pictures; your browser remembers the choice.</p>
 <p><strong class="ui">“Yön küpünün konumu”</strong> puts the view cube in another corner of the workplane: <strong class="ui">“Sol üst”</strong> (as it always was), <strong class="ui">“Sağ üst”</strong>, <strong class="ui">“Sol alt”</strong> or <strong class="ui">“Sağ alt”</strong>. In any corner but the top left, the camera controls move up into the spot the cube left. In the bottom right the cube stands just above the <strong class="ui">“Yakalama ızgarası”</strong> control. While the properties of a shape are open on the right, a cube on the right steps to the left of them. The corner is kept in this browser and holds for every design. On a narrow window, such as a phone, the setting is hidden and the cube stays in the top left.</p>
@@ -240,7 +235,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>The sketch view has its own colours: <strong class="ui">“Eskiz: pencere arka planı (açık tema)”</strong> for the window round the sheet, <strong class="ui">“Eskiz: ızgaranın altındaki alan (açık tema)”</strong> for the sheet under the grid, and <strong class="ui">“Eskiz: ızgara rengi (açık tema)”</strong>, all for the light theme. <strong class="ui">“Eskiz çalışma alanı gibi”</strong> takes over the work area's three colours in one click.</p>
 <p><strong class="ui">“Klasik görünüm”</strong> sets the work area up as Tinkercad shows it: white ground, a pale blue millimetre grid with a darker line every centimetre, black edge lines, light from above with soft shadows. Every value can still be changed on its own afterwards. All of them start as PrintCaddy always looked, and what suits you depends on your monitor.</p>
 <figure><img src="/guide/img/settings-appearance.webp" alt="The settings under Appearance: background and workplane colours for the light theme, and the switch for edge lines on all bodies." width="1280" height="800" loading="lazy"><figcaption>The settings under Appearance: background and workplane colours for the light theme, and the switch for edge lines on all bodies.</figcaption></figure>
-<figure><img src="/guide/img/editor-dark.webp" alt="The editor in the dark colour scheme. You set the colour scheme at the top right: System, Light, Dark or Graphite." width="1280" height="800" loading="lazy"><figcaption>The editor in the dark colour scheme. You set the colour scheme at the top right: System, Light, Dark or Graphite.</figcaption></figure>
+<figure><img src="/guide/img/editor-dark.webp" alt="The editor in the dark colour scheme." width="1280" height="800" loading="lazy"><figcaption>The editor in the dark colour scheme.</figcaption></figure>
 </section><section class="guide-part"><h3 id="appearance-axis-arrows-and-edge-lines">Appearance: axis arrows and edge lines</h3>
 <p><strong class="ui">“Eksen okları”</strong> (on by default) draws three arrows at the back left corner of the plate: <strong>X</strong> in red to the right, <strong>Y</strong> in green to the back and <strong>Z</strong> in blue upwards, the way the position fields count. That is the right-hand rule Tinkercad, CAD programs and the slicers use too. With the workplane on a face they follow it. Switch them off here if they are in your way.</p>
 <p><strong class="ui">“Tüm gövdelerde kenar çizgileri”</strong> draws an outline on every body, in the colour of <strong class="ui">“Kenar çizgisi rengi”</strong> (black to begin with, as in Tinkercad): it helps when dark colours run into each other. It is off by default, and very large imported meshes are left out.</p>

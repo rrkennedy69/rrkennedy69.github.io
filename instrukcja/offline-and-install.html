@@ -26,7 +26,7 @@
     <meta property="og:description" content="Uruchamiaj PrintCaddy jak zwykły program, także bez sieci, i dowiedz się, jak uruchomić go na własnym komputerze.">
     <meta property="og:image" content="/assets/brand/app-social.png">
     <link rel="icon" href="/assets/brand/app-logo.svg">
-    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
     <style>
 :root {
   color-scheme: light;
@@ -44,11 +44,6 @@
   color-scheme: dark;
   --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b3a48d; --edge: #362d21;
   --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
-}
-/* Graphite is the dark theme with the warm browns turned grey (the program's own Graphite, see scripts/generate-graphite-theme.mjs); the orange accent stays. */
-:root[data-theme="dark"][data-palette="graphite"] {
-  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
-  --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 76px; }
@@ -161,7 +156,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 @media (max-width: 560px) { .print-contents { columns: 1; } }
 @media print {
   @page { margin: 16mm 14mm; }
-  :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"] {
+  :root, :root[data-theme="dark"] {
     color-scheme: light;
     --ground: #ffffff; --card: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c; --edge: #cfcfcf;
     --accent: #8a4d04; --tint: #f1f1f1; --code: #f1f1f1;
@@ -202,7 +197,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>Na the public site i na innych serwerach WWW otwarta strona sama zauważa aktualizację. Co jakiś czas pyta serwer o jego wersję, gdy wracasz do karty, a od razu, gdy zniknie potrzebny jej plik programu. Gdy w międzyczasie zainstalowano coś nowego, informuje o tym karta w prawym dolnym rogu, z listą nowości. <strong class="ui">„Zapisz i odśwież”</strong> najpierw zapisuje otwarty projekt w przeglądarce, a potem wczytuje stronę ponownie. Projekt wraca taki, jakim go zostawiłeś. <strong class="ui">„Później”</strong> wstrzymuje kartę na 15 minut. Odśwież wkrótce: strona, która zostaje na starej wersji, może wczytać części nowej, które do niej nie pasują. Ta sama karta pojawia się, gdy to już się stało: procesy CAD, które wczytują się dopiero przy pierwszej potrzebie, mówią, z której kompilacji pochodzą, a jeśli nie jest to kompilacja strony (po aktualizacji albo przy zapisanej kopii starszej wersji), karta prosi o odświeżenie, zanim obie się nie zrozumieją.</p>
 <p>Gdy PrintCaddy jest otwarty w kilku kartach, pilnują się nawzajem: jeśli inna karta działa już w nowszej wersji, uwaga na dole starej karty prosi o jej odświeżenie. A jeśli ten sam projekt jest otwarty w dwóch kartach, obie ostrzegają, bo zapisują automatycznie i nadpisywałyby się nawzajem. Jeśli otworzysz PrintCaddy w kolejnej karcie, gdy jeden jest już otwarty, nowa karta proponuje pracę w starej i oferuje, że sama się zamknie. Jeśli celowo chcesz mieć dwie karty, na przykład dla dwóch projektów obok siebie, kliknij tam <strong class="ui">„Pracuj dalej tutaj”</strong>. Ta instrukcja też otwiera się w osobnej karcie: dopóki obok niej jest otwarty PrintCaddy, jej przycisk w prawym górnym rogu brzmi „Wróć do edytora” i zamyka instrukcję, zamiast otwierać edytor drugi raz.</p>
 </section><section class="guide-part"><h2 id="jezyk-i-wyglad">Język i wygląd</h2>
-<p>Język wybierasz w prawym górnym rogu, z listy języków. Motyw kolorów obok niego oferuje <strong class="ui">„Systemowy”</strong> (podąża za systemem operacyjnym), <strong class="ui">„Jasny”</strong>, <strong class="ui">„Ciemny”</strong> i <strong class="ui">„Grafitowy”</strong>, czyli neutralną ciemną szarość.</p>
+<p>Język wybierasz w prawym górnym rogu, z listy języków. <strong class="ui">„Motyw”</strong>: <strong class="ui">„Jasny”</strong> / <strong class="ui">„Ciemny”</strong>.</p>
 </section><section class="guide-part"><h2 id="wlasna-instalacja">Własna instalacja</h2>
 <p>PrintCaddy to wolne oprogramowanie (AGPL-3.0) i można go uruchomić na własnym komputerze albo serwerze, na przykład w warsztacie, klubie albo szkole. Jest kilka sposobów, opisanych w <a href="/source/">README na GitHubie</a>:</p>
 <ul><li><strong>Szybki start w Windows:</strong> jeden wiersz w PowerShell instaluje wszystko i kładzie skrót na pulpicie. Gdy PrintCaddy już działa, kolejne dwukrotne kliknięcie nie uruchamia drugiego serwera, tylko otwiera stronę.</li><li><strong>Eksport statyczny:</strong> wynikiem są zwykłe pliki, które może serwować każdy serwer WWW. Muszą leżeć w katalogu głównym adresu (<code>https://printcaddy.example.com/</code> albo <code>http://192.168.0.5:8080/</code>), a nie w podfolderze ani otwierane z dysku. README podaje kroki. Z zapisywalnym folderem <code>store</code> obok <code>index.html</code> i PHP na serwerze staje się też wspólnym magazynem projektów.</li></ul>

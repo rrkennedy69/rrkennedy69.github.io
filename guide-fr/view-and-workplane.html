@@ -25,7 +25,7 @@
     <meta property="og:description" content="Déplacez-vous dans la scène, regardez droit devant et placez de nouvelles formes sur n'importe quelle surface de votre choix.">
     <meta property="og:image" content="/assets/brand/app-social.png">
     <link rel="icon" href="/assets/brand/app-logo.svg">
-    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
     <style>
 :root {
   color-scheme: light;
@@ -43,11 +43,6 @@
   color-scheme: dark;
   --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b3a48d; --edge: #362d21;
   --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
-}
-/* Graphite is the dark theme with the warm browns turned grey (the program's own Graphite, see scripts/generate-graphite-theme.mjs); the orange accent stays. */
-:root[data-theme="dark"][data-palette="graphite"] {
-  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
-  --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 76px; }
@@ -160,7 +155,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 @media (max-width: 560px) { .print-contents { columns: 1; } }
 @media print {
   @page { margin: 16mm 14mm; }
-  :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"] {
+  :root, :root[data-theme="dark"] {
     color-scheme: light;
     --ground: #ffffff; --card: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c; --edge: #cfcfcf;
     --accent: #8a4d04; --tint: #f1f1f1; --code: #f1f1f1;
@@ -229,7 +224,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>Deux curseurs sous <strong class="ui">« Apparence »</strong> définissent la manière dont les corps sont éclairés. <strong class="ui">« Force de l'ombre »</strong> indique à quel point les ombres portées sont sombres, et <strong class="ui">« Contraste d'ombrage »</strong> déplace la lumière de la lumière ambiante uniforme vers la lumière principale : vers &quot;punch&quot;, les côtés ombragés deviennent plus sombres et les ombres apparaissent davantage, vers &quot;doux&quot;, tout devient plus plat. Dans la partie supérieure, le contraste devient très fort, donc les côtés ombrés et les ombres deviennent très sombres. <strong class="ui">« Douceur des ombres »</strong> rend les bords des ombres doux au lieu d'être nets. <strong class="ui">« Direction de la lumière »</strong> fait tourner le feu principal autour de la plaque (0° depuis l'avant, 90° depuis la droite), et <strong class="ui">« Hauteur de la lumière »</strong> le soulève ; à 90°, il se dresse droit au-dessus de la plaque comme dans Tinkercad, et les ombres tombent juste sous les corps. <strong class="ui">« Réinitialiser la lumière et les ombres »</strong> remet tout en place. <strong class="ui">« Look classique »</strong> définit la zone de travail comme le montre Tinkercad : fond blanc, une grille millimétrique bleu pâle avec une ligne plus foncée tous les centimètres, des lignes de bord noires, de la lumière d'en haut avec des ombres douces. Chaque valeur peut encore être modifiée individuellement par la suite. Tous commencent comme PrintCaddy a toujours été, et ce qui vous convient dépend de votre moniteur. La vue d'esquisse a ses propres couleurs : <strong class="ui">« Sketch : fond de fenêtre (thème clair) »</strong> pour la fenêtre autour de la feuille, <strong class="ui">« Sketch : zone sous la grille (thème clair) »</strong> pour la feuille sous la grille et <strong class="ui">« Sketch : couleur de la grille (thème clair) »</strong>, le tout pour le thème clair. <strong class="ui">« Esquisse comme une zone de travail »</strong> reprend les trois couleurs de la zone de travail en un clic.</p>
 <figure><img src="/guide/img/settings-appearance.webp" alt="Les paramètres sous Apparence : couleurs d'arrière-plan et du plan de travail pour le thème de lumière et le commutateur pour les lignes de bord sur tous les corps." width="1280" height="800" loading="lazy"><figcaption>Les paramètres sous Apparence : couleurs d'arrière-plan et du plan de travail pour le thème de lumière et le commutateur pour les lignes de bord sur tous les corps.</figcaption></figure>
 <figure><img src="/guide/img/edge-lines.webp" alt="Trois corps sombres avec des lignes de bord activées : les contours les séparent." width="1280" height="800" loading="lazy"><figcaption>Trois corps sombres avec des lignes de bord activées : les contours les séparent.</figcaption></figure>
-<figure><img src="/guide/img/editor-dark.webp" alt="L'éditeur dans la palette de couleurs sombres. Vous définissez la palette de couleurs en haut à droite : Système, Clair, Foncé ou Graphite." width="1280" height="800" loading="lazy"><figcaption>L'éditeur dans la palette de couleurs sombres. Vous définissez la palette de couleurs en haut à droite : Système, Clair, Foncé ou Graphite.</figcaption></figure>
+<figure><img src="/guide/img/editor-dark.webp" alt="L'éditeur dans la palette de couleurs sombres." width="1280" height="800" loading="lazy"><figcaption>L'éditeur dans la palette de couleurs sombres.</figcaption></figure>
 <p><strong class="ui">« Taille de la barre d'outils »</strong> sous <strong class="ui">« Apparence »</strong> rend les boutons du ruban en haut, son menu de forme, les commandes de la caméra à gauche et le panneau des propriétés à droite plus petits ou plus grands : <strong class="ui">« Petit »</strong>, <strong class="ui">« Moyen »</strong> (comme toujours) ou <strong class="ui">« Grand »</strong>. Small laisse plus de place pour le plan de travail sur un ordinateur portable ; grand est plus facile à frapper sur un grand écran ou avec un doigt. Avec de gros boutons, les groupes du ruban passent sur une deuxième rangée lorsque la fenêtre est trop étroite pour eux. La taille est conservée dans ce navigateur et s'applique à chaque conception.</p>
 <p><strong class="ui">« Position du cube d'orientation »</strong> sous <strong class="ui">« Apparence »</strong> place le cube d'orientation dans un autre coin de l'espace de travail : <strong class="ui">« En haut à gauche »</strong> (comme toujours), <strong class="ui">« En haut à droite »</strong>, <strong class="ui">« En bas à gauche »</strong> ou <strong class="ui">« En bas à droite »</strong>. Dans tout autre coin qu'en haut à gauche, les commandes de la caméra remontent à la place libérée par le cube. En bas à droite, le cube se tient juste au-dessus de la commande <strong class="ui">« Grille d'accrochage »</strong>. Tant que les propriétés d'une forme sont ouvertes à droite, un cube placé à droite se décale à leur gauche. Le coin est conservé dans ce navigateur et s'applique à chaque conception. Dans une fenêtre étroite, comme sur un téléphone, le réglage est masqué et le cube reste en haut à gauche.</p>
 <aside class="tip"><p><strong>Conseil :</strong> Arrêtez de faire pivoter la vue lorsque vous assemblez exactement les pièces. Utilisez les touches numériques pour accéder à la vue droite de dessus ou de face et appuyez sur <kbd>O</kbd> pour l'affichage plat. Vous voyez alors immédiatement si les deux bords sont vraiment à égalité.</p></aside>

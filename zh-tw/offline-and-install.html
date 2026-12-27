@@ -26,7 +26,7 @@
     <meta property="og:description" content="像一般程式一樣啟動 PrintCaddy，即使沒有網路也行，以及在自己電腦上執行它的方法。">
     <meta property="og:image" content="/assets/brand/app-social.png">
     <link rel="icon" href="/assets/brand/app-logo.svg">
-    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
     <style>
 :root {
   color-scheme: light;
@@ -44,11 +44,6 @@
   color-scheme: dark;
   --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b3a48d; --edge: #362d21;
   --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
-}
-/* Graphite is the dark theme with the warm browns turned grey (the program's own Graphite, see scripts/generate-graphite-theme.mjs); the orange accent stays. */
-:root[data-theme="dark"][data-palette="graphite"] {
-  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
-  --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 76px; }
@@ -161,7 +156,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 @media (max-width: 560px) { .print-contents { columns: 1; } }
 @media print {
   @page { margin: 16mm 14mm; }
-  :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"] {
+  :root, :root[data-theme="dark"] {
     color-scheme: light;
     --ground: #ffffff; --card: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c; --edge: #cfcfcf;
     --accent: #8a4d04; --tint: #f1f1f1; --code: #f1f1f1;
@@ -202,7 +197,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>在 the public site 和其他網頁伺服器上，已開啟的頁面會自行察覺更新。它會不時向伺服器詢問版本，當你回到該分頁時也會，而如果它需要的某個程式檔案消失了，就立刻詢問。若期間安裝了新東西，右下角的卡片會說明並列出新內容。<strong class="ui">「儲存並重新載入」</strong> 會先把目前開啟的設計寫入瀏覽器，然後重新載入頁面；設計會以你離開時的模樣回來。<strong class="ui">「稍後」</strong> 會把卡片延後 15 分鐘。請儘快重新載入：停留在舊版本的頁面可能會載入新版本中不相容的部分。這種情況已經發生時也會出現同一張卡片：CAD 工作執行緒只在第一次需要時載入，它們會說明自己來自哪個建置；如果不是頁面本身的建置——更新之後，或使用了舊版本的儲存副本——卡片會要求重新載入，以免兩者互相誤解。</p>
 <p>PrintCaddy 同時在好幾個分頁開啟時，它們會互相留意：如果另一個分頁已經在執行較新的版本，舊分頁底部會有提示，請你重新載入它。而如果同一個設計在兩個分頁中開啟，兩邊都會警告你，因為它們會自動儲存，會互相覆蓋。如果已經有一個分頁開著，你又在另一個分頁開啟 PrintCaddy，新分頁會建議在舊分頁中繼續，並提議關閉自己。如果你刻意要兩個分頁，比如並排放兩個設計，就在那裡點擊 <strong class="ui">「在此繼續工作」</strong>。本指南也會開在獨立的分頁中：當 PrintCaddy 就在旁邊開著時，它右上角的按鈕會顯示「返回編輯器」，點擊會關閉指南，而不是再開一次編輯器。</p>
 </section><section class="guide-part"><h2 id="language-and-appearance">語言與外觀</h2>
-<p>在右上角從語言清單中選擇語言。旁邊的配色方案提供 <strong class="ui">「系統」</strong>（跟隨作業系統）、<strong class="ui">「淺色」</strong>、<strong class="ui">「深色」</strong> 與 <strong class="ui">「石墨黑」</strong>，一種中性的深灰色。</p>
+<p>在右上角從語言清單中選擇語言。<strong class="ui">「主題」</strong>: <strong class="ui">「淺色」</strong> / <strong class="ui">「深色」</strong>.</p>
 </section><section class="guide-part"><h2 id="running-it-yourself">自行執行</h2>
 <p>PrintCaddy 是自由軟體（AGPL-3.0），可以執行在自己的電腦或伺服器上，例如工作坊、社團或學校。有幾種方式，說明見 <a href="/source/">GitHub 上的 README</a>：</p>
 <ul><li><strong>Windows 快速開始：</strong> 在 PowerShell 中輸入一行指令就能安裝全部內容，並在桌面放一個捷徑。當 PrintCaddy 已經在執行時，再次雙擊不會啟動第二個伺服器，只會開啟頁面。</li><li><strong>靜態匯出：</strong> 結果是一般的檔案，任何網頁伺服器都能提供。它們要放在網址的根目錄（<code>https://printcaddy.example.com/</code> 或 <code>http://192.168.0.5:8080/</code>），不能放在子資料夾，也不能直接從磁碟開啟；步驟見 README。若 <code>index.html</code> 旁邊有可寫的 <code>store</code> 資料夾，且伺服器裝有 PHP，它也會成為設計的共用儲存空間。</li></ul>

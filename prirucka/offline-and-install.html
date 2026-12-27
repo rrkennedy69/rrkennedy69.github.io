@@ -26,7 +26,7 @@
     <meta property="og:description" content="Spouštění PrintCaddyu jako běžné aplikace, práce bez připojení a provoz na vlastním počítači či serveru.">
     <meta property="og:image" content="/assets/brand/app-social.png">
     <link rel="icon" href="/assets/brand/app-logo.svg">
-    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
     <style>
 :root {
   color-scheme: light;
@@ -44,11 +44,6 @@
   color-scheme: dark;
   --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b3a48d; --edge: #362d21;
   --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
-}
-/* Graphite is the dark theme with the warm browns turned grey (the program's own Graphite, see scripts/generate-graphite-theme.mjs); the orange accent stays. */
-:root[data-theme="dark"][data-palette="graphite"] {
-  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
-  --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 76px; }
@@ -161,7 +156,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 @media (max-width: 560px) { .print-contents { columns: 1; } }
 @media print {
   @page { margin: 16mm 14mm; }
-  :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"] {
+  :root, :root[data-theme="dark"] {
     color-scheme: light;
     --ground: #ffffff; --card: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c; --edge: #cfcfcf;
     --accent: #8a4d04; --tint: #f1f1f1; --code: #f1f1f1;
@@ -201,7 +196,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>Na the public site i jiných webových serverech otevřená stránka rozpoznává aktualizace sama. Verzi ověřuje průběžně, při návratu do karty i tehdy, když zmizí potřebný programový soubor. Pokud se mezitím instalovala nová verze, karta vpravo dole ukáže její novinky. <strong class="ui">„Uložit a znovu načíst“</strong> nejprve uloží otevřený projekt do prohlížeče a potom stránku obnoví. Projekt se vrátí do původního stavu. <strong class="ui">„Později“</strong> oznámení odloží o 15 minut. Obnovení příliš neodkládejte: stará stránka by mohla načíst nekompatibilní součást nové verze. Stejné oznámení se objeví i při takovém nesouladu. CAD workery načítané až při prvním použití sdělují své sestavení; liší-li se od stránky, vyžádá si aplikace obnovení dříve, než spolu začnou chybně komunikovat.</p>
 <p>Více otevřených karet se navzájem kontroluje. Pokud jiná karta běží na novější verzi, starší vyzve k obnovení. Při současném otevření stejného projektu varují obě, protože automatickým ukládáním by přepisovaly změny té druhé. Nová karta nabídne pokračování v již otevřené a vlastní zavření. Chcete-li dvě karty záměrně, například pro dva projekty vedle sebe, zvolte <strong class="ui">„Pokračovat zde“</strong>. Příručka se otevírá v samostatné kartě. Běží-li editor vedle ní, tlačítko vpravo nahoře nabízí návrat do editoru a zavře příručku místo opětovného otevření editoru.</p>
 </section><section class="guide-part"><h2 id="jazyk-a-vzhled">Jazyk a vzhled</h2>
-<p>Jazyk se volí vpravo nahoře. Vedle něj je barevný motiv: <strong class="ui">„Podle systému“</strong> podle operačního systému, <strong class="ui">„Světlý“</strong>, <strong class="ui">„Tmavý“</strong> a neutrálně tmavošedý <strong class="ui">„Grafitový“</strong>.</p>
+<p>Jazyk se volí vpravo nahoře. <strong class="ui">„Barevný motiv“</strong>: <strong class="ui">„Světlý“</strong> / <strong class="ui">„Tmavý“</strong>.</p>
 </section><section class="guide-part"><h2 id="vlastni-provoz">Vlastní provoz</h2>
 <p>PrintCaddy je svobodný software pod licencí AGPL-3.0. Můžete jej provozovat na vlastním počítači nebo serveru, například v dílně, kroužku či škole. Možnosti podrobně popisuje <a href="/source/">README na GitHubu</a>:</p>
 <ul><li><strong>Rychlé spuštění ve Windows:</strong> jediný příkaz PowerShellu nainstaluje potřebné součásti a vytvoří zástupce na ploše. Pokud už server běží, další dvojklik otevře pouze stránku, nikoli druhý server.</li><li><strong>Statický export:</strong> výsledkem jsou běžné soubory pro webový server. Patří do kořene adresy, například <code>https://printcaddy.example.com/</code> nebo <code>http://192.168.0.5:8080/</code>, nikoli do podsložky a nikoli k přímému otevření z disku. Postup je v README. Se zapisovatelnou složkou <code>store</code> vedle <code>index.html</code> a podporou PHP lze používat i sdílené ukládání projektů.</li></ul>

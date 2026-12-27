@@ -26,7 +26,7 @@
     <meta property="og:description" content="Start PrintCaddy som et almindeligt program, også uden netværk, og hvordan du kører det på din egen computer.">
     <meta property="og:image" content="/assets/brand/app-social.png">
     <link rel="icon" href="/assets/brand/app-logo.svg">
-    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
     <style>
 :root {
   color-scheme: light;
@@ -44,11 +44,6 @@
   color-scheme: dark;
   --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b3a48d; --edge: #362d21;
   --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
-}
-/* Graphite is the dark theme with the warm browns turned grey (the program's own Graphite, see scripts/generate-graphite-theme.mjs); the orange accent stays. */
-:root[data-theme="dark"][data-palette="graphite"] {
-  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
-  --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 76px; }
@@ -161,7 +156,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 @media (max-width: 560px) { .print-contents { columns: 1; } }
 @media print {
   @page { margin: 16mm 14mm; }
-  :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"] {
+  :root, :root[data-theme="dark"] {
     color-scheme: light;
     --ground: #ffffff; --card: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c; --edge: #cfcfcf;
     --accent: #8a4d04; --tint: #f1f1f1; --code: #f1f1f1;
@@ -202,7 +197,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>På the public site og på andre webservere lægger en åben side selv mærke til en opdatering. Den spørger serveren om dens version nu og da, når du kommer tilbage til fanen, og med det samme hvis en programfil den har brug for er forsvundet. Når noget nyt er installeret i mellemtiden, siger et kort i nederste højre hjørne det og lister hvad der er nyt. <strong class="ui">“Gem og genindlæs”</strong> skriver designet du har åbent i browseren først og indlæser så siden igen; designet kommer tilbage som du forlod det. <strong class="ui">“Senere”</strong> holder kortet tilbage i 15 minutter. Genindlæs snart: en side der bliver på den gamle version kan indlæse dele af den nye der ikke passer. Det samme kort vises når det allerede er sket: CAD-arbejderne, som kun indlæses når du først har brug for dem, siger hvilken build de er fra, og hvis det ikke er sidens egen - efter en opdatering, eller med en gemt kopi af en ældre version - beder kortet om en genindlæsning før de to misforstår hinanden.</p>
 <p>Når PrintCaddy er åben i flere faner, holder de øje med hinanden: hvis en anden fane allerede kører en nyere version, beder en note i bunden af den gamle fane dig genindlæse den. Og hvis det samme design er åbent i to faner, advarer begge, fordi de gemmer automatisk og ville overskrive hinanden. Hvis du åbner PrintCaddy i endnu en fane mens en allerede er åben, foreslår den nye fane at fortsætte i den gamle og tilbyder at lukke sig selv. Hvis du vil have to faner med vilje, for eksempel til to designs side om side, klik der på <strong class="ui">“Bliv ved med at arbejde her”</strong>. Denne vejledning åbner også i sin egen fane: mens PrintCaddy er åben ved siden af, læser dens knap øverst til højre &quot;Tilbage til editoren&quot; og lukker vejledningen i stedet for at åbne editoren en gang til.</p>
 </section><section class="guide-part"><h2 id="sprog-og-udseende">Sprog og udseende</h2>
-<p>Du sætter sproget øverst til højre, tysk eller engelsk. Farveskemaet ved siden af tilbyder <strong class="ui">“System”</strong> (følger operativsystemet), <strong class="ui">“Lys”</strong>, <strong class="ui">“Mørk”</strong> og <strong class="ui">“Grafit”</strong>, en neutral mørkegrå.</p>
+<p>Du sætter sproget øverst til højre, tysk eller engelsk. <strong class="ui">“Farveskema”</strong>: <strong class="ui">“Lys”</strong> / <strong class="ui">“Mørk”</strong>.</p>
 </section><section class="guide-part"><h2 id="k-r-det-selv">Kør det selv</h2>
 <p>PrintCaddy er fri software (AGPL-3.0) og kan køres på din egen computer eller server, for eksempel i et værksted, en klub eller en skole. Der er flere måder, beskrevet i <a href="/source/">README på GitHub</a>:</p>
 <ul><li><strong>Hurtig start på Windows:</strong> En enkelt linje i PowerShell installerer alt og lægger en genvej på skrivebordet. Når PrintCaddy allerede kører, starter endnu et dobbeltklik ikke en anden server og åbner kun siden.</li><li><strong>Statisk eksport:</strong> Resultatet er almindelige filer som enhver webserver kan servere. De hører hjemme ved roden af en adresse (<code>https://printcaddy.eksempel.dk/</code> eller <code>http://192.168.0.5:8080/</code>), ikke i en undermappe og ikke åbnet fra disk; README har trinnene. Med en skrivbar mappe <code>store</code> ved siden af <code>index.html</code> og PHP på serveren bliver det også den delte lagring for designs.</li></ul>

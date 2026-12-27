@@ -25,7 +25,7 @@
     <meta property="og:description" content="在场景中移动、正对着观察，以及把新形状放到任意你喜欢的表面上。">
     <meta property="og:image" content="/assets/brand/app-social.png">
     <link rel="icon" href="/assets/brand/app-logo.svg">
-    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
     <style>
 :root {
   color-scheme: light;
@@ -43,11 +43,6 @@
   color-scheme: dark;
   --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b3a48d; --edge: #362d21;
   --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
-}
-/* Graphite is the dark theme with the warm browns turned grey (the program's own Graphite, see scripts/generate-graphite-theme.mjs); the orange accent stays. */
-:root[data-theme="dark"][data-palette="graphite"] {
-  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
-  --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 76px; }
@@ -160,7 +155,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 @media (max-width: 560px) { .print-contents { columns: 1; } }
 @media print {
   @page { margin: 16mm 14mm; }
-  :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"] {
+  :root, :root[data-theme="dark"] {
     color-scheme: light;
     --ground: #ffffff; --card: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c; --edge: #cfcfcf;
     --accent: #8a4d04; --tint: #f1f1f1; --code: #f1f1f1;
@@ -225,7 +220,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <section class="guide-part"><h3 id="section-7">设置窗口</h3>
 <p>功能区中的齿轮（<strong class="ui">“工作区设置”</strong>）打开设置。左侧有五个区域：<strong class="ui">“外观”</strong>、<strong class="ui">“测量”</strong>、<strong class="ui">“工作平面”</strong>、<strong class="ui">“形状默认值”</strong> 和 <strong class="ui">“历史记录”</strong>。改动立即生效。底部的 <strong class="ui">“应用更改”</strong> 把当前设置保存为默认值，让新设计从这些设置开始；右上角的 <strong class="ui">“关闭设置”</strong> 关闭窗口。本节逐项介绍这些设置。</p>
 </section><section class="guide-part"><h3 id="section-8">外观：主题、工具栏与视图立方体</h3>
-<p><strong class="ui">“主题”</strong> 设定整个程序的配色：<strong class="ui">“跟随系统”</strong> 跟随电脑，其余为 <strong class="ui">“浅色”</strong>、<strong class="ui">“深色”</strong> 和 <strong class="ui">“石墨”</strong>。也可以在编辑器右上角更改。</p>
+<p><strong class="ui">“主题”</strong>: <strong class="ui">“浅色”</strong> / <strong class="ui">“深色”</strong>. 也可以在编辑器右上角更改。</p>
 <p><strong class="ui">“工具栏大小”</strong> 让顶部功能区的按钮、其形状菜单、左侧相机控制和右侧属性面板变小或变大：<strong class="ui">“小”</strong>、<strong class="ui">“中”</strong>（一直以来的样子）或 <strong class="ui">“大”</strong>。小尺寸在笔记本电脑上给工作平面留出更多空间；大尺寸在大屏幕上或用手点击时更容易命中。使用大按钮时，如果窗口太窄，功能区的各组会排到第二行。尺寸保存在这个浏览器中，对所有设计生效。</p>
 <p><strong class="ui">“视图立方体位置”</strong> 把视图立方体放到工作平面的另一个角：<strong class="ui">“左上”</strong>（一直以来的位置）、<strong class="ui">“右上”</strong>、<strong class="ui">“左下”</strong> 或 <strong class="ui">“右下”</strong>。除了左上角，相机控制都会上移到立方体让出的位置。在右下角时，立方体正好位于 <strong class="ui">“吸附网格”</strong> 控件上方。右侧打开形状属性时，右侧的立方体会让到属性面板左边。这个角保存在浏览器中，对所有设计生效。窗口很窄时（例如手机上），该设置会隐藏，立方体留在左上角。</p>
 </section><section class="guide-part"><h3 id="section-9">外观：快速模式</h3>
@@ -235,7 +230,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>草图视图有自己的颜色：<strong class="ui">“草图：窗口背景（浅色主题）”</strong> 用于纸张周围的窗口，<strong class="ui">“草图：网格下方区域（浅色主题）”</strong> 用于网格下方的纸张，<strong class="ui">“草图：网格颜色（浅色主题）”</strong> 用于网格，均针对浅色主题。<strong class="ui">“草图与工作区一致”</strong> 一键采用工作区的三种颜色。</p>
 <p><strong class="ui">“经典外观”</strong> 把工作区布置成 Tinkercad 的样子：白色地面、淡蓝色的毫米网格（每厘米一条较深的线）、黑色边线、来自上方的光以及柔和阴影。之后每个值仍可单独更改。这些初始值都是 PrintCaddy 一直以来的样子，哪种合适取决于你的显示器。</p>
 <figure><img src="/guide/img/settings-appearance.webp" alt="外观下的设置：浅色主题的背景色和工作平面颜色，以及所有实体边线的开关。" width="1280" height="800" loading="lazy"><figcaption>外观下的设置：浅色主题的背景色和工作平面颜色，以及所有实体边线的开关。</figcaption></figure>
-<figure><img src="/guide/img/editor-dark.webp" alt="深色配色方案下的编辑器。在右上角设置配色方案：跟随系统、浅色、深色或石墨。" width="1280" height="800" loading="lazy"><figcaption>深色配色方案下的编辑器。在右上角设置配色方案：跟随系统、浅色、深色或石墨。</figcaption></figure>
+<figure><img src="/guide/img/editor-dark.webp" alt="深色配色方案下的编辑器。" width="1280" height="800" loading="lazy"><figcaption>深色配色方案下的编辑器。</figcaption></figure>
 </section><section class="guide-part"><h3 id="section-11">外观：坐标轴箭头与边线</h3>
 <p><strong class="ui">“坐标轴箭头”</strong>（默认开启）在平台后左角画出三个箭头：<strong>X</strong> 为红色指向右，<strong>Y</strong> 为绿色指向后，<strong>Z</strong> 为蓝色指向上，与位置字段的计数方式一致。这就是 Tinkercad、CAD 程序和切片软件也采用的右手定则。工作平面位于面上时，它们会跟随该面。如果它们挡路，可以在这里关闭。</p>
 <p><strong class="ui">“所有实体显示边线”</strong> 为每个实体绘制轮廓，颜色由 <strong class="ui">“边线颜色”</strong> 决定（初始为黑色，与 Tinkercad 相同）：当深色彼此混在一起时会很有帮助。默认关闭，非常大的导入网格会被略过。</p>

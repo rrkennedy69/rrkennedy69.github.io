@@ -25,7 +25,7 @@
     <meta property="og:description" content="Poruszanie się po scenie, patrzenie na wprost i umieszczanie nowych kształtów na dowolnej powierzchni.">
     <meta property="og:image" content="/assets/brand/app-social.png">
     <link rel="icon" href="/assets/brand/app-logo.svg">
-    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
     <style>
 :root {
   color-scheme: light;
@@ -43,11 +43,6 @@
   color-scheme: dark;
   --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b3a48d; --edge: #362d21;
   --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
-}
-/* Graphite is the dark theme with the warm browns turned grey (the program's own Graphite, see scripts/generate-graphite-theme.mjs); the orange accent stays. */
-:root[data-theme="dark"][data-palette="graphite"] {
-  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
-  --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 76px; }
@@ -160,7 +155,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 @media (max-width: 560px) { .print-contents { columns: 1; } }
 @media print {
   @page { margin: 16mm 14mm; }
-  :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"] {
+  :root, :root[data-theme="dark"] {
     color-scheme: light;
     --ground: #ffffff; --card: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c; --edge: #cfcfcf;
     --accent: #8a4d04; --tint: #f1f1f1; --code: #f1f1f1;
@@ -227,7 +222,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <section class="guide-part"><h3 id="okno-ustawien">Okno ustawień</h3>
 <p>Koło zębate na wstążce (<strong class="ui">„Ustawienia obszaru roboczego”</strong>) otwiera ustawienia. Po lewej jest pięć sekcji: <strong class="ui">„Wygląd”</strong>, <strong class="ui">„Pomiary”</strong>, <strong class="ui">„Płaszczyzna robocza”</strong>, <strong class="ui">„Domyślne kształtów”</strong> i <strong class="ui">„Historia”</strong>. Każda zmiana działa od razu. <strong class="ui">„Zastosuj zmiany”</strong> na dole zapisuje bieżące ustawienia jako domyślne, żeby nowy projekt z nimi zaczynał, a <strong class="ui">„Zamknij ustawienia”</strong> w prawym górnym rogu zamyka okno. Ta część omawia ustawienia po kolei.</p>
 </section><section class="guide-part"><h3 id="wyglad-motyw-pasek-narzedzi-i-kostka-widoku">Wygląd: motyw, pasek narzędzi i kostka widoku</h3>
-<p><strong class="ui">„Motyw”</strong> ustawia kolory całego programu: <strong class="ui">„Systemowy”</strong> podąża za komputerem, pozostałe to <strong class="ui">„Jasny”</strong>, <strong class="ui">„Ciemny”</strong> i <strong class="ui">„Grafitowy (neutralny ciemny)”</strong>. Możesz go też zmienić w prawym górnym rogu edytora.</p>
+<p><strong class="ui">„Motyw”</strong>: <strong class="ui">„Jasny”</strong> / <strong class="ui">„Ciemny”</strong>. Możesz go też zmienić w prawym górnym rogu edytora.</p>
 <p><strong class="ui">„Rozmiar paska narzędzi”</strong> zmniejsza lub powiększa przyciski wstążki na górze, jej menu kształtów, sterowanie kamerą po lewej i panel właściwości po prawej: <strong class="ui">„Mały”</strong>, <strong class="ui">„Średni”</strong> (jak zawsze) albo <strong class="ui">„Duży”</strong>. Mały zostawia na laptopie więcej miejsca na płaszczyznę roboczą, duży łatwiej trafić na dużym ekranie albo palcem. Przy dużych przyciskach grupy wstążki przechodzą do drugiego rzędu, gdy okno jest dla nich za wąskie. Rozmiar zapamiętuje ta przeglądarka i obowiązuje on w każdym projekcie.</p>
 <p><strong class="ui">„Położenie kostki orientacji”</strong> przenosi kostkę widoku w inny róg obszaru roboczego: <strong class="ui">„Lewy górny róg”</strong> (jak zawsze), <strong class="ui">„Prawy górny róg”</strong>, <strong class="ui">„Lewy dolny róg”</strong> albo <strong class="ui">„Prawy dolny róg”</strong>. W każdym rogu poza lewym górnym sterowanie kamerą przesuwa się w górę, na miejsce zwolnione przez kostkę. W prawym dolnym rogu kostka stoi tuż nad przełącznikiem <strong class="ui">„Siatka przyciągania”</strong>. Dopóki po prawej są otwarte właściwości kształtu, kostka po prawej stronie odsuwa się na lewo od nich. Róg zapamiętuje ta przeglądarka i obowiązuje on w każdym projekcie. W wąskim oknie, na przykład na telefonie, ustawienie jest ukryte, a kostka zostaje w lewym górnym rogu.</p>
 <p><strong class="ui">„Kształty w kolorze”</strong> pokazuje na obrazkach biblioteki kształtów kolor, z jakim startuje nowy kształt (kolor jego rodzaju albo ten, który zapisałeś przyciskiem <strong class="ui">„Zapisz jako domyślne”</strong>). Wyłącz to, jeśli wolisz szare obrazki. Przeglądarka zapamiętuje ten wybór.</p>
@@ -238,7 +233,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>Widok szkicu ma własne kolory: <strong class="ui">„Szkic: tło okna (motyw jasny)”</strong> dla okna wokół arkusza, <strong class="ui">„Szkic: obszar pod siatką (motyw jasny)”</strong> dla arkusza pod siatką oraz <strong class="ui">„Szkic: kolor siatki (motyw jasny)”</strong>, wszystkie dla motywu jasnego. <strong class="ui">„Szkic jak obszar roboczy”</strong> przejmuje jednym kliknięciem trzy kolory obszaru roboczego.</p>
 <p><strong class="ui">„Klasyczny wygląd”</strong> ustawia obszar roboczy tak, jak pokazuje go Tinkercad: białe podłoże, bladoniebieska siatka milimetrowa z ciemniejszą linią co centymetr, czarne linie krawędzi, światło z góry z miękkimi cieniami. Każdą wartość możesz potem dalej zmieniać osobno. Wszystkie zaczynają tak, jak PrintCaddy wyglądał zawsze, a to, co Ci odpowiada, zależy od monitora.</p>
 <figure><img src="/guide/img/settings-appearance.webp" alt="Ustawienia w sekcji Wygląd: kolory tła i płaszczyzny roboczej dla motywu jasnego oraz przełącznik linii krawędzi na wszystkich bryłach." width="1280" height="800" loading="lazy"><figcaption>Ustawienia w sekcji Wygląd: kolory tła i płaszczyzny roboczej dla motywu jasnego oraz przełącznik linii krawędzi na wszystkich bryłach.</figcaption></figure>
-<figure><img src="/guide/img/editor-dark.webp" alt="Edytor w ciemnym motywie kolorów. Motyw ustawiasz w prawym górnym rogu: systemowy, jasny, ciemny albo grafitowy." width="1280" height="800" loading="lazy"><figcaption>Edytor w ciemnym motywie kolorów. Motyw ustawiasz w prawym górnym rogu: systemowy, jasny, ciemny albo grafitowy.</figcaption></figure>
+<figure><img src="/guide/img/editor-dark.webp" alt="Edytor w ciemnym motywie kolorów." width="1280" height="800" loading="lazy"><figcaption>Edytor w ciemnym motywie kolorów.</figcaption></figure>
 </section><section class="guide-part"><h3 id="wyglad-strzalki-osi-i-linie-krawedzi">Wygląd: strzałki osi i linie krawędzi</h3>
 <p><strong class="ui">„Strzałki osi”</strong> (domyślnie włączone) rysuje trzy strzałki w lewym tylnym narożniku płyty: <strong>X</strong> na czerwono w prawo, <strong>Y</strong> na zielono do tyłu i <strong>Z</strong> na niebiesko w górę, tak jak liczą pola pozycji. To reguła prawej dłoni, której używają też Tinkercad, programy CAD i slicery. Gdy płaszczyzna robocza leży na ścianie, strzałki podążają za nią. Jeśli przeszkadzają, wyłącz je tutaj.</p>
 <p><strong class="ui">„Linie krawędzi na wszystkich bryłach”</strong> rysuje obrys na każdej bryle w kolorze <strong class="ui">„Kolor linii krawędzi”</strong> (na początek czarnym, jak w Tinkercadzie). Pomaga, gdy ciemne kolory zlewają się ze sobą. Domyślnie jest wyłączone, a bardzo duże zaimportowane siatki są pomijane.</p>

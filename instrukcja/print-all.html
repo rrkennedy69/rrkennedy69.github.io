@@ -12,7 +12,7 @@
     <meta property="og:description" content="Wszystkie rozdziały jeden po drugim, do wydrukowania lub zapisania jako PDF: naciśnij Ctrl+P i wyłącz w ustawieniach drukowania „Nagłówki i stopki”. Aby wydrukować tylko część, wybierz tam numery stron.">
     <meta property="og:image" content="/assets/brand/app-social.png">
     <link rel="icon" href="/assets/brand/app-logo.svg">
-    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
     <style>
 :root {
   color-scheme: light;
@@ -30,11 +30,6 @@
   color-scheme: dark;
   --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b3a48d; --edge: #362d21;
   --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
-}
-/* Graphite is the dark theme with the warm browns turned grey (the program's own Graphite, see scripts/generate-graphite-theme.mjs); the orange accent stays. */
-:root[data-theme="dark"][data-palette="graphite"] {
-  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
-  --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 76px; }
@@ -147,7 +142,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 @media (max-width: 560px) { .print-contents { columns: 1; } }
 @media print {
   @page { margin: 16mm 14mm; }
-  :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"] {
+  :root, :root[data-theme="dark"] {
     color-scheme: light;
     --ground: #ffffff; --card: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c; --edge: #cfcfcf;
     --accent: #8a4d04; --tint: #f1f1f1; --code: #f1f1f1;
@@ -202,7 +197,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <h4 id="getting-started--ustawienia-obszaru-roboczego">Ustawienia obszaru roboczego</h4>
 <p><strong class="ui">„Ustawienia obszaru roboczego”</strong> otwiera ustawienia obszaru roboczego: jednostkę, rozmiar płyty, drukarkę, siatkę, kolory, światło i więcej. Więcej w rozdziale <a href="#chapter-view-and-workplane">Widok i płaszczyzna robocza</a>.</p>
 <h4 id="getting-started--motyw">Motyw</h4>
-<p><strong class="ui">„Motyw”</strong> na samej górze wybiera wygląd PrintCaddy: jak w systemie, jasny, ciemny albo grafitowy.</p>
+<p><strong class="ui">„Motyw”</strong>: <strong class="ui">„Jasny”</strong> / <strong class="ui">„Ciemny”</strong>.</p>
 <h4 id="getting-started--zmiana-nazwy-projektu">Zmiana nazwy projektu</h4>
 <p><strong class="ui">„Zmień nazwę projektu”</strong>: ołówek obok nazwy na samej górze. Wpisz nową nazwę i naciśnij <kbd>Enter</kbd>.</p>
 <h4 id="getting-started--nazwa-projektu">Nazwa projektu</h4>
@@ -274,7 +269,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <h4 id="view-and-workplane--okno-ustawien">Okno ustawień</h4>
 <p>Koło zębate na wstążce (<strong class="ui">„Ustawienia obszaru roboczego”</strong>) otwiera ustawienia. Po lewej jest pięć sekcji: <strong class="ui">„Wygląd”</strong>, <strong class="ui">„Pomiary”</strong>, <strong class="ui">„Płaszczyzna robocza”</strong>, <strong class="ui">„Domyślne kształtów”</strong> i <strong class="ui">„Historia”</strong>. Każda zmiana działa od razu. <strong class="ui">„Zastosuj zmiany”</strong> na dole zapisuje bieżące ustawienia jako domyślne, żeby nowy projekt z nimi zaczynał, a <strong class="ui">„Zamknij ustawienia”</strong> w prawym górnym rogu zamyka okno. Ta część omawia ustawienia po kolei.</p>
 <h4 id="view-and-workplane--wyglad-motyw-pasek-narzedzi-i-kostka-widoku">Wygląd: motyw, pasek narzędzi i kostka widoku</h4>
-<p><strong class="ui">„Motyw”</strong> ustawia kolory całego programu: <strong class="ui">„Systemowy”</strong> podąża za komputerem, pozostałe to <strong class="ui">„Jasny”</strong>, <strong class="ui">„Ciemny”</strong> i <strong class="ui">„Grafitowy (neutralny ciemny)”</strong>. Możesz go też zmienić w prawym górnym rogu edytora.</p>
+<p><strong class="ui">„Motyw”</strong>: <strong class="ui">„Jasny”</strong> / <strong class="ui">„Ciemny”</strong>. Możesz go też zmienić w prawym górnym rogu edytora.</p>
 <p><strong class="ui">„Rozmiar paska narzędzi”</strong> zmniejsza lub powiększa przyciski wstążki na górze, jej menu kształtów, sterowanie kamerą po lewej i panel właściwości po prawej: <strong class="ui">„Mały”</strong>, <strong class="ui">„Średni”</strong> (jak zawsze) albo <strong class="ui">„Duży”</strong>. Mały zostawia na laptopie więcej miejsca na płaszczyznę roboczą, duży łatwiej trafić na dużym ekranie albo palcem. Przy dużych przyciskach grupy wstążki przechodzą do drugiego rzędu, gdy okno jest dla nich za wąskie. Rozmiar zapamiętuje ta przeglądarka i obowiązuje on w każdym projekcie.</p>
 <p><strong class="ui">„Położenie kostki orientacji”</strong> przenosi kostkę widoku w inny róg obszaru roboczego: <strong class="ui">„Lewy górny róg”</strong> (jak zawsze), <strong class="ui">„Prawy górny róg”</strong>, <strong class="ui">„Lewy dolny róg”</strong> albo <strong class="ui">„Prawy dolny róg”</strong>. W każdym rogu poza lewym górnym sterowanie kamerą przesuwa się w górę, na miejsce zwolnione przez kostkę. W prawym dolnym rogu kostka stoi tuż nad przełącznikiem <strong class="ui">„Siatka przyciągania”</strong>. Dopóki po prawej są otwarte właściwości kształtu, kostka po prawej stronie odsuwa się na lewo od nich. Róg zapamiętuje ta przeglądarka i obowiązuje on w każdym projekcie. W wąskim oknie, na przykład na telefonie, ustawienie jest ukryte, a kostka zostaje w lewym górnym rogu.</p>
 <p><strong class="ui">„Kształty w kolorze”</strong> pokazuje na obrazkach biblioteki kształtów kolor, z jakim startuje nowy kształt (kolor jego rodzaju albo ten, który zapisałeś przyciskiem <strong class="ui">„Zapisz jako domyślne”</strong>). Wyłącz to, jeśli wolisz szare obrazki. Przeglądarka zapamiętuje ten wybór.</p>
@@ -285,7 +280,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>Widok szkicu ma własne kolory: <strong class="ui">„Szkic: tło okna (motyw jasny)”</strong> dla okna wokół arkusza, <strong class="ui">„Szkic: obszar pod siatką (motyw jasny)”</strong> dla arkusza pod siatką oraz <strong class="ui">„Szkic: kolor siatki (motyw jasny)”</strong>, wszystkie dla motywu jasnego. <strong class="ui">„Szkic jak obszar roboczy”</strong> przejmuje jednym kliknięciem trzy kolory obszaru roboczego.</p>
 <p><strong class="ui">„Klasyczny wygląd”</strong> ustawia obszar roboczy tak, jak pokazuje go Tinkercad: białe podłoże, bladoniebieska siatka milimetrowa z ciemniejszą linią co centymetr, czarne linie krawędzi, światło z góry z miękkimi cieniami. Każdą wartość możesz potem dalej zmieniać osobno. Wszystkie zaczynają tak, jak PrintCaddy wyglądał zawsze, a to, co Ci odpowiada, zależy od monitora.</p>
 <figure><img src="/guide/img/settings-appearance.webp" alt="Ustawienia w sekcji Wygląd: kolory tła i płaszczyzny roboczej dla motywu jasnego oraz przełącznik linii krawędzi na wszystkich bryłach." width="1280" height="800"><figcaption>Ustawienia w sekcji Wygląd: kolory tła i płaszczyzny roboczej dla motywu jasnego oraz przełącznik linii krawędzi na wszystkich bryłach.</figcaption></figure>
-<figure><img src="/guide/img/editor-dark.webp" alt="Edytor w ciemnym motywie kolorów. Motyw ustawiasz w prawym górnym rogu: systemowy, jasny, ciemny albo grafitowy." width="1280" height="800"><figcaption>Edytor w ciemnym motywie kolorów. Motyw ustawiasz w prawym górnym rogu: systemowy, jasny, ciemny albo grafitowy.</figcaption></figure>
+<figure><img src="/guide/img/editor-dark.webp" alt="Edytor w ciemnym motywie kolorów." width="1280" height="800"><figcaption>Edytor w ciemnym motywie kolorów.</figcaption></figure>
 <h4 id="view-and-workplane--wyglad-strzalki-osi-i-linie-krawedzi">Wygląd: strzałki osi i linie krawędzi</h4>
 <p><strong class="ui">„Strzałki osi”</strong> (domyślnie włączone) rysuje trzy strzałki w lewym tylnym narożniku płyty: <strong>X</strong> na czerwono w prawo, <strong>Y</strong> na zielono do tyłu i <strong>Z</strong> na niebiesko w górę, tak jak liczą pola pozycji. To reguła prawej dłoni, której używają też Tinkercad, programy CAD i slicery. Gdy płaszczyzna robocza leży na ścianie, strzałki podążają za nią. Jeśli przeszkadzają, wyłącz je tutaj.</p>
 <p><strong class="ui">„Linie krawędzi na wszystkich bryłach”</strong> rysuje obrys na każdej bryle w kolorze <strong class="ui">„Kolor linii krawędzi”</strong> (na początek czarnym, jak w Tinkercadzie). Pomaga, gdy ciemne kolory zlewają się ze sobą. Domyślnie jest wyłączone, a bardzo duże zaimportowane siatki są pomijane.</p>
@@ -976,7 +971,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>Na the public site i na innych serwerach WWW otwarta strona sama zauważa aktualizację. Co jakiś czas pyta serwer o jego wersję, gdy wracasz do karty, a od razu, gdy zniknie potrzebny jej plik programu. Gdy w międzyczasie zainstalowano coś nowego, informuje o tym karta w prawym dolnym rogu, z listą nowości. <strong class="ui">„Zapisz i odśwież”</strong> najpierw zapisuje otwarty projekt w przeglądarce, a potem wczytuje stronę ponownie. Projekt wraca taki, jakim go zostawiłeś. <strong class="ui">„Później”</strong> wstrzymuje kartę na 15 minut. Odśwież wkrótce: strona, która zostaje na starej wersji, może wczytać części nowej, które do niej nie pasują. Ta sama karta pojawia się, gdy to już się stało: procesy CAD, które wczytują się dopiero przy pierwszej potrzebie, mówią, z której kompilacji pochodzą, a jeśli nie jest to kompilacja strony (po aktualizacji albo przy zapisanej kopii starszej wersji), karta prosi o odświeżenie, zanim obie się nie zrozumieją.</p>
 <p>Gdy PrintCaddy jest otwarty w kilku kartach, pilnują się nawzajem: jeśli inna karta działa już w nowszej wersji, uwaga na dole starej karty prosi o jej odświeżenie. A jeśli ten sam projekt jest otwarty w dwóch kartach, obie ostrzegają, bo zapisują automatycznie i nadpisywałyby się nawzajem. Jeśli otworzysz PrintCaddy w kolejnej karcie, gdy jeden jest już otwarty, nowa karta proponuje pracę w starej i oferuje, że sama się zamknie. Jeśli celowo chcesz mieć dwie karty, na przykład dla dwóch projektów obok siebie, kliknij tam <strong class="ui">„Pracuj dalej tutaj”</strong>. Ta instrukcja też otwiera się w osobnej karcie: dopóki obok niej jest otwarty PrintCaddy, jej przycisk w prawym górnym rogu brzmi „Wróć do edytora” i zamyka instrukcję, zamiast otwierać edytor drugi raz.</p>
 <h3 id="offline-and-install--jezyk-i-wyglad">Język i wygląd</h3>
-<p>Język wybierasz w prawym górnym rogu, z listy języków. Motyw kolorów obok niego oferuje <strong class="ui">„Systemowy”</strong> (podąża za systemem operacyjnym), <strong class="ui">„Jasny”</strong>, <strong class="ui">„Ciemny”</strong> i <strong class="ui">„Grafitowy”</strong>, czyli neutralną ciemną szarość.</p>
+<p>Język wybierasz w prawym górnym rogu, z listy języków. <strong class="ui">„Motyw”</strong>: <strong class="ui">„Jasny”</strong> / <strong class="ui">„Ciemny”</strong>.</p>
 <h3 id="offline-and-install--wlasna-instalacja">Własna instalacja</h3>
 <p>PrintCaddy to wolne oprogramowanie (AGPL-3.0) i można go uruchomić na własnym komputerze albo serwerze, na przykład w warsztacie, klubie albo szkole. Jest kilka sposobów, opisanych w <a href="/source/">README na GitHubie</a>:</p>
 <ul><li><strong>Szybki start w Windows:</strong> jeden wiersz w PowerShell instaluje wszystko i kładzie skrót na pulpicie. Gdy PrintCaddy już działa, kolejne dwukrotne kliknięcie nie uruchamia drugiego serwera, tylko otwiera stronę.</li><li><strong>Eksport statyczny:</strong> wynikiem są zwykłe pliki, które może serwować każdy serwer WWW. Muszą leżeć w katalogu głównym adresu (<code>https://printcaddy.example.com/</code> albo <code>http://192.168.0.5:8080/</code>), a nie w podfolderze ani otwierane z dysku. README podaje kroki. Z zapisywalnym folderem <code>store</code> obok <code>index.html</code> i PHP na serwerze staje się też wspólnym magazynem projektów.</li></ul>

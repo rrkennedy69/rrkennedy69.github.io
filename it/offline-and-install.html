@@ -26,7 +26,7 @@
     <meta property="og:description" content="Avviare PrintCaddy come un normale programma anche senza connessione e usarlo sul proprio computer.">
     <meta property="og:image" content="/assets/brand/app-social.png">
     <link rel="icon" href="/assets/brand/app-logo.svg">
-    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
     <style>
 :root {
   color-scheme: light;
@@ -44,11 +44,6 @@
   color-scheme: dark;
   --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b3a48d; --edge: #362d21;
   --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
-}
-/* Graphite is the dark theme with the warm browns turned grey (the program's own Graphite, see scripts/generate-graphite-theme.mjs); the orange accent stays. */
-:root[data-theme="dark"][data-palette="graphite"] {
-  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
-  --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 76px; }
@@ -161,7 +156,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 @media (max-width: 560px) { .print-contents { columns: 1; } }
 @media print {
   @page { margin: 16mm 14mm; }
-  :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"] {
+  :root, :root[data-theme="dark"] {
     color-scheme: light;
     --ground: #ffffff; --card: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c; --edge: #cfcfcf;
     --accent: #8a4d04; --tint: #f1f1f1; --code: #f1f1f1;
@@ -202,7 +197,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 <p>Su the public site e sugli altri server web, una pagina aperta rileva automaticamente gli aggiornamenti. Controlla di tanto in tanto la versione sul server quando torni alla scheda e subito se scompare un file del programma di cui ha bisogno. Se nel frattempo è stata installata una nuova versione, in basso a destra compare un riquadro con le novità. <strong class="ui">«Salva e ricarica»</strong> prima salva nel browser il progetto aperto e poi ricarica la pagina: ritroverai il progetto nello stato in cui l’avevi lasciato. <strong class="ui">«Più tardi»</strong> nasconde il riquadro per 15 minuti. Ricarica la pagina appena possibile: se continui a usare la versione precedente, potrebbe caricare componenti della nuova versione incompatibili con essa. Lo stesso riquadro compare se questo è già successo: i processi CAD, che vengono caricati solo al primo utilizzo, indicano la propria versione. Se non corrisponde a quella della pagina — dopo un aggiornamento o quando è stata conservata una copia di una vecchia versione — il riquadro chiede di ricaricare la pagina prima che le due versioni entrino in conflitto.</p>
 <p>Se PrintCaddy è aperto in più schede, queste si controllano a vicenda: quando una scheda rileva che un’altra sta già usando una versione più recente, mostra un avviso in basso e ti chiede di ricaricarla. Se lo stesso progetto è aperto in due schede, entrambe ti avvisano, perché il salvataggio automatico potrebbe sovrascrivere le modifiche dell’altra scheda. Se apri PrintCaddy in una nuova scheda mentre è già aperto, la nuova scheda ti propone di continuare in quella esistente e offre di chiudersi. Se invece vuoi usare intenzionalmente due schede, per esempio per affiancare due progetti, fai clic su <strong class="ui">«Continua a lavorare qui»</strong>. Anche questa guida si apre in una scheda separata: mentre PrintCaddy è aperto accanto, il pulsante in alto a destra mostra «Torna all’editor» e chiude la guida, invece di aprire una seconda istanza dell’editor.</p>
 </section><section class="guide-part"><h2 id="lingua-e-aspetto">Lingua e aspetto</h2>
-<p>Scegli la lingua nell’elenco in alto a destra. Accanto trovi il tema: <strong class="ui">«Sistema»</strong> segue le impostazioni del sistema operativo, <strong class="ui">«Chiaro»</strong> e <strong class="ui">«Scuro»</strong> selezionano il tema chiaro o scuro, mentre <strong class="ui">«Grafite»</strong> applica un grigio scuro neutro.</p>
+<p>Scegli la lingua nell’elenco in alto a destra. <strong class="ui">«Tema»</strong>: <strong class="ui">«Chiaro»</strong> / <strong class="ui">«Scuro»</strong>.</p>
 </section><section class="guide-part"><h2 id="usare-printcaddy-sul-proprio-computer-o-server">Usare PrintCaddy sul proprio computer o server</h2>
 <p>PrintCaddy è software libero (AGPL-3.0) e puoi usarlo sul tuo computer o server, per esempio in un laboratorio, un’associazione o una scuola. Ci sono diversi metodi, descritti nel <a href="/source/">README su GitHub</a>:</p>
 <ul><li><strong>Avvio rapido su Windows:</strong> una sola riga in PowerShell installa tutto e crea un collegamento sul desktop. Se PrintCaddy è già in esecuzione, un altro doppio clic non avvia un secondo server: apre semplicemente la pagina.</li><li><strong>Esportazione statica:</strong> il risultato è composto da normali file che qualsiasi server web può pubblicare. Devono trovarsi nella radice dell’indirizzo (<code>https://printcaddy.example.com/</code> oppure <code>http://192.168.0.5:8080/</code>), non in una sottocartella e non possono essere aperti direttamente dal disco; nel README trovi i passaggi. Se sul server è presente una cartella <code>store</code> scrivibile accanto a <code>index.html</code> e PHP è attivo, la cartella diventa anche lo spazio condiviso per i progetti.</li></ul>
