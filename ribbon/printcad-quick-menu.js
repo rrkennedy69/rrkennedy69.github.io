@@ -13,6 +13,8 @@
     { key: "duplicate", label: "Duplicate", short: "Duplicate", group: "Home", icon: "<rect x='8' y='8' width='11' height='11' rx='2'/><path d='M5 16V6a2 2 0 0 1 2-2h10'/>" },
     { key: "outliner", label: "Object list", short: "List", group: "Home", icon: "<path d='M8 7h12M8 12h12M8 17h12'/><circle cx='5' cy='7' r='1'/><circle cx='5' cy='12' r='1'/><circle cx='5' cy='17' r='1'/>" },
     { key: "toggle-hidden", label: "Hide selected", short: "Hide", group: "Home", icon: "<path d='M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z'/><circle cx='12' cy='12' r='2.4'/><path d='M4 4l16 16'/>" },
+    { key: "send-to-graveyard", label: "Send to Graveyard", short: "Bury", group: "Home", icon: "<path d='M11 20v-7a4.5 4.5 0 0 1 9 0v7'/><path d='M3 20h18'/><path d='M6 4v10M3 11l3 3 3-3'/>" },
+    { key: "graveyard", label: "Graveyard", short: "Graves", group: "Home", icon: "<path d='M6.5 20v-9a5.5 5.5 0 0 1 11 0v9'/><path d='M3 20h18'/><path d='M12 9v6M9.8 11.2h4.4'/>" },
     { key: "visibility-options", label: "Visibility", short: "View", group: "Home", icon: "<path d='M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z'/><circle cx='12' cy='12' r='2.4'/>" },
     { key: "group", label: "Group", short: "Group", group: "Home", icon: "<rect x='4' y='4' width='7' height='7' rx='1.4'/><rect x='13' y='13' width='7' height='7' rx='1.4'/><path d='M11 7.5h2.5V10'/>" },
     { key: "bundle", label: "Bundle", short: "Bundle", group: "Home", icon: "<rect x='5' y='8' width='14' height='11' rx='2'/><path d='M8 8V6h8v2'/>" },
