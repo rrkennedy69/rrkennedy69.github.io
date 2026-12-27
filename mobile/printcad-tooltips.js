@@ -24,7 +24,7 @@
     "Attachments": "Keep related files, like photos or notes, with this design.", "Workspace settings": "Change units, grid, looks, backups and other preferences.",
     "Search commands": "Find any tool by typing its name.", "Quick guide": "A short tour of the basics.", "Keyboard shortcuts": "See all the keyboard shortcuts.",
     "Interactive Help": "Point at anything to learn what it does.", "3D editor": "Build and change 3D objects.", "Sketch": "Draw flat outlines to extrude or revolve.",
-    "Theme": "Switch between light and dark.", "Language": "Change the language.",
+    "Theme": "Switch between light and dark.",
     "Hide camera controls": "Fold this bar away.", "Home": "Go back to the starting view.", "Center view on selection": "Turn the view to face the selected objects.",
     "Zoom in": "Move closer.", "Zoom out": "Move further away.", "Orthographic view": "Switch between a flat view and a view with depth.",
     "Open a second view": "Show the design from a second angle side by side.", "Hide workplane": "Hide or show the grid plane.",

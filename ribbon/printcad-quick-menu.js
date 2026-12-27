@@ -100,7 +100,6 @@
   function arcMax() {
     return window.innerWidth < 1100 ? 7 : 8;
   }
-  var langPage = false;
   var pencilPage = false;
   var menuOpen = false;
   var moreOpen = false;
@@ -473,52 +472,9 @@
     setTimeout(function () { if (menu) menu.classList.remove("is-closing"); }, 180);
   }
 
-  var LANGUAGES = [
-    ["en", "English"], ["cs", "Čeština"], ["da", "Dansk"], ["de", "Deutsch"], ["es", "Español"],
-    ["fr", "Français"], ["it", "Italiano"], ["hu", "Magyar"], ["nl", "Nederlands"], ["pl", "Polski"],
-    ["pt-pt", "Português de Portugal"], ["pt-br", "Português do Brasil"], ["sl", "Slovenščina"],
-    ["tr", "Türkçe"], ["ru", "Русский"], ["ar", "العربية"], ["ja", "日本語"], ["zh-cn", "简体中文"], ["zh-tw", "繁體中文"]
-  ];
-  function currentLanguage() {
-    try { return localStorage.getItem("layerling.language") || "en"; } catch (e) { return "en"; }
-  }
-  function languageItems() {
-    var current = currentLanguage();
-    return LANGUAGES.map(function (pair) {
-      return { lang: pair[0], label: pair[1], checked: pair[0] === current };
-    });
-  }
-  function chooseLanguage(lang) {
-    var sw = document.querySelector(".language-switch");
-    var btn = sw && sw.querySelector("button");
-    if (!btn) {
-      try { localStorage.setItem("layerling.language", lang); } catch (e) {}
-      location.reload();
-      return;
-    }
-    sw.style.setProperty("pointer-events", "auto", "important");
-    if (btn.getAttribute("aria-expanded") !== "true") btn.click();
-    var tries = 0;
-    var timer = setInterval(function () {
-      var item = document.querySelector('.language-dropdown-menu [role="menuitemradio"][lang="' + lang + '"]');
-      tries++;
-      if (item) {
-        clearInterval(timer);
-        item.click();
-        sw.style.removeProperty("pointer-events");
-        setTimeout(renderLanguagePage, 80);
-      } else if (tries > 20) {
-        clearInterval(timer);
-        sw.style.removeProperty("pointer-events");
-      }
-    }, 30);
-  }
-
   function clearCustomPages(modal) {
-    langPage = false;
     pencilPage = false;
     if (!modal) return;
-    delete modal.dataset.pcLangPage;
     delete modal.dataset.pcPencilPage;
   }
   function markNav(nav, active) {
@@ -537,25 +493,8 @@
     btn.innerHTML = "<i class=\"pc-nav-ico\" aria-hidden=\"true\"></i><span></span>";
     btn.querySelector("span").textContent = label;
     btn.addEventListener("click", onClick);
-    (nav.querySelector('[data-pc-nav-slot="' + (attr === "data-pc-lang-nav" ? "language" : "pencil") + '"]') || nav).appendChild(btn);
+    (nav.querySelector('[data-pc-nav-slot="pencil"]') || nav).appendChild(btn);
     return btn;
-  }
-  function renderLanguagePage() {
-    var page = document.querySelector(".pc-language-page");
-    if (!page) return;
-    var list = page.querySelector(".pc-language-list");
-    list.innerHTML = "";
-    languageItems().forEach(function (item) {
-      var row = document.createElement("button");
-      row.type = "button";
-      row.className = "pc-language-row";
-      row.dataset.pcLang = item.lang;
-      row.setAttribute("role", "radio");
-      row.setAttribute("aria-checked", item.checked ? "true" : "false");
-      row.innerHTML = "<span>" + item.label + "</span><i aria-hidden=\"true\"></i>";
-      row.addEventListener("click", function () { chooseLanguage(item.lang); });
-      list.appendChild(row);
-    });
   }
   function renderQuickPicker() {
     var page = document.querySelector(".pc-pencil-page");
@@ -624,22 +563,10 @@
     var nav = modal.querySelector(".workspace-settings-nav");
     var content = modal.querySelector(".workspace-modal-content");
     if (!nav || !content) return;
-    addNav(nav, "data-pc-lang-nav", "Language", function (e) {
-      e.preventDefault();
-      langPage = true;
-      pencilPage = false;
-      modal.dataset.pcLangPage = "1";
-      delete modal.dataset.pcPencilPage;
-      delete modal.dataset.pcHeaderPage;
-      markNav(nav, e.currentTarget);
-      renderLanguagePage();
-    });
     addNav(nav, "data-pc-pencil-nav", "Quick Menu", function (e) {
       e.preventDefault();
       pencilPage = true;
-      langPage = false;
       modal.dataset.pcPencilPage = "1";
-      delete modal.dataset.pcLangPage;
       delete modal.dataset.pcHeaderPage;
       markNav(nav, e.currentTarget);
       renderQuickPicker();
@@ -649,16 +576,10 @@
       nav.addEventListener("click", function (e) {
         var btn = e.target.closest && e.target.closest("button");
         if (!btn) return;
-        if (btn.hasAttribute("data-pc-lang-nav") || btn.hasAttribute("data-pc-pencil-nav")) return;
+        if (btn.hasAttribute("data-pc-pencil-nav")) return;
         clearCustomPages(modal);
         if (!btn.hasAttribute("data-pc-header-nav")) markNav(nav, btn); // also when it was the open page all along
       });
-    }
-    if (!content.querySelector(".pc-language-page")) {
-      var lang = document.createElement("section");
-      lang.className = "pc-language-page";
-      lang.innerHTML = '<div class="workspace-section-heading"><strong>Language</strong><span>Choose the language for PrintCaddy.</span></div><div class="pc-language-list" role="radiogroup" aria-label="Language"></div>';
-      content.appendChild(lang);
     }
     if (!content.querySelector(".pc-pencil-page")) {
       var pencil = document.createElement("section");
@@ -679,12 +600,11 @@
       });
       content.appendChild(pencil);
     }
-    if (langPage) modal.dataset.pcLangPage = "1";
     if (pencilPage) modal.dataset.pcPencilPage = "1";
   }
   function syncSettings() {
     var modal = document.querySelector(".workspace-modal:not(.shortcuts-modal)");
-    if (!modal) { langPage = false; pencilPage = false; return; }
+    if (!modal) { pencilPage = false; return; }
     ensureSettings(modal);
   }
 
