@@ -619,8 +619,30 @@
     span.dataset.pcRibbonLabel = name;
   }
 
-  var placed = {};
+  var placed = {}, watcher = null, sizes = null, sized = new WeakSet();
+  /** Lays the ribbon out. What it changes itself is no reason to do it again: without this it ran on every frame for ever. */
   function apply() {
+    layOut();
+    if (watcher) watcher.takeRecords();
+    watchSizes();
+  }
+  /** Room gained or lost without a change in the page (a font that arrives, a longer name) is noticed by size. */
+  function watchSizes() {
+    if (!window.ResizeObserver) return;
+    if (!sizes) sizes = new ResizeObserver(schedule);
+    Array.prototype.forEach.call(document.querySelectorAll(".secondary-toolbar, .toolbar-title-row-actions, .toolbar-project-name"), function (el) {
+      if (!sized.has(el)) { sized.add(el); sizes.observe(el); }
+    });
+  }
+  var PARTS = ".secondary-toolbar, .workspace-modal, .shape-menu-dropdown, .three-workplane-host";
+  /** Whether a change in the page can matter to the ribbon: the many in the 3D view and the side panels cannot. */
+  function matters(m) {
+    if (m.target.closest && m.target.closest(".secondary-toolbar, .workspace-modal")) return true;
+    if (m.type !== "childList") return false;
+    function part(n) { return n.nodeType === 1 && (n.matches(PARTS) || !!n.querySelector(PARTS)); }
+    return Array.prototype.some.call(m.addedNodes, part) || Array.prototype.some.call(m.removedNodes, part);
+  }
+  function layOut() {
     var mode = document.querySelector(".toolbar-mode-content");
     if (!mode) return;
     document.documentElement.dataset.pcRibbon = "on";
@@ -899,7 +921,10 @@
     }
     apply();
     var root = document.querySelector(".printcaddy-editor") || document.body;
-    new MutationObserver(schedule).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "aria-disabled", "disabled"] });
+    watcher = new MutationObserver(function (list) { if (list.some(matters)) schedule(); });
+    watcher.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "aria-disabled", "disabled", "aria-label", "title"] });
+    new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ["data-pc-shape-quiet", "data-theme", "lang"] });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
     document.addEventListener("click", function (e) {
       if (moreMenu && !moreMenu.contains(e.target) && !(e.target.closest && e.target.closest(".pc-ribbon-more"))) closeMore();
       if (pinMenu && !pinMenu.contains(e.target) && !(e.target.closest && e.target.closest(".pc-ribbon-pin-more"))) closePinMenu();
