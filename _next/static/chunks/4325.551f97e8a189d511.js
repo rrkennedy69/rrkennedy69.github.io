@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunk_N_E=self.webpackChunk_N_E||[]).push([[4325],{34325:(e,t,n)=>{n.d(t,{path:()=>i});var a=n(10691);let i=new Proxy({},{get(e,t){if("symbol"!=typeof t)throw new a.pJ(`\`path.${t}\` is not available in this environment; it needs a Node.js-compatible runtime`)}})}}]);
