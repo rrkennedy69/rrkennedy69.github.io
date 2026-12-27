@@ -66,29 +66,16 @@ html[data-pc-ribbon]:not(.printcad-phone) .toolbar-mode-content {
   height: 108px !important;
   min-height: 108px !important;
   max-height: 108px !important;
-  padding: 51px 18px 8px !important;
+  padding: 51px 12px 8px !important;
+  border: 0 !important;
   overflow: visible !important;
   background: transparent !important;
   position: relative;
-}
-html[data-pc-ribbon]:not(.printcad-phone) .toolbar-mode-content::before {
-  content: "";
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 6px;
-  height: 65px;
-  border-radius: 15px;
-  background: var(--neu-tray);
-  box-shadow: var(--neu-tray-shadow);
-  pointer-events: none;
-  z-index: 0;
 }
 html[data-pc-ribbon]:not(.printcad-phone) .toolbar-mode-content > * {
   position: relative;
   z-index: 1;
 }
-/* Ribbon wrappers use display:contents, so the tray overlay would otherwise cover the buttons. */
 html[data-pc-ribbon] .toolbar-mode-content button,
 html[data-pc-ribbon] .toolbar-mode-content .toolbar-icon,
 html[data-pc-ribbon] .toolbar-mode-content .action-icon-button,
@@ -885,3 +872,351 @@ html[data-pc-ribbon] .toolbar-project-name input {
   .install-app-hint-close { order: 3; position: static !important; flex: none; }
   .install-app-hint-actions { order: 4; flex: 1 0 100%; }
 }
+
+/* ---------- Settings: one spacing for every page ----------
+   Rows are as tall as their text. (In a page long enough to scroll, a grid row falls back to the 56px
+   min-height of what is in it, and the second line of a description ran out of its box.) */
+.workspace-modal:not(.shortcuts-modal) .workspace-modal-body,
+.workspace-modal .pc-language-page,
+.workspace-modal .pc-pencil-page,
+.workspace-modal .pc-header-tools {
+  display: grid;
+  grid-template-rows: none;
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 12px !important;
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
+  padding: 20px 24px 28px !important;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.workspace-modal .pc-language-page,
+.workspace-modal .pc-pencil-page,
+.workspace-modal .pc-header-tools { grid-row: 1 / -1; }
+.workspace-modal:not(.shortcuts-modal) .workspace-modal-body > *,
+.workspace-modal .pc-language-page > *,
+.workspace-modal .pc-pencil-page > *,
+.workspace-modal .pc-header-tools > * { min-width: 0; }
+.workspace-modal[data-pc-sync-page="1"] .workspace-modal-body { display: block; }
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-section-heading,
+html[data-theme] .pc-start-settings .workspace-section-heading {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0 0 4px;
+  border: 0;
+}
+html[data-theme] .workspace-modal:not(.shortcuts-modal) * + .workspace-section-heading { margin-top: 12px; }
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-section-heading strong,
+html[data-theme] .pc-start-settings .workspace-section-heading strong { font-size: 20px; line-height: 1.25; }
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-section-heading span,
+html[data-theme] .pc-start-settings .workspace-section-heading span { font-size: 13px; font-weight: 500; line-height: 1.4; }
+
+/* A row: text on the left, its switch or menu on the right. Rows that follow each other are one card. */
+html[data-theme] .workspace-modal:not(.shortcuts-modal) :is(.workspace-toggle, .workspace-select, .workspace-row, .pc-pencil-toggle),
+html[data-theme] .pc-start-settings .workspace-toggle {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 16px;
+  height: auto;
+  min-height: 56px;
+  margin: 0 !important;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 12px !important;
+  background: var(--ios-card);
+  color: var(--ios-text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+html[data-theme] .workspace-modal:not(.shortcuts-modal) :is(.workspace-toggle, .workspace-select, .workspace-row):has(+ :is(.workspace-toggle, .workspace-select, .workspace-row)),
+html[data-theme] .pc-start-settings .workspace-toggle:has(+ .workspace-toggle) {
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+html[data-theme] .workspace-modal:not(.shortcuts-modal) :is(.workspace-toggle, .workspace-select, .workspace-row) + :is(.workspace-toggle, .workspace-select, .workspace-row),
+html[data-theme] .pc-start-settings .workspace-toggle + .workspace-toggle {
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+}
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-modal-body > :is(.workspace-toggle, .workspace-select, .workspace-row) + :is(.workspace-toggle, .workspace-select, .workspace-row) { margin-top: -12px !important; }
+.workspace-modal:not(.shortcuts-modal) :is(.workspace-toggle, .workspace-select, .workspace-row) + :is(.workspace-toggle, .workspace-select, .workspace-row)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 16px;
+  height: 1px;
+  background: var(--ios-sep);
+}
+html[data-theme] .workspace-modal:not(.shortcuts-modal) :is(.workspace-toggle-copy, .pc-pencil-toggle > span),
+html[data-theme] .pc-start-settings .workspace-toggle-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+html[data-theme] .workspace-modal:not(.shortcuts-modal) :is(.workspace-toggle, .workspace-select, .workspace-row, .pc-pencil-toggle) small,
+html[data-theme] .pc-start-settings .workspace-toggle small {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  opacity: 1;
+}
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-select > small { grid-column: 1 / -1; }
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-long-press input[type="range"] { grid-column: 1 / -1; width: 100%; margin: 2px 0; accent-color: var(--ios-accent); }
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-select select,
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .pc-save-settings select,
+html[data-theme] .pc-start-settings .pc-save-settings select {
+  height: 36px;
+  max-width: min(220px, 46vw);
+  padding: 0 10px;
+  text-overflow: ellipsis;
+}
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .pc-save-now,
+html[data-theme] .pc-start-settings .pc-save-now { justify-content: center; margin-top: 12px; font-size: 15px; }
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .pcd-settings,
+html[data-theme] .pc-start-settings .pcd-settings { margin-top: 12px; padding: 16px; }
+
+/* The lists of the Language, Apple Pencil and Header tools pages: the page scrolls, not a box inside it. */
+.workspace-modal :is(.pc-language-list, .pc-quick-tools-list, .pc-quick-order, .pc-header-tools-list) {
+  display: grid;
+  min-height: 0;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--ios-card);
+}
+html[data-theme] .workspace-modal:not(#_) :is(.pc-language-row, .pc-quick-tools-row, .pc-header-tools-row) {
+  margin: 0;
+  border-top: 1px solid var(--ios-sep) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 15px !important;
+  font-weight: 550 !important;
+}
+.workspace-modal :is(.pc-language-row, .pc-quick-order-row):first-child { border-top: 0 !important; }
+.workspace-modal .pc-quick-order-row { cursor: default; }
+.workspace-modal .pc-quick-order-row button { min-height: 32px !important; height: 32px; }
+
+/* The menu on the left */
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-settings-nav {
+  gap: 6px;
+  padding: 8px 12px 20px 16px;
+  overscroll-behavior: contain;
+}
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-settings-nav button {
+  gap: 10px;
+  width: 100%;
+  padding: 0 12px;
+  color: var(--ios-text);
+}
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-settings-nav button span { color: inherit !important; line-height: 1.3; }
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-settings-nav button .pc-sync-nav-value { opacity: .65; font-weight: 500; }
+html[data-theme] .workspace-modal:not(#_) .workspace-settings-nav button.active,
+html[data-theme] .workspace-modal:not(#_) .workspace-settings-nav button[aria-current="page"] {
+  background: var(--ios-accent) !important;
+  box-shadow: none !important;
+  color: #fff !important;
+}
+html[data-theme] .workspace-modal[data-pc-sync-page="1"]:not(#_) .workspace-settings-nav button:not([data-pc-sync-nav]) {
+  background: var(--neu-btn) !important;
+  box-shadow: var(--neu-raise-sm) !important;
+  color: var(--neu-text) !important;
+}
+.workspace-modal .pc-nav-ico { flex: none; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--pc-ico) center / 18px 18px no-repeat; mask: var(--pc-ico) center / 18px 18px no-repeat; }
+.workspace-modal [data-pc-lang-nav] .pc-nav-ico { --pc-ico: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='12' r='10'/><path d='M2 12h20M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20'/></svg>"); }
+.workspace-modal [data-pc-pencil-nav] .pc-nav-ico { --pc-ico: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'><path d='M17 3l4 4L8 20l-5 1l1-5zM14 6l4 4'/></svg>"); }
+.workspace-modal [data-pc-header-nav] .pc-nav-ico { --pc-ico: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'><rect x='3' y='4' width='18' height='16' rx='2'/><path d='M3 10h18'/></svg>"); }
+
+/* The line at the bottom */
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  height: auto;
+  min-height: 64px;
+  padding: 10px 24px !important;
+  border-top: 1px solid var(--ios-sep);
+}
+.workspace-modal:not(.shortcuts-modal) .workspace-modal-footer > span { min-width: 0; font-size: 12px; line-height: 1.35; }
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-footer-buttons { flex: none; gap: 10px; }
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .make-default-button { min-height: 40px; padding: 0 16px; white-space: nowrap; }
+html[data-theme] .workspace-modal:not(#_) .apply-changes-button { background: var(--ios-accent) !important; color: #fff !important; }
+
+@media (max-width: 640px) {
+  /* A phone: the menu is a row to swipe along the top, or it filled the window and hid the settings. */
+  html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-modal-layout {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-settings-nav {
+    display: flex;
+    gap: 8px;
+    padding: 4px 16px 12px;
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+  html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-settings-nav button { flex: none; width: auto; }
+  .workspace-modal:not(.shortcuts-modal) .workspace-modal-body,
+  .workspace-modal .pc-language-page,
+  .workspace-modal .pc-pencil-page,
+  .workspace-modal .pc-header-tools { padding: 12px 16px 24px !important; }
+  html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-modal-footer { flex-direction: column; align-items: stretch; padding: 10px 16px !important; }
+  .workspace-modal:not(.shortcuts-modal) .workspace-footer-buttons > button { flex: 1 1 0; padding: 0 8px !important; }
+}
+
+/* Settings: what is not a row of its own */
+.workspace-modal[data-pc-sync-page="1"] .workspace-modal-body > *:not([data-printcad-drive-settings]) { display: none !important; }
+.workspace-modal [data-pc-sync-nav] .pc-nav-ico { --pc-ico: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'><path d='M6.5 19h11a4.5 4.5 0 0 0 .4-9 6 6 0 0 0-11.6-1.4A5.2 5.2 0 0 0 6.5 19z'/></svg>"); }
+.pc-start-settings .pc-save-settings .workspace-section-heading,
+.workspace-modal .pc-save-settings .workspace-section-heading { margin-bottom: 12px !important; }
+html[data-theme] .workspace-modal:not(.shortcuts-modal) :is(.workspace-dimensions, .workspace-history-setting, .workspace-shape-card, .ai-settings, .loaded-filaments-settings, .workspace-shape-picker, .workspace-range) {
+  max-width: none;
+  margin: 0;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ios-card);
+}
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-dimensions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-dimensions input { width: 100%; box-sizing: border-box; }
+html[data-theme] .workspace-modal:not(.shortcuts-modal) :is(.workspace-dimensions, .workspace-shape-card) :is(input, select),
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-shape-picker-control select {
+  border: 1px solid var(--ios-sep);
+  border-radius: 8px;
+  background: var(--ios-card);
+  color: var(--ios-text);
+}
+.workspace-modal:not(.shortcuts-modal) .workspace-shape-picker-control img { border: 0; background: var(--ios-field); }
+.workspace-modal:not(.shortcuts-modal) input[type="range"] { accent-color: var(--ios-accent) !important; }
+.workspace-modal:not(.shortcuts-modal) .workspace-history-labels .active { color: var(--ios-accent) !important; }
+.workspace-modal:not(.shortcuts-modal) .loaded-filaments-settings { display: grid; gap: 10px; }
+.workspace-modal:not(.shortcuts-modal) .loaded-filaments-settings button.primary { display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; white-space: nowrap; }
+.workspace-modal:not(.shortcuts-modal) .workspace-divider { margin: 4px 0; border-top-color: var(--ios-sep); }
+.workspace-modal .keys-row { padding: 6px 8px; }
+@media (max-width: 640px) {
+  .workspace-modal .keys-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .workspace-modal .keys-row .keys-action { grid-column: 1 / -1; }
+  .workspace-modal:not(.shortcuts-modal) .workspace-modal-footer > span { display: none; }
+  .workspace-modal:not(.shortcuts-modal) .workspace-shape-picker { grid-template-columns: minmax(0, 1fr); }
+}
+/* A phone gives Settings the whole screen: between the tools and the view bar only a few lines were left. */
+html.printcad-phone body:has(.workspace-modal:not(.shortcuts-modal)) .editor-body { z-index: 60; }
+html.printcad-phone .workspace-modal:not(.shortcuts-modal) {
+  position: fixed;
+  z-index: 60;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) 0 calc(env(safe-area-inset-bottom, 0px) + 8px) !important;
+}
+html[data-theme].printcad-phone .workspace-modal:not(.shortcuts-modal) .workspace-modal-card { width: calc(100vw - 16px); height: 100%; max-height: 100%; }
+
+/* ---------- The rest of the app ---------- */
+/* One ground behind the whole toolbar: the old cream showed around the tools and on phones. */
+html[data-pc-ribbon] .secondary-toolbar,
+html.printcad-phone[data-pc-ribbon] .toolbar-mode-content { background: var(--neu-bg) !important; border-color: transparent !important; }
+html.printcad-phone[data-pc-ribbon] .toolbar-title-row { align-items: center !important; }
+/* Home: the big buttons stand apart instead of touching. */
+html[data-theme] body[data-printcad-view="start"] .dashboard-actions-band { gap: 8px !important; }
+html[data-theme] body[data-printcad-view="start"] .dashboard-action-tile { min-height: 48px; }
+body[data-printcad-view="start"] .dashboard-action-tile + .dashboard-action-tile::before { display: none; }
+html[data-theme] .install-app-hint-button,
+html[data-theme] .install-app-hint-button span,
+html[data-theme] .install-app-hint-icon { color: #fff !important; }
+/* Properties: a heading's text and arrow keep clear of its edges. */
+.property-card-header { height: 44px !important; padding: 0 14px !important; font-size: 16px !important; }
+
+/* The settings menu in titled groups */
+.workspace-modal .settings-nav-slot { display: contents; }
+.workspace-modal .settings-nav-group { display: grid; gap: 6px; }
+.workspace-modal .settings-nav-group + .settings-nav-group { margin-top: 12px; }
+html[data-theme] .workspace-modal .settings-nav-title { padding: 0 12px 2px; color: var(--ios-sub); font-size: 12px; font-weight: 650; line-height: 1.3; }
+@media (max-width: 640px) {
+  .workspace-modal .settings-nav-group { display: contents; }
+  .workspace-modal .settings-nav-title { display: none; }
+}
+
+.workspace-modal:not(.shortcuts-modal) [data-printcad-drive-settings] + .workspace-section-heading { margin-top: 0 !important; }
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-reset-row { margin: 0; padding: 12px 16px; border: 0; border-radius: 12px; background: var(--ios-card); font-size: 14px; font-weight: 600; }
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .property-defaults-actions { margin: 0; gap: 10px; }
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-range { font-size: 14px; font-weight: 600; }
+@media (max-width: 640px) {
+  html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-range { grid-template-columns: minmax(0, 1fr); }
+  .workspace-modal:not(.shortcuts-modal) .workspace-range small { grid-column: 1; }
+  html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-reset-row { flex-wrap: wrap; }
+}
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-grid-color-row { grid-template-columns: minmax(0, 1fr) minmax(0, 220px); }
+html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-grid-color-row > span { padding: 0; }
+.workspace-modal:not(.shortcuts-modal) .workspace-color-control { width: 100%; }
+html[data-theme] .workspace-modal:not(#_) .workspace-color-control > button { border: 0 !important; border-radius: 8px !important; background: var(--ios-field) !important; box-shadow: none !important; }
+@media (max-width: 640px) {
+  html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-grid-color-row { grid-template-columns: minmax(0, 1fr) 128px; }
+  .workspace-modal:not(#_) .workspace-color-control > button { padding-inline: 8px !important; }
+}
+/* The card that offers to install the app waits until Settings is closed: it lay over the menu. */
+body:has(.workspace-modal) .install-app-hint-floating { display: none; }
+
+/* ---- Every tool box of a row has the same size ----
+   Long names take a second line; what no longer fits goes into More, as before. */
+html[data-pc-ribbon] { --pc-tool-w: 110px; --pc-pin-w: 86px; --pc-tab-w: 72px; --pc-top-w: 100px; --pc-action-w: 88px; }
+/* Smaller iPads: Sketch and Drawing stay in the row, not in More. */
+@media (max-width: 1100px) { html[data-pc-ribbon] { --pc-tool-w: 94px; --pc-pin-w: 84px; --pc-tab-w: 60px; --pc-top-w: 86px; --pc-action-w: 72px; } }
+html[data-pc-ribbon] .toolbar-mode-content:not(#_) { column-gap: 6px !important; }
+html[data-pc-ribbon] .toolbar-mode-content:not(#_) :is(.toolbar-icon, .action-icon-button, .shape-menu-trigger) {
+  box-sizing: border-box !important;
+  width: var(--pc-tool-w) !important;
+  min-width: var(--pc-tool-w) !important;
+  max-width: var(--pc-tool-w) !important;
+  height: 42px !important;
+  padding: 0 6px !important;
+  gap: 5px !important;
+  justify-content: center !important;
+}
+html[data-pc-ribbon] .toolbar-mode-content:not(#_) .pc-ribbon-split { margin-left: 0 !important; }
+html[data-pc-ribbon] .toolbar-mode-content:not(#_) button .toolbar-short-label {
+  display: block !important;
+  min-width: 0;
+  font-size: 12px !important;
+  line-height: 1.15 !important;
+  white-space: normal !important;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+html[data-pc-ribbon] .pc-ribbon-tabs:not(#_) :is(.pc-ribbon-pin, .pc-ribbon-pin-more, .pc-ribbon-tab) {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  justify-content: center;
+  text-align: center;
+}
+html[data-pc-ribbon] .pc-ribbon-tabs:not(#_) :is(.pc-ribbon-pin, .pc-ribbon-pin-more) { width: var(--pc-pin-w); padding: 0 3px; gap: 3px; }
+html[data-pc-ribbon] .pc-ribbon-tabs:not(#_) .pc-ribbon-pin :is(svg, img) { width: 14px; height: 14px; }
+html[data-pc-ribbon] .pc-ribbon-tabs:not(#_) .pc-ribbon-pin .toolbar-short-label { min-width: 0; font-size: 11px; letter-spacing: -0.01em; line-height: 1.1; white-space: normal; }
+html[data-pc-ribbon] .pc-ribbon-pins:not(#_) { gap: 4px; }
+html[data-pc-ribbon]:not(.printcad-phone) .pc-ribbon-tabs:not(#_) .pc-ribbon-tab { width: var(--pc-tab-w); padding: 0 4px; }
+html[data-pc-ribbon]:not(.printcad-phone) .pc-header-history:not(#_) .pc-header-history-btn { box-sizing: border-box; width: var(--pc-top-w); padding: 0 4px; gap: 5px; }
+@media (max-width: 1100px) {
+  html[data-pc-ribbon]:not(.printcad-phone) .pc-header-history:not(#_) .pc-header-history-btn .toolbar-short-label { font-size: 12px; }
+  html[data-pc-ribbon]:not(.printcad-phone) .pc-header-history:not(#_) .pc-header-history-btn svg { width: 17px; height: 17px; }
+}
+html[data-pc-ribbon]:not(.printcad-phone) .pc-header-sync:not(#_) .pc-header-btn,
+html[data-pc-ribbon]:not(.printcad-phone) .theme-switch:not(#_) > .theme-switch-button { box-sizing: border-box; width: var(--pc-action-w); padding: 0 4px; justify-content: center; }
+/* The dividers between the old tool groups all landed on the left edge of the window. */
+html[data-pc-ribbon] .toolbar-mode-content:not(#_) .toolbar-section::before { content: none !important; }
+@media (max-width: 1100px) {
+  html[data-pc-ribbon] .toolbar-mode-content:not(#_) :is(.toolbar-icon, .action-icon-button, .shape-menu-trigger) { padding: 0 3px !important; gap: 4px !important; }
+  html[data-pc-ribbon] .toolbar-mode-content:not(#_) button .toolbar-short-label { font-size: 11.5px !important; }
+  html[data-pc-ribbon] .toolbar-mode-content:not(#_) button > :is(svg, img) { width: 16px !important; height: 16px !important; }
+  html[data-pc-ribbon] .pc-ribbon-tabs:not(#_) :is(.pc-ribbon-pin, .pc-ribbon-pin-more) { padding: 0 1px; gap: 2px; }
+  html[data-pc-ribbon] .pc-ribbon-tabs:not(#_) .pc-ribbon-pin :is(svg, img) { width: 13px; height: 13px; }
+}
+html[data-pc-ribbon] .pc-ribbon-tabs:not(#_) .pc-ribbon-chevron { flex: 0 0 auto; }

@@ -424,27 +424,6 @@ html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-settings-nav 
   align-content: start;
   gap: 4px;
 }
-.pc-sync-float {
-  position: fixed;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  color: var(--ios-text, #fff);
-  font: 400 15px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.pc-sync-float.is-on { background: var(--ios-accent, #0a84ff); color: #fff; }
-.pc-sync-float.is-on .pc-sync-nav-value { color: rgba(255,255,255,.85); }
-.pc-sync-float[hidden] { display: none; }
-html[data-theme="light"] .pc-sync-float { color: #000; }
-.pc-sync-float .pc-sync-nav-value { margin-left: auto; color: var(--ios-sub, #8e8e93); font-size: 13px; }
 html[data-theme] .workspace-modal:not(.shortcuts-modal) .workspace-settings-nav button {
   display: flex;
   align-items: center;

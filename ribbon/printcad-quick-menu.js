@@ -532,9 +532,10 @@
     var btn = document.createElement("button");
     btn.type = "button";
     btn.setAttribute(attr, "1");
-    btn.textContent = label;
+    btn.innerHTML = "<i class=\"pc-nav-ico\" aria-hidden=\"true\"></i><span></span>";
+    btn.querySelector("span").textContent = label;
     btn.addEventListener("click", onClick);
-    nav.appendChild(btn);
+    (nav.querySelector('[data-pc-nav-slot="' + (attr === "data-pc-lang-nav" ? "language" : "pencil") + '"]') || nav).appendChild(btn);
     return btn;
   }
   function renderLanguagePage() {
@@ -623,7 +624,6 @@
     if (!nav || !content) return;
     addNav(nav, "data-pc-lang-nav", "Language", function (e) {
       e.preventDefault();
-      e.stopPropagation();
       langPage = true;
       pencilPage = false;
       modal.dataset.pcLangPage = "1";
@@ -632,9 +632,8 @@
       markNav(nav, e.currentTarget);
       renderLanguagePage();
     });
-    addNav(nav, "data-pc-pencil-nav", "Apple Pencil", function (e) {
+    addNav(nav, "data-pc-pencil-nav", "Quick Menu", function (e) {
       e.preventDefault();
-      e.stopPropagation();
       pencilPage = true;
       langPage = false;
       modal.dataset.pcPencilPage = "1";
@@ -650,6 +649,7 @@
         if (!btn) return;
         if (btn.hasAttribute("data-pc-lang-nav") || btn.hasAttribute("data-pc-pencil-nav")) return;
         clearCustomPages(modal);
+        if (!btn.hasAttribute("data-pc-header-nav")) markNav(nav, btn); // also when it was the open page all along
       });
     }
     if (!content.querySelector(".pc-language-page")) {
@@ -661,9 +661,9 @@
     if (!content.querySelector(".pc-pencil-page")) {
       var pencil = document.createElement("section");
       pencil.className = "pc-pencil-page";
-      pencil.innerHTML = '<div class="workspace-section-heading"><strong>Apple Pencil</strong><span>Tap the bottom-left button to open the Quick Menu, then choose and reorder actions.</span></div>'
-        + '<label class="pc-pencil-toggle"><span><strong>Apple Pencil Quick Menu</strong><small>Show the Quick Menu button in the editor. Off hides it completely.</small></span><input type="checkbox" data-pc-pencil-toggle></label>'
-        + '<div class="workspace-section-heading"><strong>Selected Quick Menu order</strong><span>Move tools up or down. The arc uses this left-to-right order.</span></div>'
+      pencil.innerHTML = '<div class="workspace-section-heading"><strong>Quick Menu</strong><span>For the Apple Pencil and fingers: tap the bottom-left button to open the Quick Menu, then choose and reorder actions.</span></div>'
+        + '<label class="pc-pencil-toggle"><span><strong>Show the Quick Menu</strong><small>Show the Quick Menu button in the editor. Off hides it completely.</small></span><input type="checkbox" data-pc-pencil-toggle></label>'
+        + '<div class="workspace-section-heading"><strong>Order of the tools</strong><span>Move tools up or down. The arc uses this left-to-right order.</span></div>'
         + '<div class="pc-quick-order" data-testid="quick-order"></div>'
         + '<input class="pc-quick-tools-search" type="search" placeholder="Filter actions" aria-label="Filter Quick Menu actions">'
         + '<div class="pc-quick-tools-list"></div>'

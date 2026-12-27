@@ -491,7 +491,9 @@
     try { if (root.location && root.location.search) root.history.replaceState(null, '', '/'); } catch (e) {}
   }
   function syncDown(local, remote) {
-    return engine().then(function (E) { return E.restoreFiles([remote.file], remote.all || [remote.file]); }).then(function (res) {
+    return engine().then(function (E) { return E.restoreFiles([remote.file], remote.all || [remote.file], { force: true }); }).then(function (res) {
+      // Never call this copy synced when the synced version did not replace it: the next save would write over it in Drive.
+      if (!res || !(res.updated || res.added)) throw new Error('The synced version could not be loaded, so nothing was changed. Try again.');
       remember(local.id, { local: remote.lastModified, remote: remote.lastModified, hash: remote.contentHash || '', diverged: false, allowUpload: false, pending: '' });
       return res;
     });
@@ -883,7 +885,7 @@
     }, true);
     document.addEventListener('click', function (e) {
       var node = e.target && e.target.closest ? e.target.closest('button,a') : null;
-      if (!node) return;
+      if (!node || node.closest('.workspace-settings-nav')) return;
       var text = (node.getAttribute('aria-label') || node.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
       var label = null;
       if (/export/.test(text)) label = 'Exporting…';

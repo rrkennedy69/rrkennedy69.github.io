@@ -35,16 +35,18 @@
     var a = app(); if (!a || !a.designThumbnail) return Promise.resolve(null);
     return a.designThumbnail(id).then(dataUrlBytes).catch(function () { return null; });
   }
-  /* An edit only sets an in-memory dirty flag. The timer writes the device, then Drive. */
+  /* A moment after an edit the design is written to this device. The timer sends what was written to Drive. */
   var waiting = {}, syncing = null;
   var SAVE_KEY = "printcad.saveSettings";
   function loadSaveSettings() {
-    var s = { intervalMs: 60000, saveEveryEdit: false, onlyWhenChanged: true, syncDrive: true, saveOnHome: true, saveOnLeave: true };
+    var s = { intervalMs: 60000, saveEveryEdit: true, onlyWhenChanged: true, syncDrive: true, saveOnHome: true, saveOnLeave: true };
     try {
       var o = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
       var ok = { 0: 1, 30000: 1, 60000: 1, 120000: 1, 300000: 1, 600000: 1 };
       if (o && ok[o.intervalMs] || (o && o.intervalMs === 0)) s.intervalMs = o.intervalMs;
       ["saveEveryEdit", "onlyWhenChanged", "syncDrive", "saveOnHome", "saveOnLeave"].forEach(function (k) { if (o && typeof o[k] === "boolean") s[k] = o[k]; });
+      // Before v2 "off" was only what the app started with, and an edit could sit unsaved for a whole interval.
+      if (!o || o.v !== 2) s.saveEveryEdit = true;
     } catch (e) {}
     return s;
   }
@@ -52,13 +54,25 @@
   var deviceDirty = false, forcing = false, commitBusy = null, tickTimer = 0, editTimer = 0, savePanel = null;
   function hold() {
     if (forcing) { forcing = false; return false; }
+    // Leaving the page: there is no later. The app writes it now.
+    if (document.visibilityState === "hidden" && saveSettings.saveOnLeave) { deviceDirty = false; clearTimeout(editTimer); return false; }
     deviceDirty = true;
-    if (saveSettings.saveEveryEdit) { clearTimeout(editTimer); editTimer = setTimeout(function () { commitNow("edit"); }, 2000); }
+    if (saveSettings.saveEveryEdit) armEdit();
     return true;
   }
+  function armEdit() { clearTimeout(editTimer); editTimer = setTimeout(function () { commitNow("edit"); }, 1500); }
+  function sendWaiting() {
+    if (!saveSettings.syncDrive || !S.isSignedIn() || !Object.keys(waiting).length) return Promise.resolve(false);
+    return flushAll().then(function () { return true; });
+  }
   function commitNow(why) {
-    if (commitBusy) return commitBusy;
-    if (why !== "now" && saveSettings.onlyWhenChanged && !deviceDirty) return Promise.resolve(false);
+    if (commitBusy) {
+      if (why === "edit") { armEdit(); return commitBusy; }
+      return commitBusy.then(function (did) { return deviceDirty || Object.keys(waiting).length ? commitNow(why) : did; });
+    }
+    // Already written here: only Drive is left to do.
+    if (why !== "now" && saveSettings.onlyWhenChanged && !deviceDirty) return sendWaiting();
+    clearTimeout(editTimer);
     if (!window.__pcRunSave || !window.__pcPendingSave) return Promise.resolve(false);
     forcing = true; deviceDirty = false;
     var saved = new Promise(function (ok) {
@@ -71,6 +85,7 @@
     });
     commitBusy = saved.then(function (wrote) {
       if (!wrote) { deviceDirty = true; return false; }
+      if (why === "edit") return true; // Drive follows with the timer
       if (saveSettings.syncDrive && S.isSignedIn()) return flushAll().then(function () { return true; });
       return true;
     }).then(function (v) { commitBusy = null; return v; }, function () { commitBusy = null; deviceDirty = true; return false; });
@@ -94,7 +109,7 @@
     };
     var ok = { 0: 1, 30000: 1, 60000: 1, 120000: 1, 300000: 1, 600000: 1 };
     if (!ok[saveSettings.intervalMs] && saveSettings.intervalMs !== 0) saveSettings.intervalMs = 60000;
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveSettings)); } catch (e) {}
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(Object.assign({ v: 2 }, saveSettings))); } catch (e) {}
     armTimer(); paintSave();
     if (window.PrintCADDrive) window.PrintCADDrive.syncEveryMs = saveSettings.intervalMs;
   }
@@ -155,6 +170,7 @@
     if (restoring || !d.projectId || !d.bytes) return;
     if (!saveSettings.syncDrive || !S.isSignedIn()) return; // nothing queued while signed out; "Back up all" catches up
     queue(d.projectId, d.name, d.bytes, d.updatedAt);
+    if (document.visibilityState === "hidden" && saveSettings.saveOnLeave) flushAll();
   });
 
   function dataUrlBytes(url) {
@@ -466,15 +482,15 @@
     function makeSaveSection() {
       var w = document.createElement("div"); w.className = "pc-save-settings";
       var head = document.createElement("div"); head.className = "workspace-section-heading";
-      head.innerHTML = "<strong>Sync &amp; saving</strong><span>Edits stay on screen until a save writes this device, then Google Drive.</span>";
+      head.innerHTML = "<strong>Sync &amp; saving</strong><span>Edits are saved on this device, then copied to Google Drive.</span>";
       w.appendChild(head);
       var sel = document.createElement("select"); sel.setAttribute("aria-label", "Auto-save interval");
       [["30000", "30 s"], ["60000", "1 min"], ["120000", "2 min"], ["300000", "5 min"], ["600000", "10 min"], ["0", "Off (manual only)"]].forEach(function (o) {
         var op = document.createElement("option"); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op);
       });
-      w.appendChild(row("Auto-save interval", "How often a changed design is saved on this device and then synced.", sel));
+      w.appendChild(row("Auto-save interval", "How often saved changes are copied to Google Drive.", sel));
       function box(k) { var i = document.createElement("input"); i.type = "checkbox"; i.dataset.k = k; return i; }
-      w.appendChild(row("Save after every edit", "Off keeps each edit in memory. On saves a moment after the edit.", box("saveEveryEdit")));
+      w.appendChild(row("Save after every edit", "Saves on this device a moment after each edit. Off waits for the interval.", box("saveEveryEdit")));
       w.appendChild(row("Only save when something changed", "Off saves and syncs on every tick, even if nothing changed.", box("onlyWhenChanged")));
       w.appendChild(row("Sync to Google Drive", "Off keeps the save on this device.", box("syncDrive")));
       w.appendChild(row("Save when going Home", "Writes the open design before the start page.", box("saveOnHome")));
@@ -522,18 +538,15 @@
       if (syncBtn && syncBtn.isConnected) return syncBtn;
       syncBtn = document.createElement("button");
       syncBtn.type = "button";
-      syncBtn.className = "pc-sync-float";
       syncBtn.setAttribute("data-pc-sync-nav", "");
-      syncBtn.hidden = true;
-      syncBtn.innerHTML = "<span class=\"pc-sync-nav-ico\" aria-hidden=\"true\"></span><span>Sync &amp; saving</span><span class=\"pc-sync-nav-value\"></span>";
-      document.documentElement.appendChild(syncBtn);
+      syncBtn.innerHTML = "<i class=\"pc-nav-ico\" aria-hidden=\"true\"></i><span>Sync &amp; saving</span><span class=\"pc-sync-nav-value\"></span>";
       syncBtn.addEventListener("click", function () {
         var modal = document.querySelector(".workspace-modal:not(.shortcuts-modal)");
         var nav = modal && modal.querySelector(".workspace-settings-nav");
         if (!modal || !nav) return;
         modal.__pcSyncLock = true;
         if (!modal.querySelector("[data-printcad-drive-settings]")) {
-          var appearance = nav.querySelector("button");
+          var appearance = nav.querySelector("button:not([data-pc-sync-nav])");
           if (appearance) appearance.click();
         }
         modal.dataset.pcSyncPage = "1";
@@ -546,27 +559,20 @@
       var labels = { 0: "Off", 30000: "30 s", 60000: "1 min", 120000: "2 min", 300000: "5 min", 600000: "10 min" };
       var modal = document.querySelector(".workspace-modal:not(.shortcuts-modal)");
       var nav = modal && modal.querySelector(".workspace-settings-nav");
-      if (!modal || !nav || nav.getBoundingClientRect().height < 20) {
-        if (syncBtn && !syncBtn.hidden) syncBtn.hidden = true;
-        return;
-      }
+      if (!modal || !nav) return;
       syncBtn = syncButton();
-      var box = nav.getBoundingClientRect();
-      var top = Math.round(box.top + 6) + "px";
-      var left = Math.round(box.left + 8) + "px";
-      var width = Math.max(40, Math.round(box.width - 16)) + "px";
-      if (syncBtn.style.top !== top) syncBtn.style.top = top;
-      if (syncBtn.style.left !== left) syncBtn.style.left = left;
-      if (syncBtn.style.width !== width) syncBtn.style.width = width;
-      if (syncBtn.hidden) syncBtn.hidden = false;
-      syncBtn.classList.toggle("is-on", modal.dataset.pcSyncPage === "1");
+      // The first entry of the menu itself, so it scrolls and lines up with the others.
+      var place = nav.querySelector('[data-pc-nav-slot="sync"]') || nav;
+      if (syncBtn.parentNode !== place) place.insertBefore(syncBtn, place.firstChild);
+      var on = modal.dataset.pcSyncPage === "1";
+      if (syncBtn.classList.contains("active") !== on) syncBtn.classList.toggle("active", on);
       var value = syncBtn.querySelector(".pc-sync-nav-value");
       var text = labels[saveSettings.intervalMs] || "1 min";
       if (value.textContent !== text) value.textContent = text;
       if (!nav.__pcSyncWatch) {
         nav.__pcSyncWatch = true;
         nav.addEventListener("click", function (e) {
-          if (modal.__pcSyncLock) return;
+          if (modal.__pcSyncLock || (e.target.closest && e.target.closest("[data-pc-sync-nav]"))) return;
           delete modal.dataset.pcSyncPage;
           placeSyncBtn();
         });
