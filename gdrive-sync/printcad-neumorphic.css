@@ -694,11 +694,14 @@ html[data-pc-pencil="1"] .pc-quick-hold {
   color: #e8edf4;
   transform: translate(-50%, -50%) scale(0.72);
   opacity: 0;
+  visibility: hidden; /* Closed: out of the tab order and hidden from screen readers. */
   pointer-events: none;
   filter: drop-shadow(0 18px 36px rgba(12, 16, 24, 0.38));
-  transition: transform 240ms cubic-bezier(0.2, 1.45, 0.3, 1), opacity 170ms ease, filter 220ms ease;
+  transition: transform 240ms cubic-bezier(0.2, 1.45, 0.3, 1), opacity 170ms ease, filter 220ms ease, visibility 0s 240ms;
 }
 .pc-quick-menu.is-open {
+  visibility: visible;
+  transition: transform 240ms cubic-bezier(0.2, 1.45, 0.3, 1), opacity 170ms ease, filter 220ms ease, visibility 0s;
   transform: translate(-50%, -50%) scale(1);
   opacity: 1;
   pointer-events: auto;
@@ -856,4 +859,29 @@ button .toolbar-short-label,
   background: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
+}
+
+/* The pencil sits on top of the right end of the field: keep the name clear of it. */
+html[data-pc-ribbon] .toolbar-project-name input {
+  box-sizing: border-box;
+  padding-right: 28px !important;
+  text-overflow: ellipsis;
+}
+@media (max-width: 1100px) {
+  html[data-pc-ribbon] .toolbar-project-name { padding: 0 5px; }
+  html[data-pc-ribbon] .toolbar-project-name input { padding-left: 8px !important; font-size: 13px; }
+}
+
+/* Home on narrow screens: the install hint gives its text the full width, with "Not now" below. */
+@media (max-width: 640px) {
+  .install-app-hint { flex-wrap: wrap; align-items: flex-start; }
+  html[data-theme] body[data-printcad-view="start"] .dashboard-action-tile { height: auto !important; min-height: 48px !important; padding-top: 6px !important; padding-bottom: 6px !important; }
+  html[data-theme] body[data-printcad-view="start"] .dashboard-actions-band { height: auto !important; }
+  /* The version badge floats over the page: keep it one small line, with room to scroll past it. */
+  body[data-printcad-view="start"] .pc-build-label { white-space: nowrap !important; font-size: 10px !important; }
+  body[data-printcad-view="start"] .dashboard-shell { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+  .install-app-hint-icon { order: 1; }
+  .install-app-hint-text { order: 2; flex: 1 1 0; }
+  .install-app-hint-close { order: 3; position: static !important; flex: none; }
+  .install-app-hint-actions { order: 4; flex: 1 0 100%; }
 }

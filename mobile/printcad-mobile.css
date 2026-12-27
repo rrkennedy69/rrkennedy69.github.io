@@ -97,3 +97,25 @@ html.printcad-phone .shape-inspector { left: auto !important; right: 4px !import
   width: min(360px, calc(66vw / var(--toolbar-scale, 1))) !important; max-height: calc(62% / var(--toolbar-scale, 1)) !important;
   overflow-y: auto !important; border: 1px solid #e9e2d6; border-radius: 10px; }
 html.printcad-phone .shape-inspector.minimized { width: auto !important; max-width: calc(60vw / var(--toolbar-scale, 1)) !important; max-height: none !important; overflow: hidden !important; }
+
+/* Ribbon on phones: the header row is tall enough for its buttons, everything in it fits the
+   width, and the view controls stay one full-width swipeable row along the bottom. */
+html.printcad-phone[data-pc-ribbon] { --editor-toolbar-title-height: 48px !important; --editor-footer-height: 48px !important; }
+html.printcad-phone[data-pc-ribbon] .toolbar-title-row { height: 48px !important; min-height: 48px !important; gap: 4px; padding-right: 6px; box-sizing: border-box; background: var(--neu-bg) !important; }
+html.printcad-phone[data-pc-ribbon] .toolbar-title-row > * { max-height: 44px; }
+html.printcad-phone[data-pc-ribbon] .toolbar-brand { flex: none; }
+html.printcad-phone[data-pc-ribbon] .toolbar-project-name { flex: 1 1 0 !important; min-width: 56px !important; padding: 0 6px; height: 40px; box-sizing: border-box; }
+html.printcad-phone[data-pc-ribbon] .toolbar-project-name input { width: 100% !important; min-width: 0 !important; font-size: 13px; }
+html.printcad-phone[data-pc-ribbon] .pc-header-history { flex: none; margin: 0 !important; }
+html.printcad-phone[data-pc-ribbon] .toolbar-title-row-actions { flex: none; gap: 4px !important; margin: 0 !important; padding: 0 !important; }
+html.printcad-phone[data-pc-ribbon] .pc-header-sync { gap: 4px; }
+html.printcad-phone[data-pc-ribbon] .pc-header-history-btn,
+html.printcad-phone[data-pc-ribbon] .pc-header-btn,
+html.printcad-phone[data-pc-ribbon] .theme-switch-button { height: 40px !important; min-height: 40px !important; padding: 0 6px !important; font-size: 12px !important; }
+html.printcad-phone[data-pc-ribbon] .camera-controls { width: 100% !important; max-width: none !important; height: calc(48px + var(--pcm-safe-bottom)) !important; justify-content: flex-start; }
+html.printcad-phone[data-pc-ribbon] .camera-controls > button,
+html.printcad-phone[data-pc-ribbon] .camera-controls > div > button { width: 44px !important; height: 44px !important; }
+@media (max-width: 430px) {
+  html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs { padding: 0 4px !important; gap: 2px !important; }
+  html.printcad-phone[data-pc-ribbon] .pc-ribbon-tab { padding: 0 6px !important; font-size: 12px !important; min-width: 0 !important; }
+}

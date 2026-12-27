@@ -95,7 +95,7 @@ const icon = await page.evaluate(() => {
   return { stroke, dashed };
 });
 check('the ribbon icon is a currentColor stroke net', icon.stroke === 'currentColor' && icon.dashed, JSON.stringify(icon));
-const noise = (e) => e.includes('Minified React error #418') || e.includes('window is not defined');
+const noise = () => false;
 check('editor load has no page errors', page._errors.filter((e) => !noise(e)).length === 0, page._errors.filter((e) => !noise(e)).join(' | '));
 
 await page.locator('[data-pc-pin="flatPattern"]').click();

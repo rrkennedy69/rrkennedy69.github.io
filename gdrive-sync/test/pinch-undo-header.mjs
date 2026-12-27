@@ -30,7 +30,6 @@ async function editor(viewport, theme) {
   const errors = [];
   page.on('pageerror', (e) => {
     const text = String(e);
-    if (text.includes('Minified React error #418') || text.includes('window is not defined')) return;
     errors.push(text);
   });
   page._errors = errors;

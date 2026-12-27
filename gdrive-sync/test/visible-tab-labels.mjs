@@ -70,7 +70,6 @@ async function openEditor(viewport, theme) {
   const errors = [];
   page.on('pageerror', (e) => {
     const text = String(e);
-    if (text.includes('Minified React error #418') || text.includes('window is not defined')) return;
     errors.push(text);
   });
   page._errors = errors;
@@ -315,7 +314,7 @@ async function auditEditor(viewport, theme) {
 for (const theme of ['light', 'dark']) {
   const home = await openEditor({ width: 1280, height: 800 }, theme);
   await home.waitForSelector('.dashboard-action-tile');
-  if (theme === 'light') check('home screen shows version 1.0.18', (await home.evaluate(() => document.body.innerText)).includes('Version 1.0.18'));
+  if (theme === 'light') check('home screen shows version 1.0.19', (await home.evaluate(() => document.body.innerText)).includes('Version 1.0.19'));
   await auditSurface(home, theme + ' home', 'body');
   await home.context().close();
 }
@@ -332,7 +331,7 @@ const version = await (await browser.newPage()).evaluate(async () => {
 const versionPage = await browser.newPage();
 await versionPage.goto(BASE, { waitUntil: 'domcontentloaded' });
 const versionInfo = await versionPage.evaluate(async () => fetch('/version.json', { cache: 'no-store' }).then((r) => r.json()));
-check('version.json is 1.0.18', versionInfo.version === '1.0.18' && versionInfo.build === '202612262130-v1018', JSON.stringify(versionInfo));
+check('version.json is 1.0.19', versionInfo.version === '1.0.19' && versionInfo.build === '202612270000-v1019', JSON.stringify(versionInfo));
 await versionPage.close();
 
 await browser.close();

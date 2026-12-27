@@ -60,7 +60,7 @@ await desktop.waitForSelector('.dashboard-topbar-actions [data-printcad-header]'
 await desktop.waitForTimeout(600);
 const home = await place(desktop, '.dashboard-topbar-actions');
 check('Home shows Sign in and Settings beside the theme control', home.ok && /Sign in/.test(home.drive) && home.settings === 'Settings', JSON.stringify(home));
-const loadErrors = desktop._errors.filter((e) => e.indexOf('Minified React error #418') === -1);
+const loadErrors = desktop._errors;
 check('Home load has no console errors', loadErrors.length === 0, loadErrors.join(' | '));
 await shot(desktop, 'home-desktop');
 await desktop.locator('.dashboard-topbar-actions [aria-label=Settings]').click();
