@@ -36,3 +36,12 @@ html[data-theme="dark"] .pc-header-btn:hover,html[data-theme="dark"] .pc-header-
 html[data-theme="dark"] .pc-header-drive{color:#d5dde3;border-color:#8A98A6}
 html[data-theme="dark"] .pc-header-status{color:#d9cbb8}
 html[data-theme="dark"] .pc-start-settings-box{background:#2b2116;color:#f1e9dc;border-color:#544434}
+
+.pcd-where{font-size:.9em;opacity:.8;overflow-wrap:anywhere}.pcd-where:empty{display:none}
+.pcd-change .pcs-box{box-sizing:border-box;width:min(460px,calc(100vw - 32px));min-width:0;padding:20px}
+.pcd-change h3{margin:0 0 10px;font-size:18px}.pcd-change p{margin:0 0 10px;line-height:1.45;overflow-wrap:anywhere}
+.pcd-change progress{width:100%;height:10px;accent-color:#1e8e3e}
+.pcd-change-row{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:14px}
+.pcd-moved{position:fixed;z-index:70;left:50%;bottom:calc(56px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);box-sizing:border-box;width:min(560px,calc(100vw - 24px));display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 16px;border-radius:16px;background:#2b2218;color:#fff;font-size:14px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.pcd-moved span{flex:1 1 260px;overflow-wrap:anywhere}
+:is(.pcd-change .pcd-change-row, .pcd-moved) button:not(#_):not(#_):not(#_):not(#_){box-sizing:border-box;min-height:40px;padding:9px 18px;border-radius:14px;font-size:14px;line-height:1.3;cursor:pointer}
