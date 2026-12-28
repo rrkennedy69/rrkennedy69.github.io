@@ -184,15 +184,17 @@
   function backupAll() {
     var a = app(); if (!a) return Promise.reject(new Error("Open the start page first"));
     var list = a.listDesigns();
-    var done = 0;
+    var done = 0, saved = 0;
     actBegin("backup-all", "Saving to Drive…", list.length ? 0 : 1);
     return engine().then(function (E) {
       return list.reduce(function (p, d) {
         return p.then(function () { return Promise.all([a.designBytes(d.id), thumbBytes(d.id)]).then(function (r) {
-          if (r[0]) return E.saveDesign({ id: d.id, name: d.name, createdAt: d.createdAt, lastModified: d.updatedAt || Date.now(), bytes: r[0], thumb: r[1], objectCount: d.shapes });
+          if (!r[0]) return;
+          saved++;
+          return E.saveDesign({ id: d.id, name: d.name, createdAt: d.createdAt, lastModified: d.updatedAt || Date.now(), bytes: r[0], thumb: r[1], objectCount: d.shapes });
         }).then(function () { done++; actUpdate("backup-all", done / (list.length || 1), "Saving to Drive…"); }); });
       }, Promise.resolve());
-    }).then(function () { actEnd("backup-all", true); return list.length; }, function (e) { actEnd("backup-all"); throw e; });
+    }).then(function () { actEnd("backup-all", true); return saved; }, function (e) { actEnd("backup-all"); throw e; });
   }
 
   /* Restore picked Drive designs: merged by design id, newest edit wins, never a second local copy. */
