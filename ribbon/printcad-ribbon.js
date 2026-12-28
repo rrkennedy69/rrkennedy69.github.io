@@ -37,7 +37,7 @@
     flexi: "Flexi joints",
     cookieCutter: "Cookie cutter",
     deleteFace: "Delete face",
-    flatPattern: "Flat pattern",
+    flatPattern: "Unfold",
     dimDrawing: "Drawing",
     simplify: "Simplify",
     surfaceTexture: "Texture",
