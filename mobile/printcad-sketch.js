@@ -94,6 +94,8 @@
     var padOS = navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent);
     var pinchBridge = window.__pcPinch && window.__pcPinch.add;
     on("wheel", function (e) { e.preventDefault();
+      var pad = window.PrintCaddyTrackpad, act = pad && pad.action(e);
+      if (act === "zoom") { zoomAt(pad.ratio(e), e.clientX, e.clientY); return; }
       if (padOS && !e.ctrlKey) { st.view.cx += e.deltaX / st.view.s; st.view.cy += e.deltaY / st.view.s; render(); return; }
       zoomAt(Math.pow(e.ctrlKey ? 1.01 : 1.0015, -e.deltaY), e.clientX, e.clientY); });
     var gs = 1;
