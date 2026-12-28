@@ -518,6 +518,10 @@
       close.addEventListener("click", function () { overlay.remove(); });
       head.appendChild(title); head.appendChild(close);
       box.appendChild(head); box.appendChild(makeSaveSection()); box.appendChild(makePanel(false).w);
+      /* The whole settings window works without a design open too: what it changes is the default for new designs. */
+      var all = document.createElement("button"); all.type = "button"; all.className = "pc-header-btn pc-start-settings-all"; all.textContent = "All settings";
+      all.addEventListener("click", function () { overlay.remove(); window.dispatchEvent(new Event("printcaddy:open-start-settings")); });
+      box.appendChild(all);
       overlay.appendChild(box);
       paintSave();
       overlay.addEventListener("click", function (e) { if (e.target === overlay) overlay.remove(); });

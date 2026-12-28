@@ -6,73 +6,101 @@
   <url>
     <loc>/guide/index.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="/guide/index.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="/guide/index.html"/>
   </url>
   <url>
     <loc>/guide/getting-started.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="/guide/getting-started.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="/guide/getting-started.html"/>
   </url>
   <url>
     <loc>/guide/view-and-workplane.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="/guide/view-and-workplane.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="/guide/view-and-workplane.html"/>
   </url>
   <url>
     <loc>/guide/shapes.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="/guide/shapes.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="/guide/shapes.html"/>
   </url>
   <url>
     <loc>/guide/select-and-arrange.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="/guide/select-and-arrange.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="/guide/select-and-arrange.html"/>
   </url>
   <url>
     <loc>/guide/solids-and-holes.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="/guide/solids-and-holes.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="/guide/solids-and-holes.html"/>
   </url>
   <url>
     <loc>/guide/edges-and-hollowing.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="/guide/edges-and-hollowing.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="/guide/edges-and-hollowing.html"/>
   </url>
   <url>
     <loc>/guide/sketches.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="/guide/sketches.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="/guide/sketches.html"/>
   </url>
   <url>
     <loc>/guide/text.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="/guide/text.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="/guide/text.html"/>
   </url>
   <url>
     <loc>/guide/threads-and-mechanics.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="/guide/threads-and-mechanics.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="/guide/threads-and-mechanics.html"/>
   </url>
   <url>
     <loc>/guide/measuring-and-notes.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="/guide/measuring-and-notes.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="/guide/measuring-and-notes.html"/>
   </url>
   <url>
     <loc>/guide/printing.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="/guide/printing.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="/guide/printing.html"/>
   </url>
   <url>
     <loc>/guide/files-and-saving.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="/guide/files-and-saving.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="/guide/files-and-saving.html"/>
   </url>
   <url>
     <loc>/guide/shortcuts.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="/guide/shortcuts.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="/guide/shortcuts.html"/>
   </url>
   <url>
     <loc>/guide/ai-with-mcp.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="/guide/ai-with-mcp.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="/guide/ai-with-mcp.html"/>
   </url>
   <url>
     <loc>/guide/offline-and-install.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="/guide/offline-and-install.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="/guide/offline-and-install.html"/>
   </url>
   <url>
     <loc>/guide/videos.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="/guide/videos.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="/guide/videos.html"/>
   </url>
   <url>
     <loc>/guide/tablet-and-touch.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="/guide/tablet-and-touch.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="/guide/tablet-and-touch.html"/>
+  </url>
+  <url>
+    <loc>/guide/faq.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="/guide/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="/guide/faq.html"/>
+  </url>
+  <url>
+    <loc>/guide/features.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="/guide/features.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="/guide/features.html"/>
   </url>
 </urlset>

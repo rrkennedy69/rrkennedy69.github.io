@@ -40,7 +40,7 @@ html.printcad-phone .camera-controls {
   scrollbar-width: none; touch-action: pan-x; box-shadow: 0 -1px 0 #e7dfd0 !important;
 }
 html.printcad-phone .camera-controls::-webkit-scrollbar { display: none; }
-html.printcad-phone .camera-controls > button, html.printcad-phone .camera-controls > div > button { width: 38px !important; height: 38px !important; flex: 0 0 auto; }
+html.printcad-phone .camera-controls > button, html.printcad-phone .camera-controls > div > button, html.printcad-phone .camera-controls > .camera-group > div > button { width: 38px !important; height: 38px !important; flex: 0 0 auto; }
 html.printcad-phone .camera-controls > div { display: flex; flex: 0 0 auto; }
 html.printcad-phone .view-cube { transform: scale(.7); transform-origin: top left; }
 /* Page indicators */
@@ -114,7 +114,7 @@ html.printcad-phone[data-pc-ribbon] .pc-header-btn,
 html.printcad-phone[data-pc-ribbon] .theme-switch-button { height: 40px !important; min-height: 40px !important; padding: 0 6px !important; font-size: 12px !important; }
 html.printcad-phone[data-pc-ribbon] .camera-controls { width: 100% !important; max-width: none !important; height: calc(48px + var(--pcm-safe-bottom)) !important; justify-content: flex-start; }
 html.printcad-phone[data-pc-ribbon] .camera-controls > button,
-html.printcad-phone[data-pc-ribbon] .camera-controls > div > button { width: 44px !important; height: 44px !important; }
+html.printcad-phone[data-pc-ribbon] .camera-controls > div > button, html.printcad-phone[data-pc-ribbon] .camera-controls > .camera-group > div > button { width: 44px !important; height: 44px !important; }
 @media (max-width: 430px) {
   html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs { padding: 0 4px !important; gap: 2px !important; }
   html.printcad-phone[data-pc-ribbon] .pc-ribbon-tab { padding: 0 6px !important; font-size: 12px !important; min-width: 0 !important; }

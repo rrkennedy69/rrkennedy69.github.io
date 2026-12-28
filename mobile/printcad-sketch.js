@@ -289,6 +289,7 @@
   var ICON = "/assets/editor/shape-icons-gray/sketch.svg";
   function addTile() {
     document.querySelectorAll(".shape-menu-dropdown .shape-menu-list").forEach(function (list) {
+      if (list.closest(".shape-library-recent, .shape-library-favorites")) return;
       if (list.querySelector(".printcad-sketch-tile") || !list.querySelector('.shape-menu-item[aria-label="Box"]')) return;
       var b = document.createElement("button"); b.type = "button"; b.className = "shape-menu-item printcad-sketch-tile"; b.title = "Sketch";
       b.setAttribute("aria-label", "Sketch"); b.setAttribute("data-pctip-title", "Sketch");

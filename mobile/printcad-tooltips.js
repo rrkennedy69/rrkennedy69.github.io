@@ -17,6 +17,14 @@
     "Split": "Cut an object into two pieces.", "Flexi joints": "Add bendable joints for print-in-place parts.", "Cookie cutter": "Turn an outline into a cookie cutter.",
     "Chamfer": "Bevel the edges at an angle.", "Fillet": "Round off the edges.", "Hollow": "Make the object hollow with walls of a set thickness.",
     "Offset": "Grow or shrink the object's surface evenly.", "Delete face": "Remove a face from the object.", "Simplify mesh": "Use fewer triangles so big imported models run faster.",
+    "Paint": "Colour single faces or areas of an object.", "Moulding": "Run a decorative profile along edges, like a cornice or skirting board.",
+    "Lid": "Make a lid that fits the selected box or container.", "Cable channel": "Run a round tunnel for a cable from one spot on the object to another.",
+    "Mold & die": "Make a casting mold, or a stamp and die, from the object.", "Support rib": "Hold up a part printed on its edge with a thin rib that snaps off.",
+    "Stencil bridges": "Add small bridges so loose stencil parts stay in place.", "Make exact": "Rebuild an imported mesh as a clean solid with real faces.",
+    "Punch": "Cut one object's outline straight through another; they need not touch.", "Blend": "Join objects with a smooth transition.",
+    "Ruin": "Let part of a brick wall collapse; a second object shows which part.", "Adapter": "Make a connector between two openings of different sizes.",
+    "Print check": "Look for spots that may fail before you print.", "Print analysis": "Compare every printed layer with the one below and list problem spots.",
+    "Check clearance": "Measure the gap between objects that must move or fit.",
     "Surface texture": "Add a pattern such as knurling or bumps to the surface.",
     "Align": "Line objects up by their edges or centres.", "Snap to grid": "Move objects onto the nearest grid point.", "Drop to workplane": "Set objects down flat on the work plane.",
     "Lay flat on face": "Turn an object so the face you pick lies on the plane.", "Align faces": "Turn one object so its face meets another's.", "Center on workplane": "Move the selection to the middle of the plane.",
@@ -42,7 +50,12 @@
     n = n.replace(/…$/, "").replace(/\s*\(trace a picture\)/, "");
     var key = n.replace(/\s*\(([^)]*)\)\s*$/, "").replace(/:.*$/, "").trim();
     var keys = (/\(([^)]*)\)\s*$/.exec(n) || [])[1];
-    return { name: n.replace(/:.*$/, "").replace(/\s*\([^)]*\)\s*$/, "").trim() || key, keys: keys, desc: D[key] || D[n] || "" };
+    /* A tool whose own hint is a sentence: its name comes from its label, and the hint is the description. */
+    var label = (el.getAttribute("aria-label") || "").trim(), known = D[key] || D[n] || D[label];
+    if (label && n !== label && n.length > 40 && label.length <= 40) {
+      return { name: label.replace(/:.*$/, "").trim(), keys: keys, desc: D[label] || n.replace(label, "").replace(/^\s*[:\u2013\u2014-]\s*/, "") };
+    }
+    return { name: n.replace(/:.*$/, "").replace(/\s*\([^)]*\)\s*$/, "").trim() || key, keys: keys, desc: known || "" };
   }
   function stealTitle(el) { var t = el.getAttribute("title"); if (t) { el.setAttribute("data-pctip-title", t); el.removeAttribute("title"); } }
   function show(el) {
@@ -60,6 +73,8 @@
   function hide() { clearTimeout(timer); timer = 0; cur = null; if (tip) tip.classList.remove("on"); }
   document.addEventListener("pointerover", function (e) {
     if (e.pointerType === "touch") return; var el = e.target.closest && e.target.closest(SEL); if (!el || el === cur) return;
+    /* Help cards switched on in Settings explain the tools themselves. */
+    if (document.documentElement.getAttribute("data-tool-cards") === "on" && el.closest(".secondary-toolbar")) return;
     hide(); cur = el; stealTitle(el); timer = setTimeout(function () { if (cur === el && el.isConnected) show(el); }, 400);
   }, true);
   document.addEventListener("pointerout", function (e) { if (e.pointerType === "touch") return; if (cur && !(e.relatedTarget && cur.contains(e.relatedTarget))) hide(); }, true);

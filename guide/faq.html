@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Frequent questions - PrintCaddy user guide</title>
+    <meta name="description" content="Short answers to what people ask most, about saving, large models, fillets, AI and printing, each with the way to the full explanation.">
+    <link rel="canonical" href="/guide/faq.html">
+    <link rel="alternate" hreflang="en" href="/guide/faq.html">
+    <link rel="alternate" hreflang="x-default" href="/guide/faq.html">
+    <meta property="og:title" content="Frequent questions - PrintCaddy user guide">
+    <meta property="og:description" content="Short answers to what people ask most, about saving, large models, fillets, AI and printing, each with the way to the full explanation.">
+    <meta property="og:image" content="/assets/brand/app-social.png">
+    <link rel="icon" href="/assets/brand/app-logo.svg">
+    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+    <style>
+:root {
+  color-scheme: light;
+  --ground: #fbf8f0; --card: #ffffff; --ink: #231a11; --muted: #6f5c48; --edge: #ede4d4;
+  --accent: #965204; --accent-ink: #ffffff; --tint: #f6ecd9; --code: #f3ece0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b8a993; --edge: #362d21;
+    --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b8a993; --edge: #362d21;
+  --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 76px; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.7 "Avenir Next", Avenir, "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+a { color: var(--accent); }
+.bar { position: sticky; top: 0; z-index: 5; background: var(--ground); border-bottom: 1px solid var(--edge); }
+.bar-inner { max-width: 1100px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 14px; }
+.brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; margin-right: auto; }
+.brand img { width: 34px; height: 34px; }
+.brand b { font-size: 19px; letter-spacing: -0.03em; }
+.brand-text { display: flex; align-items: baseline; gap: 10px; }
+.brand-note { color: var(--muted); font-size: 13px; font-weight: 600; }
+.guide-search { position: relative; flex: 0 1 280px; min-width: 0; margin: 0; }
+.guide-search input { width: 100%; padding: 7px 12px; border: 1px solid var(--edge); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; }
+.guide-search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.guide-results { position: absolute; left: 0; right: 0; top: calc(100% + 6px); max-height: min(70vh, 460px); overflow-y: auto; background: var(--card); border: 1px solid var(--edge); border-radius: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14); z-index: 7; }
+.guide-results[hidden] { display: none; }
+.guide-results a { display: block; padding: 8px 12px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--edge); }
+.guide-results a:last-child { border-bottom: 0; }
+.guide-results a:hover, .guide-results a:focus-visible { background: var(--tint); outline: none; }
+.guide-results b { display: block; font-size: 14px; }
+.guide-results span { display: block; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.guide-results mark { background: transparent; color: var(--accent); font-weight: 800; }
+.guide-results p { margin: 0; padding: 10px 12px; color: var(--muted); font-size: 14px; }
+mark.guide-hit { background: #ffd54a; color: #231a11; border-radius: 2px; padding: 0 1px; cursor: pointer; }
+.editor-elsewhere { max-width: 1100px; margin: 0 auto; padding: 0 16px 10px; color: var(--muted); font-size: 14px; text-align: right; }
+.editor-elsewhere[hidden] { display: none; }
+.bar a.button { padding: 7px 14px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 14px; text-decoration: none; }
+.bar .lang-menu { position: relative; font-size: 14px; font-weight: 600; }
+.bar .lang-menu summary { color: var(--muted); cursor: pointer; list-style: none; }
+.bar .lang-menu summary::-webkit-details-marker { display: none; }
+.bar .lang-menu summary::after { content: " \25BE"; font-size: 11px; }
+.bar .lang-menu ul { position: absolute; right: 0; margin: 8px 0 0; padding: 4px; list-style: none; min-width: 9em; background: var(--card); border: 1px solid var(--edge); border-radius: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14); }
+.bar .lang-menu a { display: block; padding: 5px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+.bar .lang-menu a:hover { background: var(--tint); }
+.bar .lang-menu a[aria-current] { font-weight: 800; }
+.not-translated { margin: 0 0 20px; padding: 10px 14px; border-radius: 8px; background: var(--tint); color: var(--ink); font-size: 15px; }
+.shell { max-width: 1100px; margin: 0 auto; padding: 24px 16px 72px; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 40px; align-items: start; }
+nav.chapters { position: sticky; top: 76px; font-size: 14px; }
+nav.chapters h2 { margin: 0 0 8px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+nav.chapters ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+nav.chapters a { display: block; padding: 5px 10px; border-radius: 7px; color: var(--ink); text-decoration: none; line-height: 1.35; }
+nav.chapters a:hover { background: var(--tint); }
+nav.chapters a[aria-current="page"] { background: var(--tint); color: var(--accent); font-weight: 700; }
+main { min-width: 0; max-width: 760px; }
+h1 { margin: 0 0 8px; font-size: 34px; line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance; }
+h2 { margin: 40px 0 8px; font-size: 23px; letter-spacing: -0.015em; text-wrap: balance; }
+h3 { margin: 26px 0 6px; font-size: 17px; }
+.lead { color: var(--muted); font-size: 18px; margin: 0 0 20px; }
+p, ul, ol { margin: 0 0 14px; }
+li { margin-bottom: 4px; }
+strong.ui { font-weight: 700; }
+kbd { padding: 1px 6px; border: 1px solid var(--edge); border-bottom-width: 2px; border-radius: 5px; background: var(--card); font: 600 0.86em/1.5 ui-monospace, Consolas, monospace; }
+code { padding: 1px 5px; border-radius: 5px; background: var(--code); font: 0.9em ui-monospace, Consolas, monospace; }
+pre { overflow-x: auto; padding: 14px 16px; border-radius: 8px; background: var(--code); direction: ltr; text-align: left; }
+pre code { padding: 0; background: none; }
+figure { margin: 22px 0; }
+figure.tool-picture { max-width: 480px; }
+figure img { display: block; width: 100%; height: auto; border: 1px solid var(--edge); border-radius: 8px; background: var(--card); }
+figcaption { margin-top: 6px; color: var(--muted); font-size: 13.5px; }
+aside.tip { margin: 18px 0; padding: 12px 16px; border-radius: 8px; background: var(--tint); border: 1px solid var(--edge); }
+aside.tip > :last-child { margin-bottom: 0; }
+/* A card: one tool, one step to a line (#1322). The picture sits on a light tile in every theme, as the
+   toolbar button shows it; the steps line up under the tool's name. */
+.tool-card { margin: 12px 0; padding: 12px 16px 10px; border: 1px solid var(--edge); border-radius: 12px; background: var(--card); }
+.card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.card-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: #ffffff; border: 1px solid var(--edge); }
+.card-icon img { width: 30px; height: 30px; object-fit: contain; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .card-icon { background: #ece4d6; border-color: transparent; } }
+:root[data-theme="dark"] .card-icon { background: #ece4d6; border-color: transparent; }
+.card-title { font-size: 17px; font-weight: 700; line-height: 1.35; }
+.card-keys { margin-inline-start: auto; color: var(--muted); font-size: 14px; white-space: nowrap; }
+.card-steps { list-style: none; margin: 0; padding: 0; }
+.tool-card:not(.no-icon) .card-steps { padding-inline-start: 52px; }
+.card-steps li { position: relative; margin: 0; padding: 3px 0; padding-inline-start: 20px; }
+.card-steps li.step::before { content: ""; position: absolute; inset-inline-start: 5px; top: 0.82em; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); opacity: 0.6; }
+.card-steps li.result::before { content: "\2192"; position: absolute; inset-inline-start: 0; top: 3px; color: var(--accent); font-weight: 700; }
+[dir="rtl"] .card-steps li.result::before { content: "\2190"; }
+.card-steps li.result { color: var(--accent); }
+.card-steps li.result a { text-decoration: underline; }
+.card-steps li.tip { margin: 6px 0 4px; padding: 7px 12px; border-radius: 8px; background: var(--tint); font-size: 15px; }
+@media (max-width: 560px) { .tool-card:not(.no-icon) .card-steps { padding-inline-start: 0; } }
+.table-scroll { overflow-x: auto; margin: 0 0 16px; }
+table { border-collapse: collapse; font-size: 15px; min-width: 100%; }
+table.keys { table-layout: fixed; }
+table.keys td:first-child { width: 42%; }
+th, td { padding: 7px 12px; border-bottom: 1px solid var(--edge); text-align: start; vertical-align: top; }
+th { color: var(--muted); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+/* Where a link from the program lands, the section is outlined from its heading to its end. */
+.guide-part:has(> :is(h2, h3):is(:target, :has(.heading-alias:target))) { outline: 3px solid var(--accent); outline-offset: 10px; border-radius: 6px; }
+:is(h2, h3):is(:target, :has(.heading-alias:target)), .heading-alias:target { scroll-margin-top: 24px; }
+.toc { margin: 0 0 24px; padding: 12px 16px; border: 1px solid var(--edge); border-radius: 8px; background: var(--card); font-size: 14.5px; }
+.toc b { display: block; margin-bottom: 4px; color: var(--muted); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+.toc ul { margin: 0; padding-inline-start: 18px; }
+.toc-deep > ul > li { margin-top: 8px; font-weight: 600; }
+.toc-deep ul ul { font-weight: 400; }
+.faq-link { margin: 0 0 18px; }
+.faq-link a { display: block; padding: 12px 16px; border: 1px solid var(--accent); border-radius: 8px; background: var(--card); text-decoration: none; }
+.faq-link b { display: block; }
+.faq-link span { color: var(--muted); font-size: 14.5px; }
+.pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--edge); }
+.pager a { display: block; max-width: 48%; padding: 10px 14px; border: 1px solid var(--edge); border-radius: 8px; background: var(--card); text-decoration: none; color: var(--ink); }
+.pager a small { display: block; color: var(--muted); font-size: 12px; }
+.pager a.next { margin-inline-start: auto; text-align: end; }
+.cards { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.cards a { display: block; height: 100%; padding: 14px 16px; border: 1px solid var(--edge); border-radius: 8px; background: var(--card); text-decoration: none; color: var(--ink); }
+.cards a:hover { border-color: var(--accent); }
+.cards b { display: block; margin-bottom: 2px; }
+.cards span { color: var(--muted); font-size: 14px; line-height: 1.45; display: block; }
+footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: var(--muted); font-size: 14px; }
+.site-footer { max-width: 1100px; margin: 0 auto; padding: 14px 16px 40px; border-top: 1px solid var(--edge); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; color: var(--muted); font-size: 13px; }
+.site-footer .trademark { flex: 1 0 100%; margin: 0; font-size: 12px; line-height: 1.45; }
+.site-footer a { color: var(--muted); text-decoration: none; }
+.site-footer a:hover { color: var(--accent); text-decoration: underline; }
+.site-footer .dot { margin: 0 8px; }
+@media (max-width: 820px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  nav.chapters { position: static; }
+  nav.chapters ol { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  h1 { font-size: 28px; }
+  .brand-note { display: none; }
+}
+@media (max-width: 720px) {
+  .bar-inner { flex-wrap: wrap; }
+  .guide-search { order: 5; flex: 1 1 100%; }
+}
+.print-link { margin: 0 0 14px; }
+.print-link a, nav.chapters .print-link a { display: flex; align-items: center; gap: 9px; padding: 9px 12px; border: 1px solid var(--accent); border-radius: 8px; background: var(--tint); color: var(--accent); font-weight: 700; line-height: 1.3; text-decoration: none; }
+.print-link a:hover, .print-link a:focus-visible, nav.chapters .print-link a:hover, nav.chapters .print-link a:focus-visible { background: var(--accent); color: var(--accent-ink); }
+.print-link svg { flex: none; }
+.print-link.in-page { margin: 0 0 22px; max-width: 360px; }
+.print-actions { margin: 0 0 24px; }
+.print-actions button { padding: 8px 16px; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 700; cursor: pointer; }
+.ui-icon { display: inline-flex; vertical-align: -5px; color: var(--ink); }
+.ui-icon svg { width: 22px; height: 22px; }
+.print-sheet-actions { margin: 0 0 10px; }
+.print-sheet-button { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border: 1px solid var(--accent); border-radius: 8px; background: var(--tint); color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
+.print-sheet-button:hover, .print-sheet-button:focus-visible { background: var(--accent); color: var(--accent-ink); }
+.print-sheet-copy { display: none; }
+.print-all .print-sheet-actions { display: none; }
+.print-chapter { margin-top: 56px; padding-top: 8px; border-top: 1px solid var(--edge); }
+.print-chapter > h2 { margin-top: 20px; font-size: 28px; }
+.print-contents { margin: 0 0 24px; padding-inline-start: 22px; columns: 2; column-gap: 32px; }
+.print-contents li { break-inside: avoid; }
+@media (max-width: 560px) { .print-contents { columns: 1; } }
+@media print {
+  @page { margin: 16mm 14mm; }
+  :root, :root[data-theme="dark"] {
+    color-scheme: light;
+    --ground: #ffffff; --card: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c; --edge: #cfcfcf;
+    --accent: #8a4d04; --tint: #f1f1f1; --code: #f1f1f1;
+  }
+  body { font-size: 11pt; line-height: 1.55; }
+  .bar, nav.chapters, .pager, .print-actions { display: none; }
+  mark.guide-hit { background: none; color: inherit; padding: 0; }
+  .shell { display: block; padding: 0; }
+  main { max-width: none; }
+  h2, h3, h4 { break-after: avoid; }
+  figure, table, pre, aside.tip, .tool-card { break-inside: avoid; }
+  figure img { max-height: 120mm; width: auto; max-width: 100%; }
+  .print-all .site-footer, .print-all footer.note { display: none; }
+  .print-chapter { margin-top: 0; padding-top: 0; border-top: 0; break-before: page; }
+  .print-sheet-actions { display: none; }
+  /* The table of a print button alone, on one sheet (#2297). */
+  html.printing-sheet body > * { display: none !important; }
+  html.printing-sheet body > .print-sheet-copy { display: block !important; font-size: 9.5pt; line-height: 1.35; }
+  .print-sheet-copy h2 { margin: 0 0 8px; font-size: 15pt; }
+  .print-sheet-copy .table-scroll { overflow: visible; }
+  .print-sheet-copy table { width: 100%; }
+  .print-sheet-copy th, .print-sheet-copy td { padding: 3px 6px; }
+  .print-sheet-copy .ui-icon svg { width: 18px; height: 18px; }
+  .print-sheet-copy tr { break-inside: avoid; }
+}
+</style>
+  </head>
+  <body>
+    <header class="bar"><div class="bar-inner">
+      <a class="brand" href="/guide/index.html"><img src="/assets/brand/app-logo.svg" alt=""><span class="brand-text"><b>PrintCaddy</b><span class="brand-note">User guide</span></span></a>
+      <form class="guide-search" id="guide-search" role="search" data-index="/guide/search-index.json" data-nothing="Nothing found." data-umlauts="false"><input type="search" id="guide-search-input" name="q" placeholder="Search the guide" aria-label="Search the guide" aria-controls="guide-results" aria-expanded="false" autocomplete="off" spellcheck="false"><div class="guide-results" id="guide-results" hidden></div></form>
+      
+      <a class="button" id="open-editor" href="/">Open the editor</a>
+    </div><p class="editor-elsewhere" id="editor-elsewhere" role="status" hidden>The editor is already open in another tab - just switch to it.</p></header>
+    <div class="shell">
+      <nav class="chapters" aria-label="Chapters"><h2>Chapters</h2><p class="print-link"><a href="/guide/print-all.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg><span>Whole guide, to print</span></a></p><ol><li><a href="/guide/getting-started.html">Getting started</a></li><li><a href="/guide/view-and-workplane.html">View and workplane</a></li><li><a href="/guide/shapes.html">Placing and adjusting shapes</a></li><li><a href="/guide/select-and-arrange.html">Selecting and arranging</a></li><li><a href="/guide/solids-and-holes.html">Solids and holes</a></li><li><a href="/guide/edges-and-hollowing.html">Breaking edges and hollowing bodies</a></li><li><a href="/guide/sketches.html">Sketches: from outline to body</a></li><li><a href="/guide/text.html">Text and curved lettering</a></li><li><a href="/guide/threads-and-mechanics.html">Threads, gears and other parts</a></li><li><a href="/guide/measuring-and-notes.html">Measuring and notes</a></li><li><a href="/guide/printing.html">Preparing for 3D printing</a></li><li><a href="/guide/files-and-saving.html">Files, saving and sharing</a></li><li><a href="/guide/shortcuts.html">Keyboard shortcuts</a></li><li><a href="/guide/ai-with-mcp.html">Building with an AI (MCP)</a></li><li><a href="/guide/offline-and-install.html">Installing as an app, working offline and self-hosting</a></li><li><a href="/guide/videos.html">Videos</a></li><li><a href="/guide/tablet-and-touch.html">Tablet and touch</a></li><li><a href="/guide/faq.html" aria-current="page">Frequent questions</a></li><li><a href="/guide/features.html">Everything at a glance</a></li></ol></nav>
+      <main>
+<h1>Frequent questions</h1>
+<p class="lead">Short answers to what people ask most, about saving, large models, fillets, AI and printing, each with the way to the full explanation.</p>
+<div class="toc toc-deep"><b>On this page</b><ul><li><a href="#saving-and-backups">Saving and backups</a><ul><li><a href="#where-are-my-designs-stored-and-is-there-a-cloud">Where are my designs stored, and is there a cloud?</a></li><li><a href="#my-designs-are-gone-what-happened">My designs are gone. What happened?</a></li><li><a href="#how-do-i-back-up-everything-also-by-itself-into-a-folder">How do I back up everything, also by itself into a folder?</a></li><li><a href="#how-do-i-back-up-into-a-folder-on-an-iphone-or-ipad">How do I back up into a folder on an iPhone or iPad?</a></li><li><a href="#files-from-dropbox-are-missing-in-printcaddy-on-an-ipad-what-now">Files from Dropbox are missing in PrintCaddy on an iPad. What now?</a></li><li><a href="#which-backup-zips-do-i-need-to-keep">Which backup ZIPs do I need to keep?</a></li><li><a href="#how-do-i-take-a-design-to-another-computer-or-browser">How do I take a design to another computer or browser?</a></li><li><a href="#what-happens-when-i-clear-the-browser-s-data">What happens when I clear the browser's data?</a></li><li><a href="#my-settings-do-not-stick-for-new-designs-what-do-i-do">My settings do not stick for new designs. What do I do?</a></li><li><a href="#how-do-i-reuse-parts-in-other-designs">How do I reuse parts in other designs?</a></li><li><a href="#how-do-i-get-back-to-an-earlier-state">How do I get back to an earlier state?</a></li><li><a href="#can-stl-and-3mf-go-straight-into-my-project-folder-and-how-do-i-get-a-download-again">Can STL and 3MF go straight into my project folder? And how do I get a download again?</a></li><li><a href="#the-save-dialog-closed-and-there-is-no-file-why">The save dialog closed and there is no file. Why?</a></li></ul></li><li><a href="#installing-and-updates">Installing and updates</a><ul><li><a href="#is-there-an-app-to-download">Is there an app to download?</a></li><li><a href="#does-printcaddy-work-without-internet">Does PrintCaddy work without internet?</a></li><li><a href="#how-do-i-get-an-update">How do I get an update?</a></li><li><a href="#which-browsers-and-tablets-work">Which browsers and tablets work?</a></li><li><a href="#my-3d-mouse-is-not-picked-up-or-turns-the-wrong-way-what-can-i-do">My 3D mouse is not picked up or turns the wrong way. What can I do?</a></li><li><a href="#my-design-closes-and-the-start-page-appears-while-i-move-the-view-why">My design closes and the start page appears while I move the view. Why?</a></li><li><a href="#clicking-top-on-the-view-cube-spins-my-whole-design-why">Clicking Top on the view cube spins my whole design. Why?</a></li><li><a href="#clicking-a-side-of-the-view-cube-locks-the-view-how-do-i-turn-it-freely">Clicking a side of the view cube locks the view. How do I turn it freely?</a></li><li><a href="#why-do-two-flush-faces-flicker-or-how-do-i-see-that-two-faces-are-flush">Why do two flush faces flicker, or how do I see that two faces are flush?</a></li><li><a href="#measurements-or-handles-cover-my-small-part-how-do-i-hide-them">Measurements or handles cover my small part. How do I hide them?</a></li><li><a href="#can-i-move-tool-panels-or-menus-onto-a-second-monitor">Can I move tool panels or menus onto a second monitor?</a></li></ul></li><li><a href="#memory-speed-and-history">Memory, speed and history</a><ul><li><a href="#why-does-printcaddy-get-slow-with-my-stl">Why does PrintCaddy get slow with my STL?</a></li><li><a href="#why-are-steps-missing-from-my-history">Why are steps missing from my history?</a></li><li><a href="#what-do-i-do-when-the-browser-s-storage-is-full">What do I do when the browser's storage is full?</a></li><li><a href="#the-design-is-not-saved-although-the-storage-is-nearly-empty-what-now">The design is not saved, although the storage is nearly empty. What now?</a></li><li><a href="#how-large-can-a-design-be">How large can a design be?</a></li><li><a href="#my-design-is-too-large-to-save-what-now">My design is too large to save. What now?</a></li><li><a href="#the-browser-has-run-out-of-memory-what-helps">The browser has run out of memory. What helps?</a></li><li><a href="#a-design-opens-very-slowly-or-not-at-all-what-can-i-do">A design opens very slowly or not at all. What can I do?</a></li><li><a href="#printcaddy-stutters-which-settings-help">PrintCaddy stutters. Which settings help?</a></li><li><a href="#the-editor-stands-still-or-computes-for-a-long-time-wait-or-reload">The editor stands still or computes for a long time. Wait or reload?</a></li><li><a href="#printcaddy-says-a-part-of-it-could-not-be-loaded-what-now">PrintCaddy says a part of it could not be loaded. What now?</a></li><li><a href="#the-3d-view-stays-empty-or-a-message-says-it-could-not-start-what-now">The 3D view stays empty, or a message says it could not start. What now?</a></li></ul></li><li><a href="#imported-models">Imported models</a><ul><li><a href="#simplify-mesh-or-make-exact-which-one">&quot;Simplify mesh&quot; or &quot;Make exact&quot;: which one?</a></li><li><a href="#my-mesh-has-too-many-triangles-to-cut-is-that-a-fixed-limit">My mesh has too many triangles to cut. Is that a fixed limit?</a></li><li><a href="#why-does-a-cut-fail-or-why-is-my-mesh-not-watertight">Why does a cut fail, or why is my mesh &quot;not watertight&quot;?</a></li><li><a href="#how-do-i-import-an-svg-the-right-way">How do I import an SVG the right way?</a></li><li><a href="#how-do-i-get-the-outline-or-silhouette-of-an-svg-in-several-colours">How do I get the outline or silhouette of an SVG in several colours?</a></li><li><a href="#how-do-i-make-a-hollow-imported-model-solid">How do I make a hollow imported model solid?</a></li><li><a href="#can-i-smooth-a-mesh-or-move-single-points">Can I smooth a mesh or move single points?</a></li></ul></li><li><a href="#fillets-and-chamfers">Fillets and chamfers</a><ul><li><a href="#how-do-i-round-the-corners-of-a-box-or-plate">How do I round the corners of a box or plate?</a></li><li><a href="#why-can-a-fillet-not-be-applied">Why can a fillet not be applied?</a></li><li><a href="#why-are-my-fillets-gone-after-i-changed-the-sketch">Why are my fillets gone after I changed the sketch?</a></li><li><a href="#why-can-i-not-pick-some-edges-of-an-imported-model">Why can I not pick some edges of an imported model?</a></li><li><a href="#how-do-i-chamfer-or-round-openings-on-a-body-with-a-surface-texture-or-a-dense-mesh">How do I chamfer or round openings on a body with a surface texture or a dense mesh?</a></li></ul></li><li><a href="#groups-holes-and-sizes">Groups, holes and sizes</a><ul><li><a href="#why-do-holes-become-oval-when-i-stretch-a-group">Why do holes become oval when I stretch a group?</a></li><li><a href="#why-does-my-cylinder-stay-round-when-i-pull-one-side">Why does my cylinder stay round when I pull one side?</a></li><li><a href="#why-does-grouping-fail-or-why-does-the-result-have-gaps">Why does grouping fail, or why does the result have gaps?</a></li><li><a href="#why-did-a-part-disappear-when-i-grouped-it">Why did a part disappear when I grouped it?</a></li><li><a href="#why-can-i-not-ungroup-a-group">Why can I not ungroup a group?</a></li><li><a href="#how-do-i-change-one-part-inside-a-group">How do I change one part inside a group?</a></li><li><a href="#can-i-link-copies-so-that-changing-one-changes-them-all">Can I link copies so that changing one changes them all?</a></li><li><a href="#why-does-a-keep-shape-zone-not-work-when-i-resize-a-part-with-its-handles">Why does a keep-shape zone not work when I resize a part with its handles?</a></li><li><a href="#how-do-i-get-one-part-back-from-an-earlier-state">How do I get one part back from an earlier state?</a></li><li><a href="#how-do-i-put-a-hole-in-the-middle-of-a-triangle">How do I put a hole in the middle of a triangle?</a></li><li><a href="#why-are-my-sketch-lines-thin-and-dashed-and-why-does-no-body-come-out-of-them">Why are my sketch lines thin and dashed, and why does no body come out of them?</a></li><li><a href="#how-tall-is-a-body-from-a-sketch-and-how-do-i-change-that">How tall is a body from a sketch, and how do I change that?</a></li><li><a href="#how-do-i-get-a-border-round-a-name-like-an-offset-in-lightburn">How do I get a border round a name, like an offset in LightBurn?</a></li><li><a href="#how-do-i-get-the-same-space-between-my-parts">How do I get the same space between my parts?</a></li><li><a href="#how-do-i-make-the-floor-of-a-hollowed-body-thicker-than-its-walls">How do I make the floor of a hollowed body thicker than its walls?</a></li><li><a href="#why-are-the-copies-of-a-circle-pattern-so-far-apart">Why are the copies of a circle pattern so far apart?</a></li><li><a href="#how-do-i-choose-which-half-of-a-split-gets-the-pegs">How do I choose which half of a split gets the pegs?</a></li><li><a href="#how-do-i-make-a-funnel-or-a-hollow-cone">How do I make a funnel or a hollow cone?</a></li><li><a href="#how-do-i-change-a-text-after-i-wrapped-it-around-a-cylinder">How do I change a text after I wrapped it around a cylinder?</a></li><li><a href="#i-cannot-find-a-part-any-more-where-is-it">I cannot find a part any more. Where is it?</a></li><li><a href="#how-do-i-type-a-unit-or-a-percentage-in-a-size-field">How do I type a unit or a percentage in a size field?</a></li><li><a href="#how-do-i-put-a-text-or-a-part-on-top-of-another-part">How do I put a text or a part on top of another part?</a></li><li><a href="#how-do-i-sink-a-text-flush-into-another-part">How do I sink a text flush into another part?</a></li></ul></li><li><a href="#printing-and-export">Printing and export</a><ul><li><a href="#stl-3mf-obj-or-step-which-one">STL, 3MF, OBJ or STEP: which one?</a></li><li><a href="#why-is-my-stl-ten-times-too-big-or-too-small">Why is my STL ten times too big or too small?</a></li><li><a href="#my-3mf-opens-on-one-plate-in-the-slicer-how-do-i-get-one-plate-for-each-piece">My 3MF opens on one plate in the slicer. How do I get one plate for each piece?</a></li><li><a href="#how-do-my-colours-get-into-the-slicer">How do my colours get into the slicer?</a></li><li><a href="#how-do-i-print-two-materials-such-as-tpu-and-petg-so-they-hold-together">How do I print two materials, such as TPU and PETG, so they hold together?</a></li><li><a href="#my-parts-do-not-fit-into-each-other-how-much-clearance-do-they-need">My parts do not fit into each other. How much clearance do they need?</a></li><li><a href="#my-building-bricks-hold-too-tight-or-too-loose-how-do-i-find-the-right-fit">My building bricks hold too tight or too loose. How do I find the right fit?</a></li><li><a href="#my-bolt-fits-the-printed-nut-but-not-the-tapped-hole-why">My bolt fits the printed nut but not the tapped hole. Why?</a></li><li><a href="#can-i-check-moving-parts-before-i-print-them">Can I check moving parts before I print them?</a></li><li><a href="#why-does-printcaddy-say-a-part-does-not-fit-the-printer">Why does PrintCaddy say a part does not fit the printer?</a></li><li><a href="#why-do-holes-in-the-side-of-a-print-sag-at-the-top">Why do holes in the side of a print sag at the top?</a></li></ul></li><li><a href="#about-printcaddy">About PrintCaddy</a><ul><li><a href="#is-printcaddy-free-and-may-i-sell-what-i-design-with-it">Is PrintCaddy free, and may I sell what I design with it?</a></li><li><a href="#can-i-use-printcaddy-with-a-school-class">Can I use PrintCaddy with a school class?</a></li><li><a href="#how-do-i-report-a-bug-or-ask-for-something">How do I report a bug or ask for something?</a></li></ul></li></ul></div>
+<p>Each answer is short and ends with the place in this guide that explains it in full. The search box at the top finds a question by any word in it.</p>
+<section class="guide-part"><h2 id="saving-and-backups">Saving and backups</h2>
+<section class="guide-part"><h3 id="where-are-my-designs-stored-and-is-there-a-cloud">Where are my designs stored, and is there a cloud?</h3>
+<p>In the browser on your own computer. There is no account and no cloud, and nothing is uploaded; every change saves itself. Whoever runs PrintCaddy on a server of their own can also keep designs in a shared folder there.</p>
+<p>More: <a href="/guide/files-and-saving.html#where-your-designs-live">Where your designs live</a></p>
+</section><section class="guide-part"><h3 id="my-designs-are-gone-what-happened">My designs are gone. What happened?</h3>
+<p>Designs live in one browser on one computer. They are gone when the browser's data for the page was cleared, and they do not show in another browser or on another computer. Chrome does that each time all its windows close, the installed app included, if it is set to delete site data on closing; switch that off under <code>chrome://settings/content/siteData</code>. The theme and other settings then go back to their defaults as well. Safari on Mac, iPhone and iPad deletes a page's data after seven days without a visit, unless PrintCaddy is installed as an app. If you have a backup, <strong class="ui">“Restore backup”</strong> on the start page brings the designs back, with their folders and pictures. If a design's card is still there but its content is gone, PrintCaddy does not open it empty, so nothing is saved over it; bring it back with <strong class="ui">“Restore backup”</strong> or <strong class="ui">“Earlier versions”</strong>. If designs have lost their content, <strong class="ui">“Back up all”</strong> names them before it backs up, and the backup folder is left as it is, so an older backup that still holds them is not written over.</p>
+<p>More: <a href="/guide/files-and-saving.html#your-designs-your-backup">Your designs, your backup</a></p>
+</section><section class="guide-part"><h3 id="how-do-i-back-up-everything-also-by-itself-into-a-folder">How do I back up everything, also by itself into a folder?</h3>
+<p><strong class="ui">“Back up all”</strong> on the start page packs all designs into one ZIP file. Besides that, PrintCaddy keeps earlier versions of each design by itself, and in Chrome and Edge it can write each of them into a folder you choose, as a .lyl file. The versions kept in the browser go when the browser's data goes, so they do not replace the ZIP or the folder.</p>
+<p>More: <a href="/guide/files-and-saving.html#earlier-versions">Earlier versions</a></p>
+</section><section class="guide-part"><h3 id="how-do-i-back-up-into-a-folder-on-an-iphone-or-ipad">How do I back up into a folder on an iPhone or iPad?</h3>
+<p>On an iPhone or iPad, <strong class="ui">“Back up all”</strong> hands the ZIP file to the share menu. Choose &quot;Save to Files&quot; there and a folder, on the iPad or in iCloud Drive for example. If packing takes longer, a tap on <strong class="ui">“Save backup”</strong> in the message opens the menu, since Safari wants a fresh tap for it. If you close the menu without saving, the message offers <strong class="ui">“Download instead”</strong>. As a download, Safari asks &quot;Do you want to download … on printcaddy.com?&quot;; it means downloading from printcaddy.com.</p>
+<p>More: <a href="/guide/files-and-saving.html#backing-up-and-passing-on">Backing up and passing on</a></p>
+</section><section class="guide-part"><h3 id="files-from-dropbox-are-missing-in-printcaddy-on-an-ipad-what-now">Files from Dropbox are missing in PrintCaddy on an iPad. What now?</h3>
+<p>PrintCaddy only sees what the Files app shows, because the file window on an iPad is the one of the system. If folders or files are missing there although the Dropbox app shows them, open Dropbox on the iPad, go to Account → Settings → Files and choose “Convert all to classic integration”. Then open Files and look at Dropbox again.</p>
+<p>More: <a href="/guide/files-and-saving.html#backing-up-and-passing-on">Backing up and passing on</a></p>
+</section><section class="guide-part"><h3 id="which-backup-zips-do-i-need-to-keep">Which backup ZIPs do I need to keep?</h3>
+<p>Each ZIP from <strong class="ui">“Back up all”</strong> holds every design of this browser at that moment, with its folders and your custom shapes, so the newest one alone brings everything back. Older ZIPs are only needed for a design you have deleted since or for an older state of a design. Keeping the last few and one per month is plenty.</p>
+<p>More: <a href="/guide/files-and-saving.html#backing-up-and-passing-on">Backing up and passing on</a></p>
+</section><section class="guide-part"><h3 id="how-do-i-take-a-design-to-another-computer-or-browser">How do I take a design to another computer or browser?</h3>
+<p>Save it as a .lyl file from the export window and open that file on the other computer from the start page. For all designs at once, use <strong class="ui">“Back up all”</strong> here and <strong class="ui">“Restore backup”</strong> there; designs that are already present are not added twice. Where the backup has a newer version of a design that is already there, you are asked: <strong class="ui">“Replace”</strong> or <strong class="ui">“Keep both”</strong>. That way two computers stay in step: <strong class="ui">“Back up all”</strong> on one, <strong class="ui">“Restore backup”</strong> on the other.</p>
+<p>More: <a href="/guide/files-and-saving.html#backing-up-and-passing-on">Backing up and passing on</a></p>
+</section><section class="guide-part"><h3 id="what-happens-when-i-clear-the-browser-s-data">What happens when I clear the browser's data?</h3>
+<p>The designs stored in that browser are deleted, and so are the earlier versions PrintCaddy kept there. A ZIP from <strong class="ui">“Back up all”</strong>, your .lyl files and a backup folder on your disk are not touched. Back up first, then clear.</p>
+<p>More: <a href="/guide/files-and-saving.html#your-designs-your-backup">Your designs, your backup</a></p>
+</section><section class="guide-part"><h3 id="my-settings-do-not-stick-for-new-designs-what-do-i-do">My settings do not stick for new designs. What do I do?</h3>
+<p>Changes in the settings window apply to the design that is open. To start every new design with them, and every STL or 3MF file you open, press <strong class="ui">“Apply Changes”</strong> at the bottom of the settings window; the button then shows <strong class="ui">“Changes applied”</strong>. <strong class="ui">“Save as default”</strong> in a shape's properties keeps only the size, settings and colour of that kind of shape. A .lyl file brings its own settings; <strong class="ui">“Use applied settings”</strong> gives such a design yours. On printcaddy.com the default is kept in the browser's storage, so clearing the browser's data, also when it closes, takes it away.</p>
+<p>More: <a href="/guide/view-and-workplane.html#the-settings-window">The settings window</a></p>
+</section><section class="guide-part"><h3 id="how-do-i-reuse-parts-in-other-designs">How do I reuse parts in other designs?</h3>
+<p>For a part you want to put into many designs, keep it in the <strong class="ui">“Custom shapes”</strong>: select it, open the shape library and click <strong class="ui">“Save selection”</strong>. In any design one click or a drag puts it in. If the selected parts should rather become a design of their own, to start something new from them, use <strong class="ui">“New design from selection”</strong>; the design you are in stays as it is.</p>
+<p>More: <a href="/guide/shapes.html#custom-shapes">Custom shapes</a>, <a href="/guide/shapes.html#new-design-from-selection">New design from selection</a></p>
+</section><section class="guide-part"><h3 id="how-do-i-get-back-to-an-earlier-state">How do I get back to an earlier state?</h3>
+<p>Undo goes back step by step. The history view shows every step with a slider without changing the design, and can make a new design from any of them. For a state from earlier today or last week, the list of earlier versions opens an old version as a new design and leaves the current one as it is.</p>
+<p>More: <a href="/guide/select-and-arrange.html#looking-back-the-history-view">Looking back: the history view</a> and <a href="/guide/files-and-saving.html#earlier-versions">Earlier versions</a></p>
+</section><section class="guide-part"><h3 id="can-stl-and-3mf-go-straight-into-my-project-folder-and-how-do-i-get-a-download-again">Can STL and 3MF go straight into my project folder? And how do I get a download again?</h3>
+<p>In Chrome and Edge the first export of a design asks where to save, and later exports write into that same file without asking. The design itself (LYL) works the same way, and <span dir="ltr"><kbd>Ctrl</kbd>+<kbd>S</kbd></span> saves into its file again. Firefox and Safari always download; in the browser's own settings you can have it ask where to save each file. If you want a download every time, switch on <strong class="ui">“Save STL and 3MF as a download”</strong> for STL and 3MF, and <strong class="ui">“Save designs as a download”</strong> for the design, in the settings.</p>
+<p>More: <a href="/guide/files-and-saving.html#exporting">Exporting</a> and <a href="/guide/files-and-saving.html#backing-up-and-passing-on">Backing up and passing on</a></p>
+</section><section class="guide-part"><h3 id="the-save-dialog-closed-and-there-is-no-file-why">The save dialog closed and there is no file. Why?</h3>
+<p>The browser reports a dialog it could not use the same way as one you cancelled, and a file that a virus scanner blocks cannot be written either. The message at the top then offers <strong class="ui">“Download instead”</strong>, which puts the file into your downloads. To skip the dialog for good, switch on <strong class="ui">“Save designs as a download”</strong> and <strong class="ui">“Save STL and 3MF as a download”</strong> in the settings.</p>
+<p>More: <a href="/guide/files-and-saving.html#backing-up-and-passing-on">Backing up and passing on</a></p>
+</section></section><section class="guide-part"><h2 id="installing-and-updates">Installing and updates</h2>
+<section class="guide-part"><h3 id="is-there-an-app-to-download">Is there an app to download?</h3>
+<p>PrintCaddy installs from the browser: it then has an icon and a window of its own and starts without a network. There is no installer to download: the browser version already runs on almost every platform.</p>
+<p>More: <a href="/guide/offline-and-install.html#installing-as-an-app">Installing as an app</a> and <a href="/guide/offline-and-install.html#running-it-yourself">Running it yourself</a></p>
+</section><section class="guide-part"><h3 id="does-printcaddy-work-without-internet">Does PrintCaddy work without internet?</h3>
+<p>Yes, after the first visit it starts without a network, best installed as an app — once the offline copy is stored in the background, the CAD kernel is kept on your computer too. Only the Japanese and Chinese character sets and the guide's pictures are fetched on demand.</p>
+<p>More: <a href="/guide/offline-and-install.html#installing-as-an-app">Installing as an app</a></p>
+</section><section class="guide-part"><h3 id="how-do-i-get-an-update">How do I get an update?</h3>
+<p>By itself. An open page notices a new version and shows a card with what is new; <strong class="ui">“Save and reload”</strong> stores the open design first and then loads the new version. The start page shows a newer version too.</p>
+<p>More: <a href="/guide/offline-and-install.html#updates">Updates</a></p>
+</section><section class="guide-part"><h3 id="which-browsers-and-tablets-work">Which browsers and tablets work?</h3>
+<p>Chrome, Edge, Firefox and Safari, on a computer, a tablet or a phone; the 3D view needs WebGL. A few things only Chrome and Edge can do: writing into your own files and folders, the backup folder and opening .lyl files with a double-click. On a tablet a finger does what the left mouse button does. Brave can write into your own files and the backup folder too once you open <code>brave://flags</code>, set <strong>File System Access API</strong> to Enabled and relaunch Brave; it is switched off there to begin with.</p>
+<p>More: <a href="/guide/tablet-and-touch.html#fingers-and-a-stylus">Fingers and a stylus</a></p>
+</section><section class="guide-part"><h3 id="my-3d-mouse-is-not-picked-up-or-turns-the-wrong-way-what-can-i-do">My 3D mouse is not picked up or turns the wrong way. What can I do?</h3>
+<p>In Chrome or Edge, open the settings and under <strong class="ui">“Controls”</strong> click <strong class="ui">“Connect 3D mouse”</strong>, then choose the device; this is needed only once. The browser also finds some 3D mice as a game controller: PrintCaddy then takes such a mouse up as soon as you move the cap, without that click. A direction that feels the wrong way round you tick under the button; both ways keep their ticked directions apart. The extra buttons of the mouse are not used. In Firefox and Safari, or with 3Dconnexion's driver 3DxWare, tick <strong class="ui">“Through 3DxWare”</strong> instead: 3DxWare then moves the view in every browser, and the mouse's buttons can run PrintCaddy's commands, set in 3DxWare's own settings.</p>
+<p>More: <a href="/guide/view-and-workplane.html#moving-around">Moving around</a></p>
+</section><section class="guide-part"><h3 id="my-design-closes-and-the-start-page-appears-while-i-move-the-view-why">My design closes and the start page appears while I move the view. Why?</h3>
+<p>A mouse whose wheel tilts can send the browser's Back when you push the wheel slightly sideways. PrintCaddy ignores Back while you hold the middle button. If a tilt or a side button still throws you out, open the settings and under <strong class="ui">“Controls”</strong> switch off <strong class="ui">“Browser Back button leaves the design”</strong>.</p>
+<p>More: <a href="/guide/view-and-workplane.html#moving-around">Moving around</a></p>
+</section><section class="guide-part"><h3 id="clicking-top-on-the-view-cube-spins-my-whole-design-why">Clicking Top on the view cube spins my whole design. Why?</h3>
+<p>Top always turns the view so the front of the plate is at the bottom. If you were looking from the back or a side, the design swings round to get there. To keep the view turned as it stands, open the settings and under <strong class="ui">“Appearance”</strong> switch on <strong class="ui">“Top and Bottom keep the view's turn”</strong>: Top and Bottom, and the keys <kbd>5</kbd> and <kbd>6</kbd>, then look straight down or up and keep the turn, rounded to the nearest quarter turn.</p>
+<p>More: <a href="/guide/view-and-workplane.html#appearance-the-view">Appearance: the view</a></p>
+</section><section class="guide-part"><h3 id="clicking-a-side-of-the-view-cube-locks-the-view-how-do-i-turn-it-freely">Clicking a side of the view cube locks the view. How do I turn it freely?</h3>
+<p>With <strong class="ui">“View cube sides lock the view”</strong> switched on (it is off by default), clicking a side of the view cube, or pressing <kbd>1</kbd> to <kbd>6</kbd>, holds the view flat to that side until you release it with <kbd>Esc</kbd>, the padlock on the cube or the same side again. To turn the view freely right away instead, open the settings and under <strong class="ui">“Appearance”</strong> switch off <strong class="ui">“View cube sides lock the view”</strong>. This holds for every design in this browser.</p>
+<p>More: <a href="/guide/view-and-workplane.html#appearance-the-view">Appearance: the view</a></p>
+</section><section class="guide-part"><h3 id="why-do-two-flush-faces-flicker-or-how-do-i-see-that-two-faces-are-flush">Why do two flush faces flicker, or how do I see that two faces are flush?</h3>
+<p>Open the settings and look under <strong class="ui">“Appearance”</strong> for <strong class="ui">“Flush faces”</strong>. By default it is set to <strong class="ui">“Hatching”</strong>, which keeps flush faces from flickering and marks overlapping flat faces of selected bodies against all other visible bodies with calm diagonal hatching (very fine meshes over 20,000 triangles are skipped). Choose <strong class="ui">“Calm”</strong> if you prefer a calm view without any marks, or <strong class="ui">“Flickering”</strong> to bring back the classic depth flicker (which varies by graphics card and browser).</p>
+<p>More: <a href="/guide/view-and-workplane.html#appearance-axis-arrows-and-edge-lines">Appearance: axis arrows and edge lines</a></p>
+</section><section class="guide-part"><h3 id="measurements-or-handles-cover-my-small-part-how-do-i-hide-them">Measurements or handles cover my small part. How do I hide them?</h3>
+<p><kbd>Q</kbd> hides the measurements and <span dir="ltr"><kbd>Shift</kbd>+<kbd>Q</kbd></span> the handles around the selection; the same key brings them back. The arrow keys and dragging still work meanwhile, and holding <kbd>V</kbd> shows everything for a moment. To put away more, such as the grid or the guide lines, use <strong class="ui">“Detail level”</strong> in the view bar.</p>
+<p>More: <a href="/guide/view-and-workplane.html#detail-level">Detail level</a></p>
+</section><section class="guide-part"><h3 id="can-i-move-tool-panels-or-menus-onto-a-second-monitor">Can I move tool panels or menus onto a second monitor?</h3>
+<p>No. Because PrintCaddy runs in the browser rather than as a native desktop app, browsers do not allow dragging panels outside the browser window onto another screen, and they restrict pop-ups and separate windows because those mechanisms are often abused — with each browser handling them differently. Putting interactive menus into separate browser windows would also break dragging shapes onto the workplane, take keyboard focus away from shortcuts and introduce browser-specific bugs. For two monitors, use <strong class="ui">“Open a second view”</strong> in the view bar to open a second 3D view of your design in its own window; inside the main window, the tool panels can be moved freely or collapsed to leave room for the workplane.</p>
+<p>More: <a href="/guide/view-and-workplane.html#a-second-view-in-its-own-window">A second view in its own window</a></p>
+</section></section><section class="guide-part"><h2 id="memory-speed-and-history">Memory, speed and history</h2>
+<section class="guide-part"><h3 id="why-does-printcaddy-get-slow-with-my-stl">Why does PrintCaddy get slow with my STL?</h3>
+<p>An STL is a mesh of triangles, and a very large one makes the editor slower, takes a lot of memory and makes saving slow. PrintCaddy says so after the import from 400,000 triangles in one mesh, or a million in the whole design. Simplify the mesh first, import only the parts you need, or build the part from PrintCaddy's own shapes.</p>
+<p>More: <a href="/guide/files-and-saving.html#large-meshes">Large meshes</a></p>
+</section><section class="guide-part"><h3 id="why-are-steps-missing-from-my-history">Why are steps missing from my history?</h3>
+<p>Two things shorten it. The setting <strong class="ui">“Undo history”</strong> keeps 100 steps per design unless you change it, and older ones are dropped. And when a design is too big to be saved with its whole history, PrintCaddy saves it with half the steps, then half again, and tells you. The design itself is always saved whole.</p>
+<p>More: <a href="/guide/view-and-workplane.html#saved-history">Saved history</a></p>
+</section><section class="guide-part"><h3 id="what-do-i-do-when-the-browser-s-storage-is-full">What do I do when the browser's storage is full?</h3>
+<p>Do not close or reload the tab: your newest changes are only there. Keep a copy first with the export as .lyl. The red note in the editor has the button <strong class="ui">“Save a copy to this computer”</strong> for this: it downloads the design as it is now, without its history, so it works even when the storage is full. Then make room: delete steps in the history view, remove designs you no longer need, or back them up and delete them.</p>
+<p>More: <a href="/guide/files-and-saving.html#your-designs-your-backup">Your designs, your backup</a></p>
+</section><section class="guide-part"><h3 id="the-design-is-not-saved-although-the-storage-is-nearly-empty-what-now">The design is not saved, although the storage is nearly empty. What now?</h3>
+<p>Then the browser's storage for this page is probably damaged: it refuses every write although there is room, and neither deleting designs nor an update helps. Keep your designs first: this one with the export as .lyl, the others with <strong class="ui">“Back up all”</strong> on the start page. Then delete the site data of printcaddy.com in the browser's settings (in Chrome under <code>chrome://settings/content/all</code>; that also covers the installed app), open PrintCaddy again and bring everything back with <strong class="ui">“Restore backup”</strong>. If the message comes back, check how much free space is left on the disk. The red note can be folded to a small strip with the arrow at its top right, and moved by its title bar.</p>
+<p>More: <a href="/guide/files-and-saving.html#your-designs-your-backup">Your designs, your backup</a></p>
+</section><section class="guide-part"><h3 id="how-large-can-a-design-be">How large can a design be?</h3>
+<p>There is no single number; it depends on where the design is kept. In the browser, the browser sets the limit, not PrintCaddy: Chrome and Edge let a site use up to 60 % of the disk, usually many gigabytes for all your designs together. One design, as a .lyl or saved in one piece, can be up to 512 MB packed and 1 GB unpacked, and a single imported mesh up to about 3.3 million triangles. With server storage on your own server, 512 MB per design. What makes a design big is mostly its history, as every step keeps its meshes. The small bar at the bottom in the middle of the window shows how far your design is from that: it fills from green through yellow and orange to red, pointing at it tells the size of the history and how full the browser's storage is, and a click opens the history's steps with their sizes.</p>
+<p>More: <a href="/guide/files-and-saving.html#backing-up-and-passing-on">Backing up and passing on</a></p>
+</section><section class="guide-part"><h3 id="my-design-is-too-large-to-save-what-now">My design is too large to save. What now?</h3>
+<p>Its history and its meshes take too much room together. The limit is 64 MB for the project's data as plain text, before it is packed; it is not the size of the file on disk, which can be up to 512 MB packed. The text has to be read into the browser tab in one piece and turned into objects, which takes a multiple of its size in memory, and a tab only gets a few GB however much RAM the computer has. PrintCaddy has already tried with fewer history steps before it says so. Delete the history in the history view, simplify the heaviest imported meshes, or save a .lyl with the current state only. The red note about it in the editor has the button <strong class="ui">“Delete history”</strong>, so you need not open the history view for it. If the message says that one object is too big, a single mesh or an imported file is more than a project file can hold: then the history is not in the way, and only simplifying that mesh or taking the object out helps.</p>
+<p>More: <a href="/guide/files-and-saving.html#backing-up-and-passing-on">Backing up and passing on</a> and <a href="/guide/files-and-saving.html#simplifying-an-imported-mesh">Simplifying an imported mesh</a></p>
+</section><section class="guide-part"><h3 id="the-browser-has-run-out-of-memory-what-helps">The browser has run out of memory. What helps?</h3>
+<p>This happens with meshes of millions of triangles, where one step needs more memory than a browser tab gets. Reduce the triangles of imported meshes with <strong class="ui">“Simplify mesh”</strong>, close other tabs and try again. A shorter history helps as well when it happens while saving. The red note in the editor offers <strong class="ui">“Delete history”</strong> for that.</p>
+<p>More: <a href="/guide/files-and-saving.html#large-meshes">Large meshes</a></p>
+</section><section class="guide-part"><h3 id="a-design-opens-very-slowly-or-not-at-all-what-can-i-do">A design opens very slowly or not at all. What can I do?</h3>
+<p>Mostly its history of undo steps has grown very large. <strong class="ui">“Open without history”</strong> in the design's menu on the start page reads only the current state; it deletes the earlier steps for good, so back the design up first if you want to keep them. An earlier version from the backups opens as a new design.</p>
+<p>More: <a href="/guide/files-and-saving.html#backing-up-and-passing-on">Backing up and passing on</a></p>
+</section><section class="guide-part"><h3 id="printcaddy-stutters-which-settings-help">PrintCaddy stutters. Which settings help?</h3>
+<p><strong class="ui">“Fast mode”</strong> in the settings switches off shadows, the edge lines on all bodies and the camera's inertia, and draws the view at screen resolution only. Check that the browser uses the graphics card: <code>chrome://gpu</code> or <code>edge://gpu</code> should say &quot;Hardware accelerated&quot; next to WebGL. Large imported meshes are the other common cause.</p>
+<p>More: <a href="/guide/view-and-workplane.html#when-printcaddy-feels-slow">When PrintCaddy feels slow</a></p>
+</section><section class="guide-part"><h3 id="the-editor-stands-still-or-computes-for-a-long-time-wait-or-reload">The editor stands still or computes for a long time. Wait or reload?</h3>
+<p>Wait first. Cuts, groups and edge work are computed in the background, and <strong class="ui">“Calculating… you can keep working”</strong> shows while they run; long jobs such as hollowing stop by themselves with a message and change nothing. If the CAD kernel had to be restarted, the message says so and no reload is needed. Reloading is safe, because every change saves itself, with one exception: while the red notice <strong class="ui">“This design is not saved”</strong> shows, export a .lyl first.</p>
+<p>More: <a href="/guide/view-and-workplane.html#when-printcaddy-feels-slow">When PrintCaddy feels slow</a></p>
+</section><section class="guide-part"><h3 id="printcaddy-says-a-part-of-it-could-not-be-loaded-what-now">PrintCaddy says a part of it could not be loaded. What now?</h3>
+<p>A file of the program did not arrive, or its copy on your computer is damaged. Your stored designs are not affected. With an internet connection, go back to the start page and open the design again: PrintCaddy then gets a damaged file from the server by itself. If the message stays, close PrintCaddy completely and start it again a few minutes later. Do not clear the browser's data for this: that would delete your designs too.</p>
+<p>More: <a href="/guide/offline-and-install.html#updates">Updates</a></p>
+</section><section class="guide-part"><h3 id="the-3d-view-stays-empty-or-a-message-says-it-could-not-start-what-now">The 3D view stays empty, or a message says it could not start. What now?</h3>
+<p>The browser could not start WebGL, which draws the 3D view. The cause lies in the browser or the graphics driver, not in your design, and your stored designs are not deleted. Close other tabs with 3D content and restart the browser, switch on hardware acceleration, allow WebGL if a privacy setting or an extension blocks it, and update the browser and the graphics driver. Another browser is a quick test.</p>
+<p>More: <a href="/guide/view-and-workplane.html#when-printcaddy-feels-slow">When PrintCaddy feels slow</a></p>
+</section></section><section class="guide-part"><h2 id="imported-models">Imported models</h2>
+<section class="guide-part"><h3 id="simplify-mesh-or-make-exact-which-one">&quot;Simplify mesh&quot; or &quot;Make exact&quot;: which one?</h3>
+<p><strong class="ui">“Simplify mesh”</strong> keeps a share of the triangles, so a heavy model gets lighter; it stays a mesh. <strong class="ui">“Make exact”</strong> rebuilds a model made of planes, cylinders, cones and spheres as a real CAD body, so fillets and chamfers follow clean edges and a STEP export carries real faces. It takes up to 400,000 triangles; a figure or a scan stays a mesh. For a large technical part: simplify first, with <strong class="ui">“Keep edges and holes”</strong> on, then make it exact.</p>
+<p>More: <a href="/guide/files-and-saving.html#simplifying-an-imported-mesh">Simplifying an imported mesh</a> and <a href="/guide/files-and-saving.html#making-an-imported-mesh-exact">Making an imported mesh exact</a></p>
+</section><section class="guide-part"><h3 id="my-mesh-has-too-many-triangles-to-cut-is-that-a-fixed-limit">My mesh has too many triangles to cut. Is that a fixed limit?</h3>
+<p>No. The 250,000 triangles are only the default for cutting imported meshes, so that slower computers do not freeze. Save your design, then click the button in the message that raises the limit; after grouping, it groups again right away. You can also set <strong class="ui">“Cut imported meshes up to”</strong> yourself, in the settings under <strong class="ui">“Appearance”</strong>, to as much as 5 million. On a fast computer, a hole in a mesh of 600,000 triangles takes a few seconds; with 2 million it can be 20 seconds or more and several GB of memory. If that is too much for your computer, reduce the mesh with <strong class="ui">“Simplify mesh”</strong> first.</p>
+<p>Often you do not need to group at all: a hole you leave ungrouped is cut out of each body on its own when you export. That is quicker, and a multicolour model such as a lithophane keeps its colour layers, which grouping would join into one body. If the export still takes long and the bodies only touch each other, tick <strong class="ui">“Keep overlapping bodies as they are”</strong> in the export window.</p>
+<p>More: <a href="/guide/files-and-saving.html#simplifying-an-imported-mesh">Simplifying an imported mesh</a></p>
+</section><section class="guide-part"><h3 id="why-does-a-cut-fail-or-why-is-my-mesh-not-watertight">Why does a cut fail, or why is my mesh &quot;not watertight&quot;?</h3>
+<p>A body can only be cut when its surface is closed. If an imported mesh has gaps, PrintCaddy names the part and the number of open edges and leaves it out. Small holes it closes itself; larger ones have to be repaired in the program the model came from or in a mesh repair tool. The print check shows which body is open.</p>
+<p>More: <a href="/guide/printing.html#checking-the-print">Checking the print</a></p>
+</section><section class="guide-part"><h3 id="how-do-i-import-an-svg-the-right-way">How do I import an SVG the right way?</h3>
+<p>An SVG comes in as a sketch body, 4 mm high, and its points can be changed in sketch mode. Type the width in millimetres into the import window before importing; without a number it keeps its own size. An outline that crosses itself comes in with a gap where it covers itself, like the middle of a five-pointed star drawn in one line; a shape that does not build into a solid is left out and counted. Then join the pieces and close the outlines in the drawing program and import again. Outlines that do not build into an exact body bring the SVG in as a mesh, and the editor says so: a mesh has no fill settings and no <strong class="ui">“Make layers”</strong>. Convert text to paths in the drawing program first: letters kept as text are not read.</p>
+<p>More: <a href="/guide/files-and-saving.html#importing">Importing</a></p>
+</section><section class="guide-part"><h3 id="how-do-i-get-the-outline-or-silhouette-of-an-svg-in-several-colours">How do I get the outline or silhouette of an SVG in several colours?</h3>
+<p>An SVG in several colours comes in as one body per colour, so its fill cannot be set for all of them at once. Select all its parts and click <strong class="ui">“Sketch from outline”</strong> in the view bar: their joined outline seen from above becomes one new sketch, and <strong class="ui">“Finish sketch”</strong> makes it a body. In its properties, <strong class="ui">“Silhouette (No Holes)”</strong> leaves the holes out, and <strong class="ui">“Fill”</strong> <strong class="ui">“Stroke Outside”</strong> turns it into an outer line. The colour parts stay as they are.</p>
+<p>More: <a href="/guide/sketches.html#fill-and-silhouette">Fill and silhouette</a></p>
+</section><section class="guide-part"><h3 id="how-do-i-make-a-hollow-imported-model-solid">How do I make a hollow imported model solid?</h3>
+<p>A model exported with a wall and an empty inside consists of two surfaces: the outer shell and the inner one. They belong together, so <strong class="ui">“Separate Parts”</strong> does not take them apart. Put a plain shape, such as a box or a sphere, into the model so that it covers the whole empty inside without sticking out of the wall, select both and click <strong class="ui">“Group”</strong>: the model is then solid.</p>
+<p>More: <a href="/guide/solids-and-holes.html#grouping">Grouping</a></p>
+</section><section class="guide-part"><h3 id="can-i-smooth-a-mesh-or-move-single-points">Can I smooth a mesh or move single points?</h3>
+<p>No. PrintCaddy is made for exact bodies, so there is no tool to smooth or sculpt a surface or to drag single points. Smooth a scan or a figure in MeshLab or Blender before you import it. A spot on a part can still be repaired here: <strong class="ui">“Delete face”</strong> takes a bump or a rounding off a body with exact faces, <strong class="ui">“Face”</strong> pushes a flat face out or in, and <strong class="ui">“Hull”</strong> over two small boxes, one on each side of a step, fills the step. What sticks out you cut away with a shape set to <strong class="ui">“Hole”</strong>.</p>
+<p>More: <a href="/guide/edges-and-hollowing.html#deleting-faces">Deleting faces</a> and <a href="/guide/select-and-arrange.html#pushing-a-face-out-or-in">Pushing a face out or in</a></p>
+</section></section><section class="guide-part"><h2 id="fillets-and-chamfers">Fillets and chamfers</h2>
+<section class="guide-part"><h3 id="how-do-i-round-the-corners-of-a-box-or-plate">How do I round the corners of a box or plate?</h3>
+<p>For a new part, take <strong class="ui">“Rounded Box”</strong> from <strong class="ui">“Basic shapes”</strong>, or a <strong class="ui">“Box”</strong>, which becomes one as soon as you round it. <strong class="ui">“Corner fillet”</strong> in the properties, or the dot on the model, sets the radius of the four upright corners, and they stay round when you change the size. <strong class="ui">“Top/bottom fillet”</strong> rounds the top and bottom edges too; leave it at 0 for a flat plate. On a body that already exists, select it, click <strong class="ui">“Fillet”</strong>, then <strong class="ui">“Vertical edges”</strong>, set the size and click <strong class="ui">“Apply”</strong>.</p>
+<p>More: <a href="/guide/edges-and-hollowing.html#chamfering-and-filleting-edges">Chamfering and filleting edges</a></p>
+</section><section class="guide-part"><h3 id="why-can-a-fillet-not-be-applied">Why can a fillet not be applied?</h3>
+<p>Mostly it is too large for the place: it would run into the neighbouring faces, or the edge bends tighter than the radius. One or two millimetres less often do, and at sharp angles a fillet needs more room than its radius suggests. If the edges cannot be rounded together, take fewer at once; the edge in the way is drawn red. <strong class="ui">“Find the largest size that fits”</strong> searches the size for you.</p>
+<p>For outer edges there is also a way round: build a plain shape with the same outline and size, such as a box or a capsule, chamfer or fillet it, lay it exactly over your part, select both and click <strong class="ui">“Boolean Intersection”</strong>. Only what both share remains, so your part gets the same edges. This can only take material away.</p>
+<p>More: <a href="/guide/edges-and-hollowing.html#chamfering-and-filleting-edges">Chamfering and filleting edges</a></p>
+</section><section class="guide-part"><h3 id="why-are-my-fillets-gone-after-i-changed-the-sketch">Why are my fillets gone after I changed the sketch?</h3>
+<p>If you change the sketch with <strong class="ui">“Edit sketch”</strong>, the body is built anew and has new edges. PrintCaddy lays fillets and chamfers again on the edges that lie where the old ones lay, as long as the body has as many edges as before. With a corner more or fewer they are left out and the message says how many. Undo brings everything back.</p>
+<p>More: <a href="/guide/sketches.html#making-a-body-from-it">Making a body from it</a></p>
+</section><section class="guide-part"><h3 id="why-can-i-not-pick-some-edges-of-an-imported-model">Why can I not pick some edges of an imported model?</h3>
+<p>STL, OBJ and 3MF bring only triangles, and the edge tools work on meshes of up to 4,000 triangles. <strong class="ui">“Make exact”</strong> turns a technical part into a real CAD body, on which a bore has one round rim that a fillet can follow. A STEP file brings exact geometry from the start.</p>
+<p>More: <a href="/guide/files-and-saving.html#making-an-imported-mesh-exact">Making an imported mesh exact</a></p>
+</section><section class="guide-part"><h3 id="how-do-i-chamfer-or-round-openings-on-a-body-with-a-surface-texture-or-a-dense-mesh">How do I chamfer or round openings on a body with a surface texture or a dense mesh?</h3>
+<p><strong class="ui">“Surface texture”</strong> turns a shape into a dense triangle mesh above the 4,000-triangle limit of <strong class="ui">“Chamfer”</strong> and <strong class="ui">“Fillet”</strong>, and <strong class="ui">“Simplify mesh”</strong> down to 4,000 triangles would ruin fine grooves or patterns. Apply the texture last instead: ungroup, click <strong class="ui">“Remove texture”</strong> (<span dir="ltr"><kbd>Alt</kbd>+<kbd>X</kbd></span>) to get the plain exact shape back, group it with the holes, run <strong class="ui">“Chamfer”</strong> or <strong class="ui">“Fillet”</strong> on the rims, and put <strong class="ui">“Surface texture”</strong> back on at the end (leave <strong class="ui">“Inner walls”</strong> off or use <strong class="ui">“Pick faces”</strong> so only the outer walls get the pattern). On an imported STL mesh, place a <strong class="ui">“Cylinder”</strong> as a hole flush with the opening, set its height to the chamfer size, switch <strong class="ui">“Keep proportions”</strong> on under <strong class="ui">“Taper”</strong>, make <strong class="ui">“Top Width”</strong> wider than <strong class="ui">“Bottom Width”</strong> by twice the chamfer, and group to cut a 45° bevel straight into the mesh.</p>
+<p>More: <a href="/guide/shapes.html#a-surface-texture">A surface texture</a> and <a href="/guide/edges-and-hollowing.html#chamfering-and-filleting-edges">Chamfering and filleting edges</a></p>
+</section></section><section class="guide-part"><h2 id="groups-holes-and-sizes">Groups, holes and sizes</h2>
+<section class="guide-part"><h3 id="why-do-holes-become-oval-when-i-stretch-a-group">Why do holes become oval when I stretch a group?</h3>
+<p>A group that is resized stretches everything in it, as if it were drawn on rubber. Choose <strong class="ui">“Keep holes and small parts”</strong> under <strong class="ui">“When resized”</strong> in the group's settings: parts that reach across the group stretch, and holes and small parts keep their size and their distance to the nearer side.</p>
+<p>More: <a href="/guide/solids-and-holes.html#resizing-a-group-keeping-holes-and-small-parts">Resizing a group: keeping holes and small parts</a></p>
+</section><section class="guide-part"><h3 id="why-does-my-cylinder-stay-round-when-i-pull-one-side">Why does my cylinder stay round when I pull one side?</h3>
+<p>A cylinder has one diameter, so every handle changes both sides together, whether <strong class="ui">“Keep proportions”</strong> is on or off. For an oval, select the cylinder and click <strong class="ui">“Make it an ellipse”</strong> in its properties: it becomes an <strong class="ui">“Ellipse”</strong>, the same body, whose length and width you then set one by one. A cylinder with a chamfer, a fillet or a wall, a wrapped, sliced or grouped one, or one already turned into a mesh cannot be changed this way; take the <strong class="ui">“Ellipse”</strong> from the start for those.</p>
+<p>More: <a href="/guide/shapes.html#the-shape-s-settings">The shape's settings</a></p>
+</section><section class="guide-part"><h3 id="why-does-grouping-fail-or-why-does-the-result-have-gaps">Why does grouping fail, or why does the result have gaps?</h3>
+<p>Either a part is not closed, which the message names, or two parts almost meet without really touching. Ungroup, align the parts exactly or change a size or a position a little, and group again. Very dense meshes above the limit for cutting imported meshes are not joined at all.</p>
+<p>More: <a href="/guide/solids-and-holes.html#grouping">Grouping</a></p>
+</section><section class="guide-part"><h3 id="why-did-a-part-disappear-when-i-grouped-it">Why did a part disappear when I grouped it?</h3>
+<p>In a group, the holes cut every solid in it that they touch. A part that belongs inside a hole, a bushing in a bore say, is cut away too if you group everything in one step. Take the group apart again with <span dir="ltr"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd></span>, group the body with its holes first, then select that group together with the part and group again. The holes of the first group then only cut what is in it.</p>
+<p>More: <a href="/guide/solids-and-holes.html#grouping">Grouping</a></p>
+</section><section class="guide-part"><h3 id="why-can-i-not-ungroup-a-group">Why can I not ungroup a group?</h3>
+<p>The group or bundle is locked, or its shape is locked (the padlock or shield at the top of its settings is lit, and a padlock sits beside the handles). Unlock it with <span dir="ltr"><kbd>Ctrl</kbd>+<kbd>L</kbd></span> (or <span dir="ltr"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd></span> for the shape lock), or click the padlock or shield in its settings or in the object list; then <strong class="ui">“Ungroup”</strong> (<span dir="ltr"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd></span>) and <strong class="ui">“Separate Parts”</strong> work again.</p>
+<p>If splitting, scaling or editing a group is refused with a message naming a part inside it, that part has its shape locked (its shield shows when you expand the group in the object list). Select the group and press <span dir="ltr"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd></span> or click its shield to unlock the group and every shape-locked part inside it at once.</p>
+<p>More: <a href="/guide/solids-and-holes.html#grouping">Grouping</a></p>
+</section><section class="guide-part"><h3 id="how-do-i-change-one-part-inside-a-group">How do I change one part inside a group?</h3>
+<p>Select the group and press <kbd>E</kbd>, or double-click it. The parts then lie separately and can be changed; finishing builds the group again. Fillets and chamfers that were put on the whole group are lost when it is rebuilt.</p>
+<p>More: <a href="/guide/solids-and-holes.html#editing-a-group">Editing a group</a></p>
+</section><section class="guide-part"><h3 id="can-i-link-copies-so-that-changing-one-changes-them-all">Can I link copies so that changing one changes them all?</h3>
+<p>No, and that is on purpose. In PrintCaddy you work directly with the bodies: what you see is what you have, and changing one part never changes another one behind your back. PrintCaddy is not a parametric CAD program and does not want to become one. Links between parts would raise questions in almost every tool (holes in groups, mirroring, rounding just one copy, export), make PrintCaddy harder to use, especially for beginners, and would take a great deal of work to build and keep working. To change many copies at once, select them all: a size you type in their settings goes to every one of them, and each stays where it is.</p>
+<p>More: <a href="/guide/select-and-arrange.html#changing-several-parts-at-once">Changing several parts at once</a></p>
+</section><section class="guide-part"><h3 id="why-does-a-keep-shape-zone-not-work-when-i-resize-a-part-with-its-handles">Why does a keep-shape zone not work when I resize a part with its handles?</h3>
+<p>A keep-shape zone only works with the commands that scale or deform a part around it: <strong class="ui">“Scale by percent”</strong> (right-click the part), stretching, and <strong class="ui">“Apply around keep-shape zones”</strong> for a taper, twist or lean. If you drag a handle or type a size, PrintCaddy scales the whole part as always and the zone has no effect. Also check that the zone overlaps the part and that <strong class="ui">“Keep-shape zone”</strong> is ticked in the zone's properties.</p>
+<p>More: <a href="/guide/select-and-arrange.html#scaling-by-percent">Scaling by percent</a></p>
+</section><section class="guide-part"><h3 id="how-do-i-get-one-part-back-from-an-earlier-state">How do I get one part back from an earlier state?</h3>
+<p>Open the history view, move the slider to the state that still had the part, click the part and choose <strong class="ui">“Bring into design”</strong>. A copy lands in the current design as it was and where it was, with the time in its name.</p>
+<p>More: <a href="/guide/select-and-arrange.html#looking-back-the-history-view">Looking back: the history view</a></p>
+</section><section class="guide-part"><h3 id="how-do-i-put-a-hole-in-the-middle-of-a-triangle">How do I put a hole in the middle of a triangle?</h3>
+<p><strong class="ui">“Align”</strong> already centres a three-sided <strong class="ui">“Polygon”</strong> on its natural geometric centre - the point at equal distance from all three corners, where a shaft or a screw belongs. Centre the hole with <strong class="ui">“Align”</strong> left to right and front to back, and it sits right in the middle with no extra shift needed. All three sides of a <strong class="ui">“Polygon”</strong> are equal when <strong class="ui">“Length”</strong> is <strong class="ui">“Width”</strong> times 0.866: with a width of 30 mm that is a length of 25.98 mm.</p>
+<p>More: <a href="/guide/shapes.html#adding-a-shape">Placing and adjusting shapes</a></p>
+</section><section class="guide-part"><h3 id="why-are-my-sketch-lines-thin-and-dashed-and-why-does-no-body-come-out-of-them">Why are my sketch lines thin and dashed, and why does no body come out of them?</h3>
+<p><strong class="ui">“Construction line”</strong> is switched on in the <strong class="ui">“Draw”</strong> group: new lines are then construction lines, which are drawn thin and dashed and are never part of the body. Switch it off with its button or with <kbd>6</kbd> (while no line is being drawn). A line you have drawn already becomes a normal one when you click it and choose <strong class="ui">“Make a line”</strong>; for several lines, first pull a frame round them with <strong class="ui">“Select”</strong>. Then close the outline and click <strong class="ui">“Finish sketch”</strong>.</p>
+<p>More: <a href="/guide/sketches.html#construction-lines">Construction lines</a></p>
+</section><section class="guide-part"><h3 id="how-tall-is-a-body-from-a-sketch-and-how-do-i-change-that">How tall is a body from a sketch, and how do I change that?</h3>
+<p>There is no separate step for pulling the outline up. <strong class="ui">“Extrude sketch”</strong> only says what the outline becomes, and <strong class="ui">“Finish sketch”</strong> then builds the body 10 mm tall. Select it and change <strong class="ui">“Height”</strong> in its properties, as with any other shape.</p>
+<p>More: <a href="/guide/sketches.html#making-a-body-from-it">Making a body from it</a></p>
+</section><section class="guide-part"><h3 id="how-do-i-get-a-border-round-a-name-like-an-offset-in-lightburn">How do I get a border round a name, like an offset in LightBurn?</h3>
+<p>Select the text and click <strong class="ui">“Make layers”</strong> at the top of its settings: the letters stay on top, and under them lie wider layers in colours of their own. Set how far each layer reaches past the letters, take layers away with <strong>–</strong>, tick <strong class="ui">“No holes”</strong> for a backing without openings, and add a <strong class="ui">“Key ring hole”</strong> if you need one. For other bodies, <strong class="ui">“Offset”</strong> with <strong class="ui">“Sides only: flat tops and bottoms stay at their height”</strong> ticked grows only the outline and keeps the height.</p>
+<p>More: <a href="/guide/text.html#layers-and-name-tags">Layers and name tags</a></p>
+</section><section class="guide-part"><h3 id="how-do-i-get-the-same-space-between-my-parts">How do I get the same space between my parts?</h3>
+<p>Select three or more parts, press <kbd>L</kbd> (<strong class="ui">“Align”</strong>) and click the wider dot with a bar on each side, next to the middle dot of a line. The space between neighbouring edges is then the same everywhere, even if the parts differ in size; the first and the last one stay where they are. If the flat box they stand on is selected too and is longer in that direction than all of them, the gap to its edges is the same as well. To repeat one part at a spacing you type in, use <strong class="ui">“Pattern”</strong>.</p>
+<p>More: <a href="/guide/select-and-arrange.html#equal-gaps">Equal gaps</a></p>
+</section><section class="guide-part"><h3 id="how-do-i-make-the-floor-of-a-hollowed-body-thicker-than-its-walls">How do I make the floor of a hollowed body thicker than its walls?</h3>
+<p>In the <strong class="ui">“Hollow”</strong> window switch on <strong class="ui">“Own floor thickness”</strong> and set <strong class="ui">“Floor thickness”</strong>, for example 4 mm under 2 mm walls. If the body is hollow already, select it and open <strong class="ui">“Face”</strong> in the <strong class="ui">“Mirror &amp; pattern”</strong> group, click the inside of the floor, choose <strong class="ui">“Out: add material”</strong>, leave <strong class="ui">“Inset from the face's edge”</strong> at 0 and set <strong class="ui">“Depth”</strong> to the extra thickness, for example 2 mm for a 4 mm floor under 2 mm walls. Then click <strong class="ui">“Create”</strong>. The outside size stays as it is.</p>
+<p>More: <a href="/guide/select-and-arrange.html#pushing-a-face-out-or-in">Pushing a face out or in</a></p>
+</section><section class="guide-part"><h3 id="why-are-the-copies-of-a-circle-pattern-so-far-apart">Why are the copies of a circle pattern so far apart?</h3>
+<p>A circle pattern turns the copies around a centre, and the distance from the part to that centre is the radius. Unless you set a rotation pivot, the centre is the middle of the plate. A part that stands away from the middle therefore gets a wide circle. For a tight ring set <strong class="ui">“Centre X”</strong> and <strong class="ui">“Centre Y”</strong> in the pattern to a point beside the part, as far from it as the ring's radius should be, or click a face near that point with <strong class="ui">“Set rotation pivot”</strong> before opening the pattern.</p>
+<p>More: <a href="/guide/select-and-arrange.html#patterns-row-and-circle">Patterns: row and circle</a></p>
+</section><section class="guide-part"><h3 id="how-do-i-choose-which-half-of-a-split-gets-the-pegs">How do I choose which half of a split gets the pegs?</h3>
+<p>With <strong class="ui">“Plugs”</strong>, <strong class="ui">“Lip”</strong>, <strong class="ui">“Dovetail”</strong> and <strong class="ui">“Grip fins”</strong>, the pegs, lip, tongue or fins always stand on the half behind the cut plane's arrow (the minus half) and the holes, recess, groove or slot go into the half the arrow points to (the plus half). Click <strong class="ui">“Swap sides”</strong> in the <strong class="ui">“Split”</strong> window to turn the plane round by 180° in place — the two halves swap roles without moving the cut. A dovetail swaps them by itself for a cut where the minus half has room for more of its grooves than the plus half, as on a part made thicker on one side of the cut, so every cut keeps its tongues.</p>
+<p>More: <a href="/guide/solids-and-holes.html#splitting">Splitting</a></p>
+</section><section class="guide-part"><h3 id="how-do-i-make-a-funnel-or-a-hollow-cone">How do I make a funnel or a hollow cone?</h3>
+<p>Take the <strong class="ui">“Loft”</strong> from the shape library (in <strong class="ui">“Vessels, tubes &amp; transitions”</strong>). Set both outlines to <strong class="ui">“Circle / ellipse”</strong>, give the bottom and the top their own width and length (your two diameters), set the height and a <strong class="ui">“Wall Thickness (0 = solid)”</strong>, 3 mm say: the body becomes a tube open at both ends. <strong class="ui">“Wall Thickness at the Top”</strong> gives the top a wall of its own, the offset and the tilt of the top lean it sideways, as for a pour snout, and <strong class="ui">“Segments per circle”</strong> sets how round it is.</p>
+<p>More: <a href="/guide/threads-and-mechanics.html#loft">Loft</a></p>
+</section><section class="guide-part"><h3 id="how-do-i-change-a-text-after-i-wrapped-it-around-a-cylinder">How do I change a text after I wrapped it around a cylinder?</h3>
+<p>Wrapping bakes the text into a mesh, so its text settings are gone and it can no longer be edited. Undo the wrapping with <strong class="ui">“Undo”</strong> (<span dir="ltr"><kbd>Ctrl</kbd>+<kbd>Z</kbd></span>), change the flat text, and wrap it again with the same diameter; the history view lets you look back further. To be safe, duplicate the flat text before you wrap and hide the copy: then you can always come back to it.</p>
+<p>More: <a href="/guide/shapes.html#wrapping-around-a-cylinder">Wrapping around a cylinder</a></p>
+</section><section class="guide-part"><h3 id="i-cannot-find-a-part-any-more-where-is-it">I cannot find a part any more. Where is it?</h3>
+<p>It is probably lying far beside the plate. Open the object list (<strong class="ui">“Show object list”</strong> or <span dir="ltr"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd></span>), click the part and press <kbd>F</kbd>: the view goes to it, however far away it is. To bring it back to the plate, type 0 for <strong class="ui">“X”</strong> and <strong class="ui">“Y”</strong> under <strong class="ui">“Position”</strong> in its settings. If the eye beside its name is crossed out, the part is only hidden; a click on the eye shows it again.</p>
+<p>More: <a href="/guide/select-and-arrange.html#the-object-list">The object list</a></p>
+</section><section class="guide-part"><h3 id="how-do-i-type-a-unit-or-a-percentage-in-a-size-field">How do I type a unit or a percentage in a size field?</h3>
+<p>Any length field accepts a unit after the number (<code>mm</code>, <code>cm</code>, <code>m</code>, <code>in</code> or <code>&quot;</code>, <code>ft</code> or <code>'</code>, <code>stud</code>) and converts it to the field's unit — including inch fractions (<code>1 5/8 in</code>), several units (<code>1 ft 2 in</code>) and sums (<code>1 in + 3 mm</code>). In width, length, height and diameter a percentage applies to the current value: <code>50%</code> halves it, <code>110%</code> adds a tenth, <code>(40+10)%</code> works too. A sum with a percent sign like <code>10+10%</code> is left unread because it could mean 10.1 or 11 — type <code>110%</code> or <code>10*1.1</code> instead.</p>
+<p>More: <a href="/guide/shapes.html#the-shape-s-settings">Shapes</a></p>
+</section><section class="guide-part"><h3 id="how-do-i-put-a-text-or-a-part-on-top-of-another-part">How do I put a text or a part on top of another part?</h3>
+<p>Select it and press <kbd>C</kbd>, or right-click it and choose <strong class="ui">“Set down on a face”</strong>. It then follows the mouse pointer and lies down on the face under it, the floor of a box or a slope too, like Cruise in Tinkercad. A click sets it down, <kbd>Esc</kbd> leaves it where it was. <strong class="ui">“Lay flat on face”</strong> does something else: it turns a part so that the face you click lies on the workplane.</p>
+<p>More: <a href="/guide/select-and-arrange.html#laying-flat-on-a-face">Laying flat on a face</a></p>
+</section><section class="guide-part"><h3 id="how-do-i-sink-a-text-flush-into-another-part">How do I sink a text flush into another part?</h3>
+<p>Put the text so that it reaches into the part as deep as you want it inlaid, its top level with the surface. Select the text and the part, click <strong class="ui">“Cut out”</strong>, leave <strong class="ui">“Clearance”</strong> at 0 and click <strong class="ui">“Cut out”</strong>: the part gets a pocket in the shape of the letters, and the text stays in it, flush, as a body of its own that you can give another colour or print in another filament. A logo or any other solid works the same way.</p>
+<p>More: <a href="/guide/solids-and-holes.html#cutting-one-body-out-of-another">Cutting one body out of another</a></p>
+</section></section><section class="guide-part"><h2 id="printing-and-export">Printing and export</h2>
+<section class="guide-part"><h3 id="stl-3mf-obj-or-step-which-one">STL, 3MF, OBJ or STEP: which one?</h3>
+<p>For the printer, 3MF or STL. 3MF keeps every body as a part with its name and colour; STL is one mesh in one colour. OBJ carries colours too. STEP is for other CAD programs: it holds the exact geometry with fillets and chamfers.</p>
+<p>More: <a href="/guide/files-and-saving.html#exporting">Exporting</a></p>
+</section><section class="guide-part"><h3 id="why-is-my-stl-ten-times-too-big-or-too-small">Why is my STL ten times too big or too small?</h3>
+<p>An STL file carries no unit, only plain numbers. PrintCaddy writes them in millimetres. A program that reads them as centimetres shows the model ten times too big. Choose millimetres when you import the file there, or export 3MF, which says its unit. If the 3MF is too big as well, check the unit in PrintCaddy: with <strong class="ui">“1:10 (centimeters)”</strong> under <strong class="ui">“Workspace settings”</strong>, 10 means 100 mm. A program that reads the numbers as inches shows the model 25.4 times too big: a part 3.5 inches (88.9 mm) high comes in at about 90 inches. Choose millimetres there too.</p>
+<p>More: <a href="/guide/files-and-saving.html#exporting">Exporting</a></p>
+</section><section class="guide-part"><h3 id="my-3mf-opens-on-one-plate-in-the-slicer-how-do-i-get-one-plate-for-each-piece">My 3MF opens on one plate in the slicer. How do I get one plate for each piece?</h3>
+<p>PrintCaddy's 3MF carries no plates of its own: Bambu Studio and OrcaSlicer read the plates from a 3MF only together with its project settings, and those would replace your own printer, filament and process profiles, so the export leaves them out. After opening the file press <strong>Arrange</strong> (A) in the slicer: pieces that take up most of the bed go one to a plate. Or choose <strong class="ui">“One file per plate”</strong> under <strong class="ui">“Plates”</strong> in the export: you get a ZIP with one 3MF per plate, or with <strong class="ui">“Save to the server”</strong> the single files in the server folder.</p>
+<p>More: <a href="/guide/files-and-saving.html#exporting">Exporting</a></p>
+</section><section class="guide-part"><h3 id="how-do-my-colours-get-into-the-slicer">How do my colours get into the slicer?</h3>
+<p>Export 3MF. Every body keeps its colour, and a body painted in several colours carries the paint on its faces. Bambu Studio and OrcaSlicer ask on opening how the colours map to your filaments. Each body comes in on the filament of its colour, which you can change in the slicer; a body of several colours also has its faces painted with their filaments, so OrcaSlicer and the slicers built on it take those colours as well. The export window lists the colours under <strong class="ui">“Colours and filaments”</strong>, numbered in the order the slicer makes them filaments 1, 2, 3 …: if colours come out swapped in the print, check which filament each number got. Two colours that look nearly alike still become two filaments; <strong class="ui">“Make them one”</strong> makes them one. Any other two go together under <strong class="ui">“Two colours as one:”</strong>: pick the colour that goes and the one it becomes. That also clears a colour you painted over almost everywhere, whose last few specks still made a filament of their own. Importing the 3MF into a Bambu Studio project that is already open? Then Bambu Studio keeps the project's filaments and paints the painted faces with the file's numbers: a pink that is filament 2 in the file comes in on the project's filament 2. So in the export window, pick for each colour the number of the filament it is on in your printer. The design keeps these numbers; a number no colour takes becomes an unused filament in the file, and <strong class="ui">“Number in order”</strong> puts the colours back in their order.</p>
+<p>If your slicer, such as Creality Print, does not take over the colours of separate bodies, select all parts, click <strong class="ui">“Group”</strong>, switch <strong class="ui">“Multicolor”</strong> on (<span dir="ltr"><kbd>Shift</kbd>+<kbd>M</kbd></span>) and export 3MF again. For flat colour layers on top of each other, keep them as separate bodies or a bundle instead: on a group, the paint can bleed into the layers below in the slicer.</p>
+<p>More: <a href="/guide/shapes.html#painting-in-several-colours">Painting in several colours</a></p>
+</section><section class="guide-part"><h3 id="how-do-i-print-two-materials-such-as-tpu-and-petg-so-they-hold-together">How do I print two materials, such as TPU and PETG, so they hold together?</h3>
+<p>Switch on <strong>beam interlocking</strong> in the slicer: where the two filaments touch, it prints beams of each into the other and changes their direction every few layers. OrcaSlicer, Bambu Studio and PrusaSlicer 2.9 have it; it is off by default. From PrintCaddy it needs two bodies that touch without a gap: cut the part with <strong class="ui">“Split”</strong>, with <strong class="ui">“Connectors”</strong> set to <strong class="ui">“None”</strong>, give each half a colour of its own and export 3MF. In the slicer, keep both as parts of one object. For a hold in the model itself as well, choose <strong class="ui">“Dovetail”</strong> instead, set <strong class="ui">“Clearance per side”</strong> to 0 and switch off <strong class="ui">“Chamfered ends”</strong>. Print a small test piece first, as not every pair of materials holds equally well.</p>
+<p>More: <a href="/guide/solids-and-holes.html#splitting">Splitting</a></p>
+</section><section class="guide-part"><h3 id="my-parts-do-not-fit-into-each-other-how-much-clearance-do-they-need">My parts do not fit into each other. How much clearance do they need?</h3>
+<p>Usually 0.2 to 0.4 mm, depending on the printer. The fit test measures it: print the small plate with seven holes, find the tightest hole the pin still turns in, and enter that value as your printer's play. New lids, dovetails and threads then start from it.</p>
+<p>More: <a href="/guide/printing.html#your-printer-s-play-the-fit-test">Your printer's play: the fit test</a></p>
+</section><section class="guide-part"><h3 id="my-building-bricks-hold-too-tight-or-too-loose-how-do-i-find-the-right-fit">My building bricks hold too tight or too loose. How do I find the right fit?</h3>
+<p>Select a brick and click <strong class="ui">“Make fit test”</strong> in its settings. It puts twelve small bricks on the plate, six two studs wide and six one stud wide, each with its fit as a number on the front. Print them and try them on bricks you have. Enter the number of the one that holds best under <strong class="ui">“Fit (mm)”</strong> of a brick and click <strong class="ui">“Use this fit for all bricks”</strong>: every brick in the design gets this fit, and new bricks start with it. Locked bricks and bricks in groups keep theirs. If another number holds better underneath, turn on <strong class="ui">“Own fit underneath”</strong> and enter it under <strong class="ui">“Fit underneath (mm)”</strong>.</p>
+<p>More: <a href="/guide/shapes.html#building-bricks">Building bricks</a></p>
+</section><section class="guide-part"><h3 id="my-bolt-fits-the-printed-nut-but-not-the-tapped-hole-why">My bolt fits the printed nut but not the tapped hole. Why?</h3>
+<p>A <strong class="ui">“Tapped hole”</strong> is cut the same way as a <strong class="ui">“Nut”</strong>, but it has its own settings and does not take over those of your nut. The easiest way: duplicate the nut that fits, set <strong class="ui">“Type”</strong> to <strong class="ui">“Tapped hole”</strong>, which keeps its <strong class="ui">“Clearance (XY)”</strong> and play, and set the length. Then <strong class="ui">“Ungroup”</strong> the part, swap the old thread for this one and <strong class="ui">“Group”</strong> again. A thread through a thick part is longer than in a nut and turns harder; if it still stops, add 0.1 mm of <strong class="ui">“Clearance (XY)”</strong>.</p>
+<p>More: <a href="/guide/threads-and-mechanics.html#threads-for-3d-printing">Threads for 3D printing</a></p>
+</section><section class="guide-part"><h3 id="can-i-check-moving-parts-before-i-print-them">Can I check moving parts before I print them?</h3>
+<p>PrintCaddy does not simulate motion, joints or flow, but you can check the parts one position at a time. <strong class="ui">“Check clearance”</strong> shows for each pair whether the parts overlap, touch or are too tight. For a part that turns, put its pivot on the axis with <strong class="ui">“Set rotation pivot”</strong>, type an angle under <strong class="ui">“Rotation”</strong> and check again. This finds collisions only in the positions you try.</p>
+<p>More: <a href="/guide/measuring-and-notes.html#checking-clearance">Checking clearance</a>, <a href="/guide/select-and-arrange.html#rotating-and-setting-the-pivot">Rotating and setting the pivot</a></p>
+</section><section class="guide-part"><h3 id="why-does-printcaddy-say-a-part-does-not-fit-the-printer">Why does PrintCaddy say a part does not fit the printer?</h3>
+<p>The part sticks out over the edge of the plate or is taller than the printer you chose can build. It is a hint only and can be closed. Pick your printer in the settings, or cut a part that is too large with <strong class="ui">“Split”</strong>.</p>
+<p>More: <a href="/guide/printing.html#when-something-does-not-fit">When something does not fit</a></p>
+</section><section class="guide-part"><h3 id="why-do-holes-in-the-side-of-a-print-sag-at-the-top">Why do holes in the side of a print sag at the top?</h3>
+<p>A hole lying level has to be bridged over its top, and the filament droops there. A hole with a point on top avoids that, because every layer rests on the one below. For a single hole, add the <strong class="ui">“Teardrop hole”</strong> shape, make it a hole and group it with the part. For many holes, open <strong class="ui">“Hole pattern”</strong> and choose <strong class="ui">“Teardrop”</strong> as <strong class="ui">“Hole shape”</strong>.</p>
+<p>More: <a href="/guide/threads-and-mechanics.html#teardrop-hole">Teardrop hole</a></p>
+</section></section><section class="guide-part"><h2 id="about-printcaddy">About PrintCaddy</h2>
+<section class="guide-part"><h3 id="is-printcaddy-free-and-may-i-sell-what-i-design-with-it">Is PrintCaddy free, and may I sell what I design with it?</h3>
+<p>PrintCaddy is free software under the AGPL-3.0 licence, without an account. The licence is about the program: whoever changes PrintCaddy and offers it to others over a network has to offer the source too. It sets no conditions for the models you make. Fonts and models you import keep their own licences.</p>
+<p>More: <a href="/guide/offline-and-install.html#running-it-yourself">Running it yourself</a></p>
+</section><section class="guide-part"><h3 id="can-i-use-printcaddy-with-a-school-class">Can I use PrintCaddy with a school class?</h3>
+<p>Yes. In the browser or installed as an offline app, a class starts without accounts or sign-in; <strong class="ui">“Simple mode”</strong> (<code>?mode=simple</code>) narrows the toolbar for younger students, <strong class="ui">“Classic look”</strong> matches Tinkercad's grid and lighting, and starter <code>.lyl</code> files can carry step-by-step <a href="/guide/measuring-and-notes.html#notes">notes</a> and <a href="/guide/files-and-saving.html#attachments"><strong class="ui">“Attachments”</strong></a>. If you self-host PrintCaddy on a school network or cloud server, <code>PRINTCADDY_SHARED_PROJECTS_DIR</code> with <code>PRINTCADDY_NEW_DESIGNS_ON_SERVER=always</code> keeps all designs on the server, students can open templates via <strong class="ui">“Open a copy”</strong>, and <code>PRINTCADDY_USER_HEADER</code> behind Basic Auth or school SSO isolates each student into <code>.users/&lt;user&gt;/</code> on the server. With <code>PRINTCADDY_TEACHERS</code>, the teachers named there also see a <strong class="ui">“Students”</strong> folder and open each student's design as a copy, without changing the student's file.</p>
+<p>More: <a href="/guide/offline-and-install.html#using-printcaddy-in-schools-and-classes">Using PrintCaddy in schools and classes</a></p>
+</section><section class="guide-part"><h3 id="how-do-i-report-a-bug-or-ask-for-something">How do I report a bug or ask for something?</h3>
+<p><strong class="ui">“Bug report”</strong> in the footer saves a ZIP with the design and a short text about version and browser; nothing personal is in it.</p>
+<p>More: <a href="/guide/files-and-saving.html#reporting-a-bug">Reporting a bug</a> and <a href="/guide/offline-and-install.html#help-and-feedback">Help and feedback</a></p></section></section>
+<div class="pager"><a href="/guide/tablet-and-touch.html"><small>Previous chapter</small>Tablet and touch</a><a class="next" href="/guide/features.html"><small>Next chapter</small>Everything at a glance</a></div>
+      </main>
+    </div>
+    <footer class="note">This guide grows with the program. If something is missing or wrong, tell us in the</footer>
+    <footer class="site-footer"><div></div><div><a href="/source/">Source code &amp; license (AGPL-3.0)</a></div><p class="trademark">Tinkercad is a trademark of Autodesk, Inc. PrintCaddy is an independent project and is not affiliated with, endorsed or sponsored by Autodesk.</p><p class="trademark">PrintCaddy is free software under the GNU AGPL-3.0 and comes with no warranty. Copyright notices, license and source code: <a href="/source/">Source code &amp; license</a>.</p></footer>
+    <script>(function(){var b=document.getElementById("open-editor");if(!b||typeof BroadcastChannel==="undefined")return;var elsewhere=false,c=new BroadcastChannel("printcaddy-tabs"),id="guide-"+Math.random().toString(36).slice(2);c.onmessage=function(e){var m=e.data;if(m&&m.kind==="here"&&m.tabId!==id&&!elsewhere){elsewhere=true;b.textContent="Back to the editor";}};c.postMessage({kind:"ask",tabId:id});b.addEventListener("click",function(e){if(!elsewhere)return;e.preventDefault();window.close();setTimeout(function(){elsewhere=false;b.textContent="Open the editor";var n=document.getElementById("editor-elsewhere");if(n)n.hidden=false;},400);});})();</script>
+    <script>
+function guideFold(text        )         {
+  var out = "", start = 0;
+  for (var i = 0; i < text.length; i++) {
+    if (text.charCodeAt(i) < 128) continue;
+    if (i > start) out += text.slice(start, i).toLowerCase();
+    var letter = text.charAt(i).toLowerCase().normalize("NFD").charAt(0);
+    // "ł" has no decomposition, so it is mapped by hand (Polish): one letter in, one letter out.
+    // So has the Ukrainian "ґ", often typed "г"; the apostrophes of a text and of a phone are the straight one of a keyboard.
+    out += letter === "ł" ? "l" : letter === "ґ" ? "г" : letter === "’" || letter === "‘" || letter === "ʼ" ? "'" : letter;
+    start = i + 1;
+  }
+  return start === 0 ? text.toLowerCase() : (start < text.length ? out + text.slice(start).toLowerCase() : out);
+}
+function guideForms(word        , umlauts         )           {
+  var forms = [word];
+  if (umlauts) { var plain = word.split("ae").join("a").split("oe").join("o").split("ue").join("u"); if (plain !== word) forms.push(plain); }
+  if (word.indexOf("ss") >= 0) forms.push(word.split("ss").join(String.fromCharCode(223)));
+  if (word.indexOf(String.fromCharCode(223)) >= 0) forms.push(word.split(String.fromCharCode(223)).join("ss"));
+  // The English guide is written in British English, and "select by color" has to find "colour" (Discussion #2210).
+  var spellings = ["color", "colour", "gray", "grey", "center", "centre", "centered", "centred", "centering", "centring", "meter", "metre", "neighbor", "neighbour", "license", "licence", "labeled", "labelled", "modeled", "modelled", "modeling", "modelling", "canceled", "cancelled", "beveled", "bevelled", "mold", "mould", "fiber", "fibre", "miter", "mitre"];
+  for (var s = 0; s < spellings.length; s += 2) {
+    if (word.indexOf(spellings[s]) >= 0) forms.push(word.split(spellings[s]).join(spellings[s + 1]));
+    if (word.indexOf(spellings[s + 1]) >= 0) forms.push(word.split(spellings[s + 1]).join(spellings[s]));
+  }
+  return forms;
+}
+function guideWordChar(letter        )          {
+  return letter !== letter.toUpperCase() || (letter >= "0" && letter <= "9");
+}
+function guideFind(text        , forms          , from        )                    {
+  var best                    = null;
+  for (var i = 0; i < forms.length; i++) {
+    // An exact phrase (it begins with a quotation mark) must not start or end inside a word.
+    var exact = forms[i].charAt(0) === String.fromCharCode(34), word = exact ? forms[i].slice(1) : forms[i], k = text.indexOf(word, from);
+    while (exact && k >= 0 && (guideWordChar(text.charAt(k - 1)) || guideWordChar(text.charAt(k + word.length)))) k = text.indexOf(word, k + 1);
+    if (k >= 0 && (!best || k < best.at)) best = { at: k, len: word.length };
+  }
+  return best;
+}
+function guidePrepare(entries                    )                  {
+  return entries.map(function (e) { return { e: e, c: guideFold(e.c), h: guideFold(e.h), t: guideFold(e.t) }; });
+}
+function guideTokens(query        )           {
+  var folded = guideFold(query), marks = String.fromCharCode(34, 171, 187, 8220, 8221, 8222, 12300, 12301, 12302, 12303), straight = String.fromCharCode(34);
+  var tokens           = [], word = "", quoted = false;
+  function isMark(at        ) { return marks.indexOf(folded.charAt(at)) >= 0; }
+  function closes(at        ) { for (var j = at + 1; j < folded.length; j++) if (isMark(j)) return true; return false; }
+  function push() {
+    var w = quoted ? word.split(" ").filter(function (part) { return part.length > 0; }).join(" ") : word;
+    if (w) tokens.push(quoted ? straight + w : w);
+    word = "";
+  }
+  for (var i = 0; i < folded.length; i++) {
+    if (isMark(i)) { var open          = !quoted && closes(i); push(); quoted = open; }
+    else if (folded.charAt(i) === " " && !quoted) push();
+    else word += folded.charAt(i);
+  }
+  push();
+  return tokens;
+}
+function guideSearch(prepared                 , query        , limit         , umlauts          )             {
+  var tokens = guideTokens(query); if (!tokens.length) return [];
+  var forms = tokens.map(function (w) { return guideForms(w, !!umlauts); }), phrase = guideForms(tokens.join(" ").split(String.fromCharCode(34)).join(""), !!umlauts), found             = [];
+  prepared.forEach(function (p) {
+    var score = 0;
+    for (var i = 0; i < tokens.length; i++) {
+      var inH = guideFind(p.h, forms[i], 0), inC = guideFind(p.c, forms[i], 0), at = guideFind(p.t, forms[i], 0);
+      if (!inH && !inC && !at) return;
+      if (inH) score += 10;
+      if (inC) score += 3;
+      if (at) { score += 1; var n = 0, k                    = at; while (k && n < 5) { n++; k = guideFind(p.t, forms[i], k.at + k.len); } score += n * 0.3; }
+    }
+    if (tokens.length > 1 && (guideFind(p.h, phrase, 0) || guideFind(p.t, phrase, 0))) score += 6;
+    found.push({ entry: p.e, score: score, folded: p.t, forms: forms });
+  });
+  found.sort(function (a, b) { return b.score - a.score; });
+  return found.slice(0, limit || 8);
+}
+function guideRanges(text        , query        , umlauts          )               {
+  var tokens = guideTokens(query), longer = tokens.filter(function (w) { return w.length > 1; });
+  if (longer.length) tokens = longer;
+  var all               = [];
+  tokens.forEach(function (w) {
+    var forms = guideForms(w, !!umlauts), f = guideFind(text, forms, 0);
+    while (f) { all.push(f); f = guideFind(text, forms, f.at + f.len); }
+  });
+  all.sort(function (a, b) { return a.at - b.at; });
+  var joined               = [];
+  all.forEach(function (f) {
+    var last = joined[joined.length - 1];
+    if (last && f.at <= last.at + last.len) last.len = Math.max(last.len, f.at + f.len - last.at);
+    else joined.push({ at: f.at, len: f.len });
+  });
+  return joined;
+}
+
+function guideSnippet(hit){
+  var text=hit.entry.t,first=-1;
+  hit.forms.forEach(function(group){var f=guideFind(hit.folded,group,0);if(f&&(first<0||f.at<first))first=f.at;});
+  var from=first>40?first-40:0;
+  if(from>0){var gap=text.indexOf(" ",from);if(gap>=0&&gap<first)from=gap+1;}
+  var end=Math.min(text.length,from+150),marked=[];
+  for(var i=from;i<end;i++)marked.push(false);
+  hit.forms.forEach(function(group){var f=guideFind(hit.folded,group,from);while(f&&f.at<end){for(var j=f.at;j<f.at+f.len&&j<end;j++)marked[j-from]=true;f=guideFind(hit.folded,group,f.at+f.len);}});
+  var parts=[],run="",state=false;
+  if(from>0)parts.push({text:"... ",mark:false});
+  for(var m=0;m<marked.length;m++){if(marked[m]!==state&&run){parts.push({text:run,mark:state});run="";}state=marked[m];run+=text.charAt(from+m);}
+  if(run)parts.push({text:run,mark:state});
+  if(end<text.length)parts.push({text:" ...",mark:false});
+  return parts;
+}
+function guideUnmarkPage(){
+  Array.prototype.forEach.call(document.querySelectorAll("mark.guide-hit"),function(mark){var parent=mark.parentNode;parent.replaceChild(document.createTextNode(mark.textContent),mark);parent.normalize();});
+}
+function guideMarkPage(query,umlauts,anchor){
+  var main=document.querySelector("main");if(!main)return;
+  guideUnmarkPage();
+  var walker=document.createTreeWalker(main,NodeFilter.SHOW_TEXT,null),nodes=[],node,marks=[];
+  while((node=walker.nextNode()))if(node.nodeValue.trim()&&!node.parentNode.closest("script,style"))nodes.push(node);
+  nodes.forEach(function(node){
+    var text=node.nodeValue,ranges=guideRanges(guideFold(text),query,umlauts);if(!ranges.length)return;
+    var piece=document.createDocumentFragment(),pos=0;
+    ranges.forEach(function(r){
+      if(r.at>pos)piece.appendChild(document.createTextNode(text.slice(pos,r.at)));
+      var mark=document.createElement("mark");mark.className="guide-hit";mark.textContent=text.slice(r.at,r.at+r.len);piece.appendChild(mark);marks.push(mark);pos=r.at+r.len;
+    });
+    if(pos<text.length)piece.appendChild(document.createTextNode(text.slice(pos)));
+    node.parentNode.replaceChild(piece,node);
+  });
+  if(!marks.length)return;
+  var target=anchor?document.getElementById(anchor):null,first=marks[0];
+  if(target)for(var i=0;i<marks.length;i++){if(target.compareDocumentPosition(marks[i])&Node.DOCUMENT_POSITION_FOLLOWING){first=marks[i];break;}}
+  first.scrollIntoView({block:"center"});
+}
+(function(){
+  var form=document.getElementById("guide-search");if(!form||!window.fetch)return;
+  var input=form.querySelector("input"),box=document.getElementById("guide-results"),prepared=null,loading=null;
+  var umlauts=form.getAttribute("data-umlauts")==="true";
+  function remember(link){
+    try{sessionStorage.setItem("layerling.guideHit",JSON.stringify({q:input.value,p:link.pathname}));}catch(e){}
+    if(link.pathname===location.pathname)setTimeout(markRemembered,0);
+  }
+  function markRemembered(){
+    var hit=null;try{hit=JSON.parse(sessionStorage.getItem("layerling.guideHit")||"null");sessionStorage.removeItem("layerling.guideHit");}catch(e){}
+    if(!hit||hit.p!==location.pathname||!guideTokens(hit.q||"").length)return;
+    var anchor="";try{anchor=decodeURIComponent(location.hash.slice(1));}catch(e){}
+    guideMarkPage(hit.q,umlauts,anchor);
+  }
+  if(document.readyState==="complete")markRemembered();else window.addEventListener("load",markRemembered);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")guideUnmarkPage();});
+  document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("mark.guide-hit"))guideUnmarkPage();});
+  function load(){if(!loading){loading=fetch(form.getAttribute("data-index")).then(function(r){return r.json();}).then(function(list){prepared=guidePrepare(list);}).catch(function(){loading=null;});}return loading;}
+  function close(){box.hidden=true;input.setAttribute("aria-expanded","false");}
+  function render(){
+    if(!guideTokens(input.value).length){close();return;}
+    if(!prepared){load().then(function(){if(prepared)render();});return;}
+    var hits=guideSearch(prepared,input.value,8,umlauts);
+    box.textContent="";
+    if(!hits.length){var none=document.createElement("p");none.textContent=form.getAttribute("data-nothing");box.appendChild(none);}
+    hits.forEach(function(hit){
+      var link=document.createElement("a"),title=document.createElement("b"),line=document.createElement("span");
+      link.href=hit.entry.u;link.addEventListener("click",function(){remember(link);});
+      title.textContent=hit.entry.h?hit.entry.c+" > "+hit.entry.h:hit.entry.c;
+      guideSnippet(hit).forEach(function(part){if(part.mark){var mark=document.createElement("mark");mark.textContent=part.text;line.appendChild(mark);}else line.appendChild(document.createTextNode(part.text));});
+      link.appendChild(title);link.appendChild(line);box.appendChild(link);
+    });
+    box.hidden=false;input.setAttribute("aria-expanded","true");
+  }
+  input.addEventListener("input",render);
+  input.addEventListener("focus",function(){load();if(input.value)render();});
+  input.addEventListener("keydown",function(e){
+    if(e.key==="ArrowDown"){var first=box.querySelector("a");if(first){e.preventDefault();first.focus();}}
+    else if(e.key==="Escape"){input.value="";close();}
+  });
+  form.addEventListener("submit",function(e){e.preventDefault();var first=box.querySelector("a");if(first){remember(first);window.location.href=first.href;}});
+  box.addEventListener("keydown",function(e){
+    var current=document.activeElement;
+    if(e.key==="ArrowDown"&&current.nextElementSibling){e.preventDefault();current.nextElementSibling.focus();}
+    else if(e.key==="ArrowUp"){e.preventDefault();if(current.previousElementSibling)current.previousElementSibling.focus();else input.focus();}
+    else if(e.key==="Escape"){input.focus();close();}
+  });
+  box.addEventListener("click",close);
+  document.addEventListener("click",function(e){if(!form.contains(e.target))close();});
+})();
+</script>
+  </body>
+</html>
