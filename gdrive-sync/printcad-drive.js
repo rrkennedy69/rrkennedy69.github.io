@@ -1,6 +1,6 @@
 /* PrintCAD <-> Google Drive glue. Listens to the app's "printcad:design-saved" event
  * (fired after every local save of a design, i.e. after every edit) and mirrors the
- * .lyl bytes to the Drive appDataFolder via PrintCADSync. Also draws the sign-in /
+ * .lyl bytes to Google Drive via PrintCADSync. Also draws the sign-in /
  * backup / restore widget. The app exposes window.PrintCADApp (listDesigns,
  * designBytes, restoreDesigns) from the start page component. */
 (function () {
@@ -20,7 +20,12 @@
       sc.onload = function () { ok(); }; sc.onerror = function () { engineP = null; no(new Error("Drive merge module missing")); };
       document.head.appendChild(sc);
     }).then(function () {
-      return window.PrintCADDriveMerge.createEngine(S, {
+      return makeEngine(S);
+    });
+    return engineP;
+  }
+  function makeEngine(drive) {
+      return window.PrintCADDriveMerge.createEngine(drive, {
         listDesigns: function () { var a = app(); return a ? a.listDesigns() : []; },
         designBytes: function (id) { var a = app(); return a ? a.designBytes(id) : Promise.resolve(null); },
         inspectDesign: function (b) { var a = app(); return a && a.inspectDesign ? a.inspectDesign(b) : Promise.resolve(null); },
@@ -28,15 +33,13 @@
           restoring = true; return Promise.resolve(a.upsertDesign(o)).finally(function () { setTimeout(function () { restoring = false; }, 3000); }); },
         deleteDesigns: function (ids) { var a = app(); return a && a.deleteDesigns ? a.deleteDesigns(ids) : Promise.resolve(); }
       }, { log: function (m) { try { console.info("PrintCaddy Drive:", m); } catch (e) {} } });
-    });
-    return engineP;
   }
   function thumbBytes(id) {
     var a = app(); if (!a || !a.designThumbnail) return Promise.resolve(null);
     return a.designThumbnail(id).then(dataUrlBytes).catch(function () { return null; });
   }
   /* A moment after an edit the design is written to this device. The timer sends what was written to Drive. */
-  var waiting = {}, syncing = null;
+  var waiting = {}, syncing = null, switching = false;
   var SAVE_KEY = "printcad.saveSettings";
   function loadSaveSettings() {
     var s = { intervalMs: 60000, saveEveryEdit: true, onlyWhenChanged: true, syncDrive: true, saveOnHome: true, saveOnLeave: true };
@@ -151,6 +154,7 @@
       });
   }
   function flushAll() {
+    if (switching) return Promise.resolve(); // what waits goes to the new Drive
     if (syncing) return syncing.then(function () { return Object.keys(waiting).length ? flushAll() : null; });
     if (!Object.keys(waiting).length || !S.isSignedIn()) return Promise.resolve();
     var run = Promise.all(Object.keys(waiting).map(function (id) { return flushOne(id).catch(function () {}); }));
@@ -283,9 +287,9 @@
     } catch (e) {}
   }
   function autoSync() {
-    if (synced || !S.isSignedIn() || !app()) return; synced = true;
+    if (synced || switching || !S.isSignedIn() || !app()) return; synced = true;
     engine().then(function (E) { return E.syncIndex({ onlyExisting: true }); })
-      .then(function (r) { return adoptRemote(r && r.remoteOnly).then(function () { return r; }); })
+      .then(function (r) { noticeMoved(r); return adoptRemote(r && r.remoteOnly).then(function () { return r; }); })
       .then(function () { return flushAll(); }).catch(function (e) { synced = false; console.warn("PrintCaddy Drive sync:", e); });
   }
   function setStatus(st) {
@@ -302,7 +306,7 @@
   function homeSync(why) {
     var flushed = saveSettings.saveOnHome ? commitNow("home") : Promise.resolve(false);
     var now = Date.now();
-    if (homeBusy || now - lastHome < 10000) return flushed.then(function () { return false; });
+    if (homeBusy || switching || now - lastHome < 10000) return flushed.then(function () { return false; });
     if (!S.isSignedIn() || !app() || (typeof navigator !== "undefined" && navigator.onLine === false)) return Promise.resolve(false);
     lastHome = now; homeBusy = true;
     var dot = document.querySelector(".pcd-home-sync");
@@ -379,6 +383,8 @@
       P.inB.style.display = on ? "none" : "";
       P.inB.textContent = rc ? "Reconnect Drive" : "Sign in with Google";
       P.outB.style.display = P.allB.style.display = P.resB.style.display = P.cleanB.style.display = on ? "" : "none";
+      P.chB.style.display = on || rc ? "" : "none";
+      P.where.textContent = !on ? "" : (S.account() ? S.account() + " · " : "") + (S.place() === "folder" ? "My Drive › PrintCaddy" : "Hidden storage. Change Google Drive puts your designs in a folder you can see.");
       P.allB.disabled = P.resB.disabled = P.cleanB.disabled = !app();
     });
     var DRIVE_ICON = '<svg class="pc-drive-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" d="M17.6 18.6H9.2a6.2 6.2 0 0 1-1.2-12.2A6.4 6.4 0 0 1 16.2 8a4.6 4.6 0 0 1 1.4 10.6z"/><g class="pc-drive-arrows" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 12.3a3.15 3.15 0 0 1 5.3-1.5"/><path d="M13.15 9.35l1.15 1.55-1.85.15"/><path d="M15.3 13.5a3.15 3.15 0 0 1-5.3 1.5"/><path d="M10.85 16.4l-1.15-1.55 1.85-.15"/></g></svg>';
@@ -405,7 +411,7 @@
   }
   function dialog(all) {
     var files = all.filter(function (x) { return /\.lyl$/.test(x.name); }), pngs = {};
-    all.forEach(function (x) { if (/\.png$/.test(x.name)) pngs[x.name] = x; });
+    all.forEach(function (x) { if (/\.png$/.test(x.name)) pngs[(x.appProperties && x.appProperties.designId) || x.name] = x; });
     var d = document.createElement("div"); d.className = "pcs-dlg";
     var box = document.createElement("div"); box.className = "pcs-box";
     box.innerHTML = "<h3 style='margin:0 0 8px'>Your designs on Google Drive</h3>";
@@ -414,7 +420,7 @@
     files.forEach(function (f) {
       var li = document.createElement("li"), lab = document.createElement("label"), cb = document.createElement("input");
       cb.type = "checkbox"; cb.checked = true; cb.value = f.id; lab.appendChild(cb);
-      var png = pngs[f.name.replace(/\.lyl$/, ".png")];
+      var png = pngs[window.PrintCADDriveMerge.designId(f)] || pngs[f.name.replace(/\.lyl$/, ".png")];
       if (png) {
         var img = document.createElement("img"); img.alt = ""; img.className = "pcd-thumb";
         S.load(png.id, "blob").then(function (b) { img.src = URL.createObjectURL(b); }).catch(function () {});
@@ -439,6 +445,109 @@
     d.appendChild(box); d.onclick = function (e) { if (e.target === d) d.remove(); };
     document.body.appendChild(d);
   }
+  /* ---------- Change Google Drive ----------
+   * Copies every design straight from the Drive in use to the PrintCaddy folder of the one picked, checks each, and only
+   * then changes over. Until that moment nothing has changed; the copies in the old Drive stay either way. */
+  function plural(n) { return n + (n === 1 ? " design" : " designs"); }
+  function changeDrive(hint) {
+    if (document.querySelector(".pcd-change")) return;
+    var d = document.createElement("div"); d.className = "pcs-dlg pcd-change";
+    var box = document.createElement("div"); box.className = "pcs-box"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Change Google Drive");
+    d.appendChild(box); document.body.appendChild(d);
+    var busy = false, stop = false, off = null, from = "";
+    function shut() { if (busy) return; if (off) off(); document.removeEventListener("keydown", key, true); d.remove(); }
+    function key(e) { if (e.key === "Escape") { e.stopPropagation(); shut(); } }
+    document.addEventListener("keydown", key, true);
+    d.addEventListener("click", function (e) { if (e.target === d) shut(); });
+    function show(title, lines, buttons, bar) {
+      box.textContent = "";
+      var h = document.createElement("h3"); h.textContent = title; box.appendChild(h);
+      lines.forEach(function (t) { var p = document.createElement("p"); p.textContent = t; box.appendChild(p); });
+      if (bar) box.appendChild(bar);
+      var row = document.createElement("div"); row.className = "pcd-change-row"; buttons.forEach(function (b) { row.appendChild(b); }); box.appendChild(row);
+      if (buttons[0]) buttons[0].focus({ preventScroll: true });
+    }
+    function first(problem) {
+      if (!S.isSignedIn()) {
+        show("Change Google Drive", [problem || "First sign in to the Google Drive you use now, so its designs can be copied."], [
+          btn(S.wantsDrive() ? "Reconnect Drive" : "Sign in with Google", function () { (S.wantsDrive() ? S.reconnect() : S.signIn()).catch(function (e) { first("That did not work: " + (e && e.message || e)); }); }, "pcd-main"),
+          btn("Cancel", shut)]);
+        return;
+      }
+      show("Change Google Drive", (problem ? [problem] : []).concat([
+        S.place() === "hidden" ? "Pick the Google account to use from now on. To stay with this account and only get the folder, pick the same one again." : "Pick the Google account to use from now on.",
+        "PrintCaddy makes a folder named PrintCaddy in its Google Drive, with one folder for each design, and copies all your designs there. It can only see files it made itself.",
+        "Your designs in the Drive you use now" + (from ? " (" + from + ")" : "") + " stay there as they are."
+      ]), [btn("Choose Google account", pick, "pcd-main"), btn("Cancel", shut)]);
+    }
+    function pick() {
+      if (!window.PrintCADDriveMerge) return;
+      show("Change Google Drive", ["Waiting for Google…"], [btn("Cancel", shut)]);
+      S.connectOther({ hint: hint }).then(function (other) {
+        if (!d.isConnected) return;
+        if (S.place() === "folder" && other.email && other.email === from) { first("PrintCaddy already uses the Drive of " + from + "."); return; }
+        return copy(other);
+      }).catch(function (e) {
+        busy = switching = false;
+        if (!d.isConnected) return;
+        var m = e && e.message || String(e);
+        first(m === "stopped" ? "Stopped. PrintCaddy still uses the Drive you had." :
+          /popup_closed|cancel/i.test(m) ? "No account was chosen." : "PrintCaddy still uses the Drive you had. " + m);
+      });
+    }
+    function copy(other) {
+      busy = true; stop = false;
+      var bar = document.createElement("progress"), what = document.createElement("p"); bar.max = 1; bar.value = 0; what.setAttribute("role", "status");
+      var holder = document.createElement("div"); holder.appendChild(bar); holder.appendChild(what);
+      show("Copying your designs", ["To the PrintCaddy folder" + (other.email ? " of " + other.email : "") + ". Keep this page open."], [btn("Stop", function () { stop = true; what.textContent = "Stopping…"; })], holder);
+      var target = makeEngine(other), result;
+      return commitNow("now").then(flushAll).then(function () {
+        switching = true;
+        return engine();
+      }).then(function (E) {
+        return target.copyFrom(E, function (n, all, name) {
+          if (stop) throw new Error("stopped");
+          bar.max = all || 1; bar.value = n; what.textContent = name ? (n + 1) + " of " + all + ": " + name : "Checking…";
+        }).then(function (r) {
+          if (stop) throw new Error("stopped");
+          result = r;
+          return target.clearSign().catch(function () {}).then(function () { return E.leaveSign(other.email).catch(function () {}); });
+        });
+      }).then(function () {
+        // Cards whose design has not been fetched here yet now point at the copy.
+        var book = readBook();
+        Object.keys(book).forEach(function (id) { if (result.map[id]) book[id] = Object.assign({}, book[id], result.map[id]); });
+        writeBook(book);
+        engineP = null; synced = false; switching = false;
+        S.adopt(other);
+        what.textContent = "Adding what was only on this device…";
+        return backupAll().then(function () { return ""; }, function () { return "Some designs that are only on this device could not be copied yet. Use “Back up all” to try again."; });
+      }).then(function (left) {
+        busy = false; from = other.email;
+        show("Google Drive changed", ["PrintCaddy now saves to the PrintCaddy folder" + (other.email ? " of " + other.email : "") + ". " +
+          plural(result.total) + (result.total === 1 ? " was" : " were") + " checked there."].concat(left ? [left] : [], ["On your other devices, open PrintCaddy and it will offer to change over too."]), [btn("Done", shut, "pcd-main")]);
+        render();
+      });
+    }
+    off = S.onStatus(function () { if (!busy && box.querySelector(".pcd-main") && box.dataset.on !== String(S.isSignedIn())) { box.dataset.on = String(S.isSignedIn()); first(); } });
+    box.dataset.on = String(S.isSignedIn());
+    first();
+    engine().catch(function () {});
+    if (S.isSignedIn()) S.about().then(function (m) { from = m; if (!busy && box.textContent.indexOf("Pick the Google account") >= 0) first(); }, function () {});
+  }
+  /* Another device has changed over; this one still saves to the Drive that was left. */
+  var toldMoved = false;
+  function noticeMoved(r) {
+    if (!r || !r.moved || toldMoved || document.querySelector(".pcd-change")) return;
+    toldMoved = true;
+    var n = document.createElement("div"); n.className = "pcd-moved"; n.setAttribute("role", "status");
+    var t = document.createElement("span");
+    t.textContent = "Your designs moved to the PrintCaddy folder" + (r.moved.to ? " in the Google Drive of " + r.moved.to : "") + ". This device still uses the old place.";
+    n.appendChild(t);
+    n.appendChild(btn("Change this device too", function () { n.remove(); changeDrive(r.moved.to); }, "pcd-main"));
+    n.appendChild(btn("Not now", function () { n.remove(); }));
+    document.body.appendChild(n);
+  }
   function makePanel(corner) {
     var P = { corner: corner }, w = P.w = document.createElement("div");
     w.setAttribute("role", "region"); w.setAttribute("aria-label", "Google Drive backup");
@@ -457,7 +566,17 @@
         function (e) { P.txt.textContent = "Clean-up failed: " + (e && e.message || e); })
         .finally(function () { P.cleanB.disabled = false; setTimeout(function () { P.busy = false; }, 6000); });
     }, "pcd-clean");
-    P.outB = btn("Sign out", function () { S.signOut(); }, "pcd-signout");
+    P.chB = btn("Change Google Drive…", function () { changeDrive(); }, "pcd-changer");
+    P.outB = btn("Sign out", function () {
+      var only = Object.keys(readBook()).length;
+      if (only && !P.sure) {
+        P.sure = true; P.busy = true; P.outB.textContent = "Sign out anyway";
+        P.txt.textContent = plural(only) + (only === 1 ? " is" : " are") + " only in this Google Drive and will not open while signed out. To use another account, choose Change Google Drive instead.";
+        setTimeout(function () { P.sure = P.busy = false; P.outB.textContent = "Sign out"; render(); }, 12000);
+        return;
+      }
+      P.sure = P.busy = false; P.outB.textContent = "Sign out"; S.signOut();
+    }, "pcd-signout");
     if (!corner) {
       var h = document.createElement("div"); h.className = "pcd-settings-head";
       h.innerHTML = "<strong>Google account &amp; Drive backup</strong><span>While signed in, a saved design is copied to your Google Drive.</span>";
@@ -466,7 +585,8 @@
     var row = document.createElement("div"); row.className = "pcd-row";
     [dot, P.txt].forEach(function (n) { row.appendChild(n); }); w.appendChild(row);
     var bar = document.createElement("div"); bar.className = "pcd-row";
-    [P.inB, P.allB, P.resB, P.cleanB, P.outB].forEach(function (n) { bar.appendChild(n); }); w.appendChild(bar);
+    P.where = document.createElement("div"); P.where.className = "pcd-where"; w.appendChild(P.where);
+    [P.inB, P.allB, P.resB, P.cleanB, P.chB, P.outB].forEach(function (n) { bar.appendChild(n); }); w.appendChild(bar);
     if (!cfg.googleClientId) { P.inB.disabled = true; }
     panels.push(P); return P;
   }
@@ -598,5 +718,5 @@
   }
   watchProjectList();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
-  window.PrintCADDrive = { backupAll: backupAll, restore: restore, cleanup: cleanup, engine: engine, homeSync: homeSync, syncEveryMs: saveSettings.intervalMs, runSyncTick: syncTick, saveNow: function () { return commitNow("now"); }, getSaveSettings: function () { return window.PrintCADSaveSettings.get(); }, setSaveSettings: writeSaveSettings, dirtyCount: function () { return deviceDirty ? 1 : Object.keys(waiting).length; } };
+  window.PrintCADDrive = { changeDrive: changeDrive, backupAll: backupAll, restore: restore, cleanup: cleanup, engine: engine, homeSync: homeSync, syncEveryMs: saveSettings.intervalMs, runSyncTick: syncTick, saveNow: function () { return commitNow("now"); }, getSaveSettings: function () { return window.PrintCADSaveSettings.get(); }, setSaveSettings: writeSaveSettings, dirtyCount: function () { return deviceDirty ? 1 : Object.keys(waiting).length; } };
 })();

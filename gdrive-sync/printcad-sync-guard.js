@@ -433,7 +433,8 @@
         var kind = f.appProperties && f.appProperties.kind;
         return kind === 'thumb' || /\.png$/.test(f.name || '');
       }).filter(function (f) {
-        return designIdOf(f) === id || f.name === thumbName;
+        var own = f.appProperties && f.appProperties.designId;
+        return own ? own === id : f.name === thumbName;
       })[0] || null;
       var count = props.objectCount != null && props.objectCount !== '' ? Number(props.objectCount) : null;
       return {

@@ -3,11 +3,17 @@
  * Drive design files carry both in appProperties: { kind:'design'|'thumb', designId, lastModified, createdAt, name }.
  * Legacy files have no appProperties: their id comes from the "<name>__<id>.lyl" file name, or, failing that, the name.
  * Rules: one Drive file per design; the newest lastModified wins; older copies are MOVED into the appData folder
- * "old-duplicates" (never deleted); a restore reuses the design's id, so it never makes a second local copy. */
+ * "old-duplicates" (never deleted); a restore reuses the design's id, so it never makes a second local copy.
+ * In a visible Drive the files lie in My Drive / PrintCaddy / <design name> /, one folder per design. Files are always
+ * found by their appProperties, so a person may move or rename them. */
 (function (root) {
   'use strict';
   var BACKUP = 'old-duplicates';
   function safe(n) { return String(n || 'Untitled').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 80).trim() || 'Untitled'; }
+  /* A property holds 124 bytes with its key, and an accented letter or an emoji takes several. */
+  function clip(n) { var out = Array.from(String(n || '')); while (unescape(encodeURIComponent(out.join(''))).length > 90) out.pop(); return out.join(''); }
+  /* The name of a design's folder and files in the visible Drive. */
+  function folderName(n) { return clip(safe(n)).trim() || 'Untitled'; }
   function fileName(id, name) { return safe(name) + '__' + id + '.lyl'; }
   function parseName(f) { var m = /^(.*)__([^_].*)\.(lyl|png)$/.exec(f); return m ? { name: m[1], id: m[2] } : { name: String(f).replace(/\.(lyl|png)$/, ''), id: null }; }
   function props(f) { return f.appProperties || {}; }
@@ -56,18 +62,61 @@
       var pend = Object.keys(locks).map(function (k) { return locks[k]; });
       var p = Promise.all(pend.concat([all])).catch(function () {}).then(fn); all = p.catch(function () {}); return p;
     }
-    var folderP = null;
-    function backupFolder() { return folderP || (folderP = drive.ensureFolder(BACKUP).catch(function (e) { folderP = null; throw e; })); }
+    var folderP = null, FOLDER = 'application/vnd.google-apps.folder', making = {};
+    function visible() { return !!(drive.place && drive.place() === 'folder'); }
+    function backupFolder() {
+      if (visible()) return listLive().then(function (L) { return homeFolder(L).then(function (home) { return folder(L, 'old', '', 'Older copies', home); }); });
+      return folderP || (folderP = drive.ensureFolder(BACKUP).catch(function (e) { folderP = null; throw e; }));
+    }
+    /* One of our folders in the visible Drive: the one in the list, or a new one. Remembered for a moment, so two saves
+     * at once do not both make it; not for longer, as a person may put it in the bin. */
+    function folder(L, kind, id, name, parent) {
+      var there = (L.folders || []).filter(function (f) { return props(f).kind === kind && (props(f).designId || '') === id; }).sort(function (a, b) { return a.id < b.id ? -1 : 1; })[0];
+      if (there) {
+        // The design has a new name; a folder a person has named keeps that name.
+        if (kind === 'design-folder' && there.name === props(there).name && there.name !== name) {
+          there.name = name;
+          return drive.updateMeta(there.id, { name: name, appProperties: Object.assign({}, props(there), { name: name }) }).then(function () { return there.id; });
+        }
+        return Promise.resolve(there.id);
+      }
+      var key = kind + ':' + id;
+      if (making[key]) return making[key];
+      var p = { kind: kind, name: name }; if (id) p.designId = id;
+      var made = making[key] = drive.createFolder(name, p, parent);
+      function forget() { if (making[key] === made) delete making[key]; }
+      made.then(function () { var t = setTimeout(forget, 20000); if (t && t.unref) t.unref(); }, forget);
+      return made;
+    }
+    function homeFolder(L) { return folder(L, 'home', '', 'PrintCaddy'); }
+    function designFolder(L, id, name) { return homeFolder(L).then(function (home) { return folder(L, 'design-folder', id, folderName(name), home); }); }
+    /* Writes a design's file and its picture: over target, or as new files where they belong. */
+    function writeDesign(L, target, d, p, thumb, thumbProps, thumbOf) {
+      var plain = visible(), base = plain ? folderName(d.name) : fileName(d.id, d.name).replace(/\.lyl$/, '');
+      return (plain ? designFolder(L, d.id, d.name) : Promise.resolve(null)).then(function (home) {
+        return drive.putFile(target ? target.id : null, base + '.lyl', d.bytes, p, target ? undefined : home || undefined).then(function (f) {
+          if (!thumb) return { file: f, thumb: null };
+          var old = target || thumbOf ? thumbsOf(target || thumbOf, L.files)[0] : null;
+          return drive.putFile(old ? old.id : null, base + '.png', thumb, thumbProps, old ? undefined : home || undefined).then(function (t) { return { file: f, thumb: t }; });
+        });
+      });
+    }
     function live(files, folder) {
       return files.filter(function (f) { return f.mimeType !== 'application/vnd.google-apps.folder' && props(f).kind !== 'old-duplicate' && (f.parents || []).indexOf(folder) < 0 && f.name !== BACKUP; });
     }
-    function listLive() { return backupFolder().then(function (folder) { return drive.listMeta().then(function (fs) { return { folder: folder, files: live(fs, folder) }; }); }); }
+    function listLive() {
+      if (visible()) return drive.listMeta().then(function (fs) {
+        return { folder: null, folders: fs.filter(function (f) { return f.mimeType === FOLDER; }), files: fs.filter(function (f) { return f.mimeType !== FOLDER && props(f).kind !== 'old-duplicate'; }) };
+      });
+      return backupFolder().then(function (folder) { return drive.listMeta().then(function (fs) { return { folder: folder, files: live(fs, folder) }; }); });
+    }
     function thumbsOf(file, files) {
       var id = designId(file), png = file.name.replace(/\.lyl$/, '.png');
-      return files.filter(function (f) { return isPng(f) && (f.name === png || (id && props(f).designId === id)); });
+      return files.filter(function (f) { return isPng(f) && (id && props(f).designId ? props(f).designId === id : f.name === png); });
     }
     /* Keep the data: move into old-duplicates and tag it. Nothing is ever deleted from Drive here. */
     function retire(f, folder) {
+      if (!folder) return backupFolder().then(function (id) { return retire(f, id); });
       var p = Object.assign({}, props(f), { kind: 'old-duplicate', retiredAt: String(Date.now()) });
       return drive.updateMeta(f.id, { appProperties: p }, folder, (f.parents || []).filter(function (x) { return x !== folder; }));
     }
@@ -95,15 +144,13 @@
               return { status: 'remote-newer', file: target };
             }
             if (target && lastMod(target) >= d.lastModified && !d.force) { log('skip ' + d.id + ': Drive copy is as new or newer'); return { status: 'remote-newer', file: target }; }
-            var p = { kind: 'design', designId: d.id, lastModified: String(d.lastModified), name: String(d.name || '').slice(0, 90) };
+            var p = { kind: 'design', designId: d.id, lastModified: String(d.lastModified), name: clip(d.name) };
             if (d.createdAt) p.createdAt = String(d.createdAt);
             if (d.objectCount != null && isFinite(Number(d.objectCount))) p.objectCount = String(d.objectCount);
             if (guard && guard.hashBytes && d.bytes) { try { p.contentHash = guard.hashBytes(d.bytes); } catch (e) {} }
-            return drive.putFile(target ? target.id : null, fileName(d.id, d.name), d.bytes, p).then(function (f) {
-              var thumbs = target ? thumbsOf(target, L.files) : [];
-              var t = d.thumb ? drive.putFile(thumbs[0] ? thumbs[0].id : null, fileName(d.id, d.name).replace(/\.lyl$/, '.png'), d.thumb,
-                { kind: 'thumb', designId: d.id, lastModified: String(d.lastModified) }) : Promise.resolve();
-              return t.then(function () { return afterWrite(d.id, f); }).then(function () {
+            return writeDesign(L, target, d, p, d.thumb, { kind: 'thumb', designId: d.id, lastModified: String(d.lastModified) }).then(function (w) {
+              var f = w.file;
+              return afterWrite(d.id, f).then(function () {
                 try { if (guard && guard.noteUploaded) guard.noteUploaded({ id: d.id, remoteTime: Number(p.lastModified) || d.lastModified, localTime: d.lastModified, hash: p.contentHash || '' }); } catch (e) {}
                 return { status: target ? 'updated' : 'created', file: f };
               });
@@ -149,12 +196,62 @@
               if (local) res.updated++; else res.added++;
               if (!id || props(f).designId !== r.id) { // backfill the id on a legacy Drive file
                 var p = Object.assign({}, props(f), { kind: 'design', designId: r.id, lastModified: String(lastMod(f)), name: baseName(f) });
-                return drive.updateMeta(f.id, { name: fileName(r.id, baseName(f)), appProperties: p });
+                return drive.updateMeta(f.id, visible() ? { appProperties: p } : { name: fileName(r.id, baseName(f)), appProperties: p });
               }
             });
           });
         });
       }, Promise.resolve()).then(function () { return res; });
+    }
+    /* Copies every design of another Drive into this one, file by file, and checks each. Nothing is changed over there.
+     * A design that is here already is left alone unless the other Drive has a newer one, so it can be run again. */
+    function copyFrom(source, onProgress) {
+      return exclusive(function () {
+        var map = {}, copied = 0, kept = 0;
+        return Promise.all([source.listLive(), listLive()]).then(function (both) {
+          var from = both[0], L = both[1];
+          // By id only: two designs that merely look alike both go along.
+          var newest = {};
+          from.files.filter(isLyl).forEach(function (f) { var id = designId(f) || ('drive-' + f.id); if (!newest[id] || newer(f, newest[id]) > 0) newest[id] = f; });
+          var designs = Object.keys(newest).map(function (id) { return newest[id]; });
+          var say = function (n, name) { if (onProgress) onProgress(n, designs.length, name); };
+          return designs.reduce(function (p, f, i) {
+            return p.then(function () {
+              var id = designId(f) || ('drive-' + f.id), name = props(f).name || parseName(f.name).name, when = lastMod(f);
+              say(i, name);
+              var here = newestFirst(L.files.filter(function (x) { return isLyl(x) && designId(x) === id; }))[0] || null;
+              if (here && (lastMod(here) > when || (lastMod(here) === when && (!f.size || here.size === f.size)))) {
+                kept++;
+                var t = thumbsOf(here, L.files)[0];
+                map[id] = { fileId: here.id, thumbId: t ? t.id : '', updatedAt: lastMod(here) };
+                return;
+              }
+              var pic = thumbsOf(f, from.files)[0];
+              return Promise.all([source.load(f.id, 'arraybuffer'), pic ? source.load(pic.id, 'arraybuffer').catch(function () { return null; }) : null]).then(function (got) {
+                var bytes = new Uint8Array(got[0]);
+                if (!bytes.length || (f.size && bytes.length !== f.size)) throw new Error('"' + name + '" did not download completely.');
+                var p2 = Object.assign({}, props(f), { kind: 'design', designId: id, lastModified: String(when), name: clip(name) });
+                // An older one that is here is not written over: it goes to the older copies once the new one is safe.
+                return writeDesign(L, null, { id: id, name: name, bytes: bytes }, p2, got[1] && new Uint8Array(got[1]), { kind: 'thumb', designId: id, lastModified: String(when) }, here).then(function (w) {
+                  var sum = w.file.md5Checksum || w.file.md5;
+                  if ((f.md5 && sum && f.md5 !== sum) || (w.file.size != null && Number(w.file.size) !== bytes.length)) throw new Error('"' + name + '" did not arrive unchanged.');
+                  copied++;
+                  map[id] = { fileId: w.file.id, thumbId: w.thumb ? w.thumb.id : '', updatedAt: when };
+                  return here ? retire(here, null) : null;
+                });
+              });
+            });
+          }, Promise.resolve()).then(function () { say(designs.length, ''); return listLive(); }).then(function (after) {
+            // Looked at once more as a whole: every design has to be in the new place, as new as over there.
+            var lost = designs.filter(function (f) {
+              var id = designId(f) || ('drive-' + f.id);
+              return !after.files.some(function (x) { return isLyl(x) && designId(x) === id && lastMod(x) >= lastMod(f); });
+            });
+            if (lost.length) throw new Error('Missing after copying: ' + lost.map(baseName).join(', '));
+            return { total: designs.length, copied: copied, kept: kept, map: map };
+          });
+        });
+      });
     }
     function sync(ro) {
       return exclusive(function () { return cleanupDrive(); }).then(function (c) {
@@ -166,7 +263,9 @@
     function syncIndex(ro) {
       ro = ro || {};
       return listLive().then(function (L) {
-        var locals = app.listDesigns(), res = { compared: 0, remoteNewer: 0, localNewer: 0, same: 0, skipped: 0, downloaded: 0, remoteOnly: [] };
+        var locals = app.listDesigns(), res = { compared: 0, remoteNewer: 0, localNewer: 0, same: 0, skipped: 0, downloaded: 0, remoteOnly: [], moved: null };
+        var sign = L.files.filter(function (f) { return props(f).kind === 'moved'; })[0];
+        if (sign) res.moved = { to: props(sign).to || '' };
         L.files.filter(isLyl).forEach(function (f) {
           var id = designId(f), cr = createdAt(f);
           var local = (id && locals.filter(function (d) { return d.id === id; })[0]) ||
@@ -222,6 +321,7 @@
     function cleanupLocal() {
       return exclusive(function () {
         var groups = groupLocal(app.listDesigns()).filter(function (g) { return g.length > 1; }), removed = [];
+        if (!groups.length) return { groups: 0, removed: [] };
         return backupFolder().then(function (folder) {
           return groups.reduce(function (p, g) {
             return p.then(function () {
@@ -240,7 +340,21 @@
     }
     function cleanupAll() { return exclusive(cleanupDrive).then(function (d) { return cleanupLocal().then(function (l) { return { drive: d, local: l }; }); }); }
 
-    return { saveDesign: saveDesign, restoreFiles: function (f, a, ro) { return exclusive(function () { return restoreFiles(f, a, ro); }); }, sync: sync, syncIndex: syncIndex,
+    /* A note in the Drive that was left, for this person's other devices. */
+    function leaveSign(to) {
+      return listLive().then(function (L) {
+        var sign = L.files.filter(function (f) { return props(f).kind === 'moved'; })[0];
+        return drive.putFile(sign ? sign.id : null, 'Moved to another place.txt', 'PrintCaddy now keeps these designs in another place on Google Drive.', { kind: 'moved', to: String(to || '').slice(0, 110) });
+      });
+    }
+    /* Back in use: the note is out of date. */
+    function clearSign() {
+      return listLive().then(function (L) {
+        return Promise.all(L.files.filter(function (f) { return props(f).kind === 'moved'; }).map(function (f) { return drive.remove(f.id); }));
+      });
+    }
+
+    return { saveDesign: saveDesign, copyFrom: copyFrom, load: function (id, as) { return drive.load(id, as); }, leaveSign: leaveSign, clearSign: clearSign, restoreFiles: function (f, a, ro) { return exclusive(function () { return restoreFiles(f, a, ro); }); }, sync: sync, syncIndex: syncIndex,
       cleanupDrive: function () { return exclusive(cleanupDrive); }, cleanupLocal: cleanupLocal, cleanupAll: cleanupAll, listLive: listLive };
   }
   var M = { createEngine: createEngine, groupDuplicates: groupDuplicates, groupLocal: groupLocal, fileName: fileName, parseName: parseName, safe: safe, designId: designId, lastMod: lastMod, BACKUP: BACKUP };

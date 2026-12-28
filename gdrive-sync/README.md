@@ -2,6 +2,8 @@
 
 Dependency-free browser module: Google sign-in (Google Identity Services token flow) + backup to the hidden Drive **appDataFolder** (scope `https://www.googleapis.com/auth/drive.appdata`; the app only sees its own files).
 
+**Where designs are kept.** New sign-ins use a normal folder, `My Drive/PrintCaddy/<design>/<design>.lyl` + `.png` (scope `drive.file`, only files the app made). Accounts from before keep the hidden area until "Change Google Drive" copies them over. Files are found by their `appProperties` (`designId`), never by name. Signing out must not revoke the token: Google would cut the app off from its own files. Both scopes are non-sensitive; add `.../auth/drive.file` next to `drive.appdata` on the consent screen.
+
 Files: `gdrive-sync.js` (core, global `PrintCADSync`), `gdrive-sync-ui.js` + `gdrive-sync-ui.css` (optional floating widget with Restore dialog), `demo.html`, `test/gdrive-sync.test.js`.
 
 ## API
