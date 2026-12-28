@@ -329,7 +329,7 @@
     function syncIndex(ro) {
       ro = ro || {};
       return listLive().then(function (L) {
-        var locals = app.listDesigns(), res = { compared: 0, remoteNewer: 0, localNewer: 0, same: 0, skipped: 0, downloaded: 0, remoteOnly: [], moved: null };
+        var locals = app.listDesigns(), res = { compared: 0, remoteNewer: 0, localNewer: 0, same: 0, skipped: 0, downloaded: 0, remoteOnly: [], moved: null, times: {} };
         var sign = L.files.filter(function (f) { return props(f).kind === 'moved'; })[0];
         if (sign) res.moved = { to: props(sign).to || '' };
         res.untidy = visible() && (extraFolders(L).length > 0 || wrongNames(L, locals).length > 0);
@@ -350,10 +350,12 @@
               thumbId: thumb ? thumb.id : null
             });
             res.remoteNewer++;
+            res.times[id || ('drive-' + f.id)] = lastMod(f);
             return;
           }
           res.compared++;
           var remoteT = lastMod(f), localT = local.updatedAt || 0;
+          res.times[local.id] = Math.max(remoteT, res.times[local.id] || 0);
           if (remoteT > localT + 1) res.remoteNewer++;
           else if (localT > remoteT + 1) res.localNewer++;
           else res.same++;

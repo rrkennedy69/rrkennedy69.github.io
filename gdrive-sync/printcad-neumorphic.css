@@ -1592,3 +1592,21 @@ body:has(:is(.edge-modifier-panel, .shape-inspector, .split-panel)) .install-app
 
 /* "Add shape" says what it does: no second mark hanging under the button. */
 .toolbar-mode-content .shape-menu-trigger:not(#_):not(#_)::before { content: none !important; }
+
+/* A backup problem is red like the green Sync beside it, as tall as its neighbours, and says in a bubble what is wrong. */
+html:not(#_):not(#_) .backup-status-button.problem { background: linear-gradient(145deg, #dc4a3f, #c4342a 60%, #b02a21) !important; color: #fff !important; }
+html:not(#_):not(#_) .backup-status-button.problem :is(span, svg) { color: #fff !important; }
+.backup-status { align-self: stretch; align-items: stretch; }
+html:not(#_):not(#_) .backup-status > .backup-status-button { height: auto !important; min-height: 0 !important; margin: 0; align-self: stretch; }
+html .backup-status-popover:not(#_):not(#_) { box-sizing: border-box; border: 1px solid rgba(255, 255, 255, .55); border-radius: 18px; padding: 16px 18px; color: #2b2f36; background: #e9ebe9; box-shadow: 0 14px 40px rgba(40, 48, 56, .32); font-size: 14px; }
+html[data-theme="dark"] .backup-status-popover:not(#_):not(#_) { color: #e4e7ec; background: #282b32; border-color: rgba(255, 255, 255, .12); box-shadow: 0 14px 40px rgba(0, 0, 0, .55); }
+.backup-status-popover.problem > strong { font-size: 16px; color: #b3261e !important; }
+html[data-theme="dark"] .backup-status-popover.problem > strong { color: #ff8f86 !important; }
+html body .backup-status-popover .browser-backup-note:not(#_):not(#_):not(#_) { flex: 1 0 100%; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 10px !important; width: 100%; max-width: none; margin: 0 !important; padding: 0 !important; background: none; border: 0; box-shadow: none; color: inherit; font-size: 14px !important; font-weight: 500; line-height: 1.45 !important; }
+html body .backup-status-popover .browser-backup-note:not(#_):not(#_) > svg:first-child { display: none; }
+html body .backup-status-popover .browser-backup-note:not(#_):not(#_) > span { flex: 1 0 100% !important; color: inherit; overflow-wrap: anywhere; }
+html body .backup-status-popover .browser-backup-note:not(#_):not(#_) > .browser-backup-now { order: 0; margin-left: 0 !important; }
+.backup-status-popover:not(#_) { font-family: Inter, "SF Pro Text", "SF Pro", system-ui, sans-serif; }
+/* First in the row, whichever of its neighbours came before it. */
+.dashboard-topbar-actions > .backup-status { order: -1; }
+@media (min-width: 1151px) { html:not(#_):not(#_) .backup-status > .backup-status-button.problem { padding: 0 16px !important; } }

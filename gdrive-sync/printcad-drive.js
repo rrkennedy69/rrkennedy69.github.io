@@ -147,7 +147,7 @@
     d.createdAt = info.createdAt;
     if (info.shapes != null) d.objectCount = info.shapes;
     setStatus("saving");
-    return Promise.all([engine(), thumbBytes(id)]).then(function (r) { d.thumb = r[1]; return r[0].saveDesign(d); })
+    return Promise.all([engine(), thumbBytes(id)]).then(function (r) { d.thumb = r[1]; return r[0].saveDesign(d); }).then(function (res) { return saved(d, res); })
       .then(function (res) { setStatus("saved"); return res; }, function (e) {
         if (!waiting[id]) waiting[id] = d; // keep it dirty for the next try
         setStatus(navigator.onLine === false ? "offline" : "error"); throw e;
@@ -188,17 +188,18 @@
   function backupAll() {
     var a = app(); if (!a) return Promise.reject(new Error("Open the start page first"));
     var list = a.listDesigns();
-    var done = 0, saved = 0;
+    var done = 0, sent = 0;
     actBegin("backup-all", "Saving to Drive…", list.length ? 0 : 1);
     return engine().then(function (E) {
       return list.reduce(function (p, d) {
         return p.then(function () { return Promise.all([a.designBytes(d.id), thumbBytes(d.id)]).then(function (r) {
           if (!r[0]) return;
-          saved++;
-          return E.saveDesign({ id: d.id, name: d.name, createdAt: d.createdAt, lastModified: d.updatedAt || Date.now(), bytes: r[0], thumb: r[1], objectCount: d.shapes });
+          sent++;
+          var one = { id: d.id, name: d.name, createdAt: d.createdAt, lastModified: d.updatedAt || Date.now(), bytes: r[0], thumb: r[1], objectCount: d.shapes };
+          return E.saveDesign(one).then(function (res) { return saved(one, res); });
         }).then(function () { done++; actUpdate("backup-all", done / (list.length || 1), "Saving to Drive…"); }); });
       }, Promise.resolve());
-    }).then(function () { actEnd("backup-all", true); return saved; }, function (e) { actEnd("backup-all"); throw e; });
+    }).then(function () { actEnd("backup-all", true); return sent; }, function (e) { actEnd("backup-all"); throw e; });
   }
 
   /* Restore picked Drive designs: merged by design id, newest edit wins, never a second local copy. */
@@ -286,9 +287,25 @@
       proto.setItem = wrapped;
     } catch (e) {}
   }
+  /* Which version of each design Drive holds, for the backup notices of the start page (lib/driveCover.ts). */
+  function noteOnDrive(times, whole) {
+    try {
+      if (times) localStorage.setItem("printcad.onDrive", JSON.stringify(whole ? times : Object.assign(JSON.parse(localStorage.getItem("printcad.onDrive") || "{}") || {}, times)));
+      else localStorage.removeItem("printcad.onDrive");
+    } catch (e) {}
+    tellCover();
+  }
+  function tellCover() { window.dispatchEvent(new Event("printcaddy:drive-cover")); }
+  function saved(d, res) {
+    var t = {}, M = window.PrintCADDriveMerge;
+    if (res && res.status === "remote-newer") { if (!res.file || !M) return res; t[d.id] = M.lastMod(res.file); } else t[d.id] = d.lastModified;
+    noteOnDrive(t);
+    return res;
+  }
   /* Compares the list. Folders that came twice, or carry an old name, are put right on the way. */
   function lookAtDrive(E) {
     return E.syncIndex({ onlyExisting: true }).then(function (r) {
+      if (r && r.times) noteOnDrive(r.times, true);
       if (!r || !r.untidy) return r;
       return E.tidy().catch(function (e) { console.warn("PrintCaddy Drive tidy:", e); }).then(function () { return r; });
     });
@@ -714,7 +731,7 @@
     new MutationObserver(function () { placeHeaders(); fill(); placeSyncBtn(); }).observe(document.body, { childList: true, subtree: true });
     fill();
   }
-  S.onStatus(function (st) { render(st); if (st === "signed-in") { autoSync(); flushAll(); } });
+  S.onStatus(function (st) { render(st); if (st === "signed-out" && !S.wantsDrive()) noteOnDrive(null); else tellCover(); if (st === "signed-in") { autoSync(); flushAll(); } });
   window.addEventListener("printcad:app-ready", function () { render(S.isSignedIn() ? "signed-in" : "signed-out"); autoSync(); });
   window.addEventListener("printcad:view", function () { render(); });
 
