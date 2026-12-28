@@ -75,7 +75,7 @@
     { key: "export", label: "Export", short: "Export", group: "Manage", icon: "<path d='M12 14V4'/><path d='M8 8l4-4 4 4'/><path d='M5 19h14'/>" },
     { key: "exportPlates", label: "Plates", short: "Plates", group: "Manage", icon: "<rect x='4' y='5' width='7' height='6'/><rect x='13' y='5' width='7' height='6'/><rect x='4' y='13' width='7' height='6'/><rect x='13' y='13' width='7' height='6'/>" },
     { key: "attachments", label: "Attachments", short: "Files", group: "Manage", icon: "<path d='M8 12.5l6.2-6.2a3 3 0 0 1 4.2 4.2L11 18a4 4 0 0 1-5.6-5.6L13 5'/>" },
-    { key: "flatPattern", label: "Flat pattern", short: "Flat", group: "Manage", icon: "<path d='M4 8l8-4 8 4-8 4z'/><path d='M4 8v8l8 4 8-4V8'/>" },
+    { key: "flatPattern", label: "Unfold", short: "Unfold", group: "Manage", icon: "<path d='M4 8l8-4 8 4-8 4z'/><path d='M4 8v8l8 4 8-4V8'/>" },
     { key: "dimDrawing", label: "Drawing", short: "Draw", group: "Manage", icon: "<rect x='4' y='5' width='16' height='14' rx='1'/><path d='M8 15l3-4 2 2 3-4'/>" },
     { key: "slice", label: "Slice", short: "Slice", group: "Manage", icon: "<path d='M4 8h16M4 12h16M4 16h16'/>" },
     { key: "layers", label: "Layers", short: "Layers", group: "Manage", icon: "<path d='M12 4l8 4-8 4-8-4z'/><path d='M4 12l8 4 8-4'/><path d='M4 16l8 4 8-4'/>" },
