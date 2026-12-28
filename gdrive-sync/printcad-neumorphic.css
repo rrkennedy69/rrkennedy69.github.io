@@ -484,7 +484,7 @@ html[data-theme="dark"] .camera-controls {
   gap: 2px !important;
 }
 .workplane-stage .camera-controls.expanded:not([data-dock="bottom"]) > button,
-.workplane-stage .camera-controls.expanded:not([data-dock="bottom"]) > div > button {
+.workplane-stage .camera-controls.expanded:not([data-dock="bottom"]) > div > button, .workplane-stage .camera-controls.expanded:not([data-dock="bottom"]) > .camera-group > div > button {
   width: 100% !important;
   min-width: max-content !important;
   height: 28px !important;
@@ -498,7 +498,7 @@ html[data-theme="dark"] .camera-controls {
   color: var(--neu-text) !important;
 }
 .workplane-stage .camera-controls.expanded:not([data-dock="bottom"]) > button[aria-label]::after,
-.workplane-stage .camera-controls.expanded:not([data-dock="bottom"]) > div > button[aria-label]::after {
+.workplane-stage .camera-controls.expanded:not([data-dock="bottom"]) > div > button[aria-label]::after, .workplane-stage .camera-controls.expanded:not([data-dock="bottom"]) > .camera-group > div > button[aria-label]::after {
   content: attr(aria-label);
   color: var(--neu-text) !important;
   background: transparent !important;
@@ -515,7 +515,7 @@ html[data-theme="dark"] .camera-controls {
   align-items: stretch !important;
 }
 .workplane-stage .camera-controls.expanded[data-dock="bottom"] > button,
-.workplane-stage .camera-controls.expanded[data-dock="bottom"] > div > button {
+.workplane-stage .camera-controls.expanded[data-dock="bottom"] > div > button, .workplane-stage .camera-controls.expanded[data-dock="bottom"] > .camera-group > div > button {
   width: auto !important;
   min-width: 64px !important;
   max-width: 92px !important;
@@ -1243,14 +1243,14 @@ html.printcad-phone[data-pc-ribbon] .pc-ribbon-tabs:not(#_) .pc-ribbon-pin-more:
 html .secondary-toolbar .toolbar-title-row:not(#_):has(.theme-dropdown-menu) { z-index: 30 !important; overflow: visible !important; }
 
 /* Colours to choose from show their colour: the button face above would paint over them. */
-:is(.color-grid, .bambu-color-grid, .workspace-color-presets) > button:not(#_):not(#_) {
-  background: var(--shape-swatch) !important;
+:is(.color-grid, .bambu-color-grid, .workspace-color-presets) > button:not(#_):not(#_):not(#_):not(#_) {
+  background: var(--filament-blend, none) var(--shape-swatch) !important;
   border: 1px solid rgba(110, 118, 135, 0.45) !important;
   box-shadow: 0 1px 3px rgba(40, 48, 66, 0.18) !important;
 }
 .bambu-color-grid > button:not(#_):not(#_) { border-radius: 999px !important; }
-:is(.color-grid, .bambu-color-grid, .workspace-color-presets) > button.selected:not(#_):not(#_) { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #2f6fed !important; }
-html[data-theme="dark"] :is(.color-grid, .bambu-color-grid, .workspace-color-presets) > button.selected:not(#_):not(#_) { box-shadow: 0 0 0 2px #1b1e24, 0 0 0 4px #7aa7ff !important; }
+:is(.color-grid, .bambu-color-grid, .workspace-color-presets) > button.selected:not(#_):not(#_):not(#_):not(#_) { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #2f6fed !important; }
+html[data-theme="dark"] :is(.color-grid, .bambu-color-grid, .workspace-color-presets) > button.selected:not(#_):not(#_):not(#_):not(#_) { box-shadow: 0 0 0 2px #1b1e24, 0 0 0 4px #7aa7ff !important; }
 .bambu-color-grid:not(#_) { padding: 5px; gap: 8px; }
 
 /* The Shapes panel sits inside the toolbar: its pictures keep their own size, not that of the tool icons. */
@@ -1545,3 +1545,50 @@ html[data-pc-ribbon] .secondary-toolbar:not(#_):not(#_) { background: transparen
 html[data-pc-ribbon] .secondary-toolbar:not(#_):not(#_)::before { content: ""; position: absolute; inset: calc(var(--editor-toolbar-height) - var(--pc-over)) 0 0 0; z-index: -1; background: var(--fg); box-shadow: 0 14px 30px -14px rgba(50, 60, 54, 0.4), inset 0 -1px 0 var(--fg-line); -webkit-backdrop-filter: var(--fg-blur); backdrop-filter: var(--fg-blur); pointer-events: none; }
 html[data-pc-ribbon] .secondary-toolbar:not(#_):not(#_) :is(.toolbar-title-row, .pc-ribbon-tabs, .toolbar-mode-content, .toolbar-brand, .sketch-toolbar-ribbon) { background: transparent !important; box-shadow: none !important; }
 html.printcad-tablet body[data-printcad-view="editor"]:not(#_)::before { content: none; }
+
+/* The groups of the view bar: no frames of their own, the bar stays one even row of buttons. */
+.camera-controls:not(#_):not(#_):not([data-two-columns="true"]) > .camera-group { display: contents !important; }
+.camera-controls.expanded:not([data-dock="bottom"]) > .camera-group > div { display: flex !important; flex-direction: column !important; align-items: stretch !important; width: 100% !important; gap: 2px !important; }
+html.printcad-phone .camera-controls:not(#_):not(#_) > .camera-group > div { display: flex; flex: 0 0 auto; flex-direction: row; }
+.workplane-stage .camera-controls[data-dock="bottom"] > .camera-group > div { display: flex; flex-direction: row; gap: 2px; }
+/* Full-size buttons wherever they fit; only a flat window makes the bar smaller. */
+@media (min-height: 821px) {
+  .workplane-stage .camera-controls:not(#_):not([data-dock="bottom"]) { transform: none !important; }
+}
+/* The memory bar in the footer is a quiet read-out, not a raised button. */
+.history-memory-meter:not(#_):not(#_):not(#_) {
+  height: 26px !important; min-height: 0 !important; padding: 2px 6px 0 !important; border-radius: 6px !important;
+  background: transparent !important; box-shadow: none !important; color: var(--neu-text) !important; transform: none !important;
+}
+.history-memory-meter:not(#_):not(#_):not(#_) .history-memory-meter-steps { display: flex !important; }
+.history-memory-meter:not(#_):not(#_) .history-memory-meter-steps span { background: rgba(30, 34, 40, .18) !important; }
+html[data-theme="dark"] .history-memory-meter:not(#_):not(#_) .history-memory-meter-steps span { background: rgba(255, 255, 255, .16) !important; }
+html .history-memory-meter:not(#_):not(#_):not(#_) .history-memory-meter-steps span.lit.zone-green { background: #2fbf71 !important; }
+html .history-memory-meter:not(#_):not(#_):not(#_) .history-memory-meter-steps span.lit.zone-yellow { background: #e9b020 !important; }
+html .history-memory-meter:not(#_):not(#_):not(#_) .history-memory-meter-steps span.lit.zone-orange { background: #ff8a1c !important; }
+html .history-memory-meter:not(#_):not(#_):not(#_) .history-memory-meter-steps span.lit.zone-red { background: #e5392f !important; }
+html.printcad-phone .history-memory-meter { display: none !important; }
+@media (max-height: 880px) {
+  .workplane-stage .camera-controls:not(#_):not([data-dock="bottom"]):not(.expanded) { gap: 1px !important; padding: 4px 6px !important; }
+}
+html:not([data-theme="dark"]) .history-memory-meter-steps span:not(.lit) { background: rgba(40, 45, 60, .18); }
+.workspace-profiles:not(#_):not(#_), .workspace-settings-search:not(#_):not(#_) { background: transparent !important; }
+
+/* The offer to install the app never lies over an open form; it comes back once the form is closed. */
+body:has(:is(.edge-modifier-panel, .shape-inspector, .split-panel)) .install-app-hint-floating { display: none !important; }
+/* The row above the designs stays one row: the sort list needs no second name beside its icon. */
+@media (max-width: 1500px) { body[data-printcad-view="start"] label.dashboard-select > span { display: none !important; } }
+
+/* A shape waiting to be placed takes every click on the plate: the handles of the selected one let it through. */
+.workplane-wrap.cruising .transform-overlay, .workplane-wrap.cruising .transform-overlay * { pointer-events: none !important; }
+
+/* One row on an iPad too: the file list of all designs is the one button to spare. */
+@media (max-width: 1240px) { body[data-printcad-view="start"] .dashboard-backup-button:has(.lucide-file-spreadsheet) { display: none !important; } }
+@media (max-width: 700px) {
+  body[data-printcad-view="start"] .browser-backup-note:not(#_) { flex-wrap: wrap !important; }
+  body[data-printcad-view="start"] .browser-backup-note:not(#_) > span { flex: 1 1 60% !important; min-width: 0 !important; }
+  body[data-printcad-view="start"] .browser-backup-note:not(#_) > .browser-backup-now { order: 9; margin-left: 32px !important; }
+}
+
+/* "Add shape" says what it does: no second mark hanging under the button. */
+.toolbar-mode-content .shape-menu-trigger:not(#_):not(#_)::before { content: none !important; }

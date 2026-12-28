@@ -13,9 +13,9 @@
   var LISTS = {
     home: ["home-dash", "paste", "copy", "duplicate", "|", "send-to-graveyard", "|", "history", "|", "outliner", "toggle-hidden", "visibility-options", "|", "group", "bundle", "ungroup", "|", "command-search", "guide", "shortcuts", "interactive-help", "ai"],
     create: ["add-shape", "|", "shape:Box", "shape:Rounded Box", "shape:Cylinder", "shape:Sphere", "shape:Cone", "shape:Torus", "|", "sketch-mode", "loftSketches", "|", "shape:Counterbore", "shape:Countersink", "shape:Thread", "shape:Spring", "|", "shape:Text", "shape:Name tag", "shape:Icon tag", "shape:QR code"],
-    modify: ["mirror", "pivot", "array", "holePattern", "|", "faceTool", "split", "flexi", "cookieCutter", "|", "chamfer", "fillet", "|", "hollow", "offset", "deleteFace", "|", "simplify", "surfaceTexture"],
-    arrange: ["align", "snap", "drop", "layFlat", "mateFaces", "center", "|", "group", "bundle", "ungroup", "|", "intersect", "cutOut", "hull", "intersect-preview"],
-    view: ["outliner", "toggle-hidden", "visibility-options", "|", "send-to-graveyard", "|", "collision", "gravity", "add-plate", "|", "fullscreen", "|", "settings"]
+    modify: ["mirror", "pivot", "array", "holePattern", "|", "faceTool", "split", "flexi", "cookieCutter", "|", "chamfer", "fillet", "|", "hollow", "offset", "deleteFace", "|", "paint", "surfaceTexture", "moulding", "|", "lid", "cableChannel", "mold", "supportRib", "stencilBridges", "|", "simplify", "makeExact"],
+    arrange: ["align", "snap", "drop", "layFlat", "mateFaces", "center", "|", "group", "bundle", "ungroup", "|", "intersect", "cutOut", "hull", "punch", "blend", "ruin", "adapter", "intersect-preview"],
+    view: ["outliner", "toggle-hidden", "visibility-options", "|", "send-to-graveyard", "|", "collision", "gravity", "add-plate", "|", "print-check", "layer-check", "clearance-check", "|", "fullscreen", "|", "settings"]
   };
   var NAMES = {
     "home-dash": "Dashboard",
@@ -41,6 +41,21 @@
     dimDrawing: "Drawing",
     simplify: "Simplify",
     surfaceTexture: "Texture",
+    paint: "Paint",
+    moulding: "Moulding",
+    lid: "Lid",
+    cableChannel: "Cable channel",
+    mold: "Mold & die",
+    supportRib: "Support rib",
+    stencilBridges: "Stencil bridges",
+    makeExact: "Make exact",
+    punch: "Punch",
+    blend: "Blend",
+    ruin: "Ruin",
+    adapter: "Adapter",
+    "print-check": "Print check",
+    "layer-check": "Print analysis",
+    "clearance-check": "Clearance",
     snap: "Snap to grid",
     drop: "Drop",
     layFlat: "Lay flat",
@@ -786,7 +801,7 @@
   function leftoverTab(btn) {
     var section = btn.closest(".toolbar-section");
     var g = section ? section.getAttribute("data-group") : "";
-    var id = { home: "home", clipboard: "home", history: "home", shapes: "create", visibility: "view", combine: "arrange", modify: "modify", arrange: "arrange", manage: "export", help: "home" }[g] || "view";
+    var id = { home: "home", clipboard: "home", history: "home", shapes: "create", visibility: "view", combine: "arrange", modify: "modify", arrange: "arrange", print: "export", manage: "export", help: "home" }[g] || "view";
     return [id];
   }
 
