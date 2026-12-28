@@ -563,8 +563,8 @@
     }
     begin('sync-' + local.id, 'Saving to Drive…');
     var upload = localBytes(local.id).then(function (b) {
+      if (!b) throw new Error('This device does not hold the content of this design, so nothing was changed.');
       remember(local.id, { local: Date.now(), remote: remote.lastModified, hash: b ? hashBytes(b) : '', diverged: false, allowUpload: true, pending: '' });
-      if (!b) return null;
       return engine().then(function (E) {
         return E.saveDesign({
           id: local.id, name: local.name, createdAt: local.createdAt, lastModified: Date.now(),
@@ -714,20 +714,40 @@
     delete book[id];
     try { root.localStorage.setItem('printcad.cloudOnly', JSON.stringify(book)); } catch (e) {}
   }
+  /* The designs database, at whatever version the app has raised it to. It is only made here, with all it needs,
+   * when this device has none yet: asking for a fixed version fails as soon as the app moves on to a newer one. */
+  function openDesigns() {
+    var NAME = 'layerling.projectShapes', FIRST = 3;
+    function open(version) {
+      return new Promise(function (ok, no) {
+        var none = false;
+        var req = version ? root.indexedDB.open(NAME, version) : root.indexedDB.open(NAME);
+        req.onupgradeneeded = function () {
+          if (!version) { none = true; req.transaction.abort(); return; }
+          ['projectShapes', 'projectShapeResources'].forEach(function (store) {
+            if (!req.result.objectStoreNames.contains(store)) req.result.createObjectStore(store, { keyPath: 'id' });
+          });
+        };
+        req.onerror = function (e) { if (none) { if (e && e.preventDefault) e.preventDefault(); ok(null); } else no(req.error || new Error('Could not store the design')); };
+        req.onsuccess = function () { var db = req.result; db.onversionchange = function () { db.close(); }; ok(db); };
+      });
+    }
+    return open().then(function (db) {
+      if (db && db.objectStoreNames.contains('projectShapes')) return db;
+      if (db) db.close();
+      return open(FIRST).catch(function (e) { if (e && e.name === 'VersionError') return open(); throw e; });
+    });
+  }
   function storePackage(id, bytes, updatedAt) {
-    return new Promise(function (ok, no) {
-      var req = root.indexedDB.open('layerling.projectShapes', 3);
-      req.onupgradeneeded = function () {
-        if (!req.result.objectStoreNames.contains('projectShapes')) req.result.createObjectStore('projectShapes', { keyPath: 'id' });
-      };
-      req.onerror = function () { no(req.error || new Error('Could not store the design')); };
-      req.onsuccess = function () {
-        var db = req.result;
+    return openDesigns().then(function (db) {
+      return new Promise(function (ok, no) {
         var tx = db.transaction('projectShapes', 'readwrite');
         tx.objectStore('projectShapes').put({ id: id, revision: updatedAt, lylPackage: bytes, updatedAt: updatedAt });
+        function failed() { db.close(); no(tx.error || new Error('Could not store the design')); }
         tx.oncomplete = function () { db.close(); ok(); };
-        tx.onerror = function () { db.close(); no(tx.error || new Error('Could not store the design')); };
-      };
+        tx.onerror = failed;
+        tx.onabort = failed;
+      });
     });
   }
   function materialize(id) {
