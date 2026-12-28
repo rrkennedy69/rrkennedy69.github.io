@@ -68,10 +68,16 @@
       if (visible()) return listLive().then(function (L) { return homeFolder(L).then(function (home) { return folder(L, 'old', '', 'Older copies', home); }); });
       return folderP || (folderP = drive.ensureFolder(BACKUP).catch(function (e) { folderP = null; throw e; }));
     }
-    /* One of our folders in the visible Drive: the one in the list, or a new one. Remembered for a moment, so two saves
-     * at once do not both make it; not for longer, as a person may put it in the bin. */
+    /* Our folders of one kind (and one design), the one in use first: that with the most in it. Every device picks the same. */
+    function foldersOf(L, kind, id) {
+      function inside(d) { return L.files.concat(L.folders).filter(function (f) { return (f.parents || []).indexOf(d.id) >= 0; }).length; }
+      return (L.folders || []).filter(function (f) { return props(f).kind === kind && (props(f).designId || '') === id; })
+        .map(function (f) { return { f: f, n: inside(f) }; }).sort(function (a, b) { return b.n - a.n || (a.f.id < b.f.id ? -1 : 1); }).map(function (x) { return x.f; });
+    }
+    /* One of our folders in the visible Drive. A list can be minutes old by the time it is used (a long copy, a slow
+     * line), so before a folder is made Drive is asked again, and the new one goes into the list. */
     function folder(L, kind, id, name, parent) {
-      var there = (L.folders || []).filter(function (f) { return props(f).kind === kind && (props(f).designId || '') === id; }).sort(function (a, b) { return a.id < b.id ? -1 : 1; })[0];
+      var there = foldersOf(L, kind, id)[0];
       if (there) {
         // The design has a new name; a folder a person has named keeps that name.
         if (kind === 'design-folder' && there.name === props(there).name && there.name !== name) {
@@ -81,9 +87,13 @@
         return Promise.resolve(there.id);
       }
       var key = kind + ':' + id;
-      if (making[key]) return making[key];
+      if (making[key]) return making[key].then(function (made) { note(made); return made; });
+      function note(made) { if (!L.folders.some(function (f) { return f.id === made; })) L.folders.push({ id: made, name: name, mimeType: FOLDER, appProperties: p, parents: [parent || 'root'] }); }
       var p = { kind: kind, name: name }; if (id) p.designId = id;
-      var made = making[key] = drive.createFolder(name, p, parent);
+      var made = making[key] = drive.listMeta("mimeType='" + FOLDER + "'").then(function (now) {
+        var there = foldersOf({ files: [], folders: now }, kind, id)[0];
+        return there ? there.id : drive.createFolder(name, p, parent);
+      }).then(function (newId) { note(newId); return newId; });
       function forget() { if (making[key] === made) delete making[key]; }
       made.then(function () { var t = setTimeout(forget, 20000); if (t && t.unref) t.unref(); }, forget);
       return made;
@@ -203,6 +213,62 @@
         });
       }, Promise.resolve()).then(function () { return res; });
     }
+    /* The name a design should have on Drive: that of the card here if it was renamed since, or else what the file says. */
+    function rightName(f, locals) {
+      var here = locals.filter(function (d) { return d.id === designId(f); })[0], there = props(f).name || parseName(f.name).name;
+      return here && here.name && (here.updatedAt || 0) > lastMod(f) ? here.name : there;
+    }
+    function wrongNames(L, locals) {
+      return L.files.filter(isLyl).filter(function (f) {
+        var id = designId(f), name = rightName(f, locals), dir = foldersOf(L, 'design-folder', id)[0];
+        return id && props(f).kind === 'design' && (clip(name) !== props(f).name || (dir && dir.name === props(dir).name && dir.name !== folderName(name)));
+      });
+    }
+    function extraFolders(L) {
+      var seen = {}, out = [];
+      L.folders.forEach(function (f) {
+        var kind = props(f).kind, id = props(f).designId || '', key = kind + ':' + id;
+        if (['home', 'old', 'design-folder'].indexOf(kind) < 0 || seen[key]) return;
+        seen[key] = true;
+        var all = foldersOf(L, kind, id);
+        all.slice(1).forEach(function (x) { out.push({ from: x, to: all[0] }); });
+      });
+      return out;
+    }
+    /* One PrintCaddy folder, one folder per design in it, each named like its design. What lies in a second one is moved
+     * over; the second one goes to Drive's bin only when a new look shows it empty. */
+    function tidyInner() {
+      if (!visible()) return Promise.resolve({ merged: 0, renamed: 0 });
+      function each(list, fn) { return list.reduce(function (p, x) { return p.then(function () { return fn(x); }); }, Promise.resolve()); }
+      function merge(round, done) {
+        return listLive().then(function (L) {
+          var extra = extraFolders(L);
+          if (!extra.length || !round) return { L: L, done: done };
+          return each(extra, function (x) {
+            return each(L.files.concat(L.folders).filter(function (f) { return (f.parents || []).indexOf(x.from.id) >= 0; }), function (f) {
+              return drive.updateMeta(f.id, {}, x.to.id, [x.from.id]);
+            });
+          }).then(listLive).then(function (after) {
+            return each(extra, function (x) {
+              var full = after.files.concat(after.folders).some(function (f) { return (f.parents || []).indexOf(x.from.id) >= 0; });
+              if (full) return null;
+              done++;
+              return drive.remove(x.from.id);
+            });
+          }).then(function () { return merge(round - 1, done); });
+        });
+      }
+      return merge(4, 0).then(function (r) {
+        var wrong = wrongNames(r.L, app.listDesigns()), locals = app.listDesigns();
+        return each(wrong, function (f) {
+          var id = designId(f), name = rightName(f, locals), dir = foldersOf(r.L, 'design-folder', id)[0];
+          return drive.updateMeta(f.id, { name: folderName(name) + '.lyl', appProperties: Object.assign({}, props(f), { name: clip(name) }) }).then(function () {
+            return each(thumbsOf(f, r.L.files), function (t) { return drive.updateMeta(t.id, { name: folderName(name) + '.png' }); });
+          }).then(function () { return dir ? folder(r.L, 'design-folder', id, folderName(name)) : null; });
+        }).then(function () { return { merged: r.done, renamed: wrong.length }; });
+      });
+    }
+    function tidy() { return exclusive(tidyInner); }
     /* Copies every design of another Drive into this one, file by file, and checks each. Nothing is changed over there.
      * A design that is here already is left alone unless the other Drive has a newer one, so it can be run again. */
     function copyFrom(source, onProgress) {
@@ -241,7 +307,7 @@
                 });
               });
             });
-          }, Promise.resolve()).then(function () { say(designs.length, ''); return listLive(); }).then(function (after) {
+          }, Promise.resolve()).then(function () { say(designs.length, ''); return tidyInner(); }).then(listLive).then(function (after) {
             // Looked at once more as a whole: every design has to be in the new place, as new as over there.
             var lost = designs.filter(function (f) {
               var id = designId(f) || ('drive-' + f.id);
@@ -266,6 +332,7 @@
         var locals = app.listDesigns(), res = { compared: 0, remoteNewer: 0, localNewer: 0, same: 0, skipped: 0, downloaded: 0, remoteOnly: [], moved: null };
         var sign = L.files.filter(function (f) { return props(f).kind === 'moved'; })[0];
         if (sign) res.moved = { to: props(sign).to || '' };
+        res.untidy = visible() && (extraFolders(L).length > 0 || wrongNames(L, locals).length > 0);
         L.files.filter(isLyl).forEach(function (f) {
           var id = designId(f), cr = createdAt(f);
           var local = (id && locals.filter(function (d) { return d.id === id; })[0]) ||
@@ -354,7 +421,7 @@
       });
     }
 
-    return { saveDesign: saveDesign, copyFrom: copyFrom, load: function (id, as) { return drive.load(id, as); }, leaveSign: leaveSign, clearSign: clearSign, restoreFiles: function (f, a, ro) { return exclusive(function () { return restoreFiles(f, a, ro); }); }, sync: sync, syncIndex: syncIndex,
+    return { saveDesign: saveDesign, copyFrom: copyFrom, tidy: tidy, load: function (id, as) { return drive.load(id, as); }, leaveSign: leaveSign, clearSign: clearSign, restoreFiles: function (f, a, ro) { return exclusive(function () { return restoreFiles(f, a, ro); }); }, sync: sync, syncIndex: syncIndex,
       cleanupDrive: function () { return exclusive(cleanupDrive); }, cleanupLocal: cleanupLocal, cleanupAll: cleanupAll, listLive: listLive };
   }
   var M = { createEngine: createEngine, groupDuplicates: groupDuplicates, groupLocal: groupLocal, fileName: fileName, parseName: parseName, safe: safe, designId: designId, lastMod: lastMod, BACKUP: BACKUP };

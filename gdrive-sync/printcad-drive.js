@@ -286,9 +286,16 @@
       proto.setItem = wrapped;
     } catch (e) {}
   }
+  /* Compares the list. Folders that came twice, or carry an old name, are put right on the way. */
+  function lookAtDrive(E) {
+    return E.syncIndex({ onlyExisting: true }).then(function (r) {
+      if (!r || !r.untidy) return r;
+      return E.tidy().catch(function (e) { console.warn("PrintCaddy Drive tidy:", e); }).then(function () { return r; });
+    });
+  }
   function autoSync() {
     if (synced || switching || !S.isSignedIn() || !app()) return; synced = true;
-    engine().then(function (E) { return E.syncIndex({ onlyExisting: true }); })
+    engine().then(lookAtDrive)
       .then(function (r) { noticeMoved(r); return adoptRemote(r && r.remoteOnly).then(function () { return r; }); })
       .then(function () { return flushAll(); }).catch(function (e) { synced = false; console.warn("PrintCaddy Drive sync:", e); });
   }
@@ -314,7 +321,7 @@
     dot.hidden = false;
     actBegin("home-sync", "Syncing…");
     return new Promise(function (ok) { setTimeout(ok, 400); }) // let the design being left finish saving
-      .then(flushAll).then(function () { return engine(); }).then(function (E) { return E.syncIndex({ onlyExisting: true }); })
+      .then(flushAll).then(function () { return engine(); }).then(lookAtDrive)
       .then(function (r) { return adoptRemote(r && r.remoteOnly).then(function () { return r; }); })
       .then(function (r) { window.dispatchEvent(new CustomEvent("printcad:home-synced", { detail: { why: why, result: r } })); return true; },
         function (e) { try { console.info("PrintCaddy Drive home sync skipped:", e && e.message || e); } catch (x) {} return false; })
