@@ -11,6 +11,15 @@ const Trace = (() => {
     for (let x = 0; x < w; x++) { let s = 0; for (let y = -r; y <= r; y++) s += tmp[Math.min(h - 1, Math.max(0, y)) * w + x]; for (let y = 0; y < h; y++) { out[y * w + x] = s / (2 * r + 1); s += tmp[Math.min(h - 1, y + r + 1) * w + x] - tmp[Math.max(0, y - r) * w + x]; } }
     return out;
   }
+  // Evens out contrast tile by tile, with a limit on the gain (CLAHE), so faint paint and shaded curbs show.
+  function clahe(v, w, h, tiles = 8, limit = 2.5) {
+    const tw = w / tiles, ny = Math.max(1, Math.round(h / tw)), th = h / ny, maps = [];
+    for (let j = 0; j < ny; j++) for (let i = 0; i < tiles; i++) { const H = new Float32Array(256); let n = 0; for (let y = Math.floor(j * th); y < Math.floor((j + 1) * th); y++) for (let x = Math.floor(i * tw); x < Math.floor((i + 1) * tw); x++) { H[Math.min(255, v[y * w + x] | 0)]++; n++; }
+      const cap = limit * n / 256; let over = 0; for (let k = 0; k < 256; k++) if (H[k] > cap) { over += H[k] - cap; H[k] = cap; } let a = 0; for (let k = 0; k < 256; k++) { a += H[k] + over / 256; H[k] = a / n * 255; } maps.push(H); }
+    const out = new Float32Array(w * h), clamp = (q, m) => Math.max(0, Math.min(m, q));
+    for (let y = 0; y < h; y++) { const fy = clamp((y + 0.5) / th - 0.5, ny - 1), j = Math.min(ny - 1, fy | 0), j1 = Math.min(ny - 1, j + 1), b = fy - j; for (let x = 0; x < w; x++) { const fx = clamp((x + 0.5) / tw - 0.5, tiles - 1), i = fx | 0, i1 = Math.min(tiles - 1, i + 1), a = fx - i, k = Math.min(255, v[y * w + x] | 0); out[y * w + x] = (maps[j * tiles + i][k] * (1 - a) + maps[j * tiles + i1][k] * a) * (1 - b) + (maps[j1 * tiles + i][k] * (1 - a) + maps[j1 * tiles + i1][k] * a) * b; } }
+    return out;
+  }
   function prepare(rgba, w, h) {
     const n = w * h, c = [0, 1, 2].map(k => { const a = new Float32Array(n); for (let i = 0; i < n; i++) a[i] = rgba[i * 4 + k]; return a; });
     const [r, g, b] = c.map(a => blur(blur(a, w, h, 1), w, h, 1)), lum = new Float32Array(n), raw = new Float32Array(n);
@@ -50,12 +59,23 @@ const Trace = (() => {
     return best.pts;
   }
   function grassMask(im, sens = 0.5) {
-    const { w, h, r, g, b } = im, m = new Uint8Array(w * h), t = 0.085 - 0.07 * sens;
+    const { w, h, r, g, b, lum } = im, m = new Uint8Array(w * h), t = 0.085 - 0.07 * sens;
     for (let i = 0; i < m.length; i++) { const s = r[i] + g[i] + b[i] + 1; m[i] = (2 * g[i] - r[i] - b[i]) / s > t && g[i] > r[i] ? 1 : 0; }
+    // Bare dirt is browner and darker than this photo's pavement. Only large areas count.
+    const tan = [], lums = []; for (let i = 0; i < m.length; i += 37) if (!m[i] && lum[i] > 60) { tan.push((r[i] - b[i]) / lum[i]); lums.push(lum[i]); }
+    if (tan.length > 50) { const mt = median(tan), ml = median(lums), d = new Uint8Array(w * h); for (let i = 0; i < m.length; i++) if (!m[i] && (r[i] - b[i]) / (lum[i] + 1) > mt + 0.1 && lum[i] < ml * 0.95) d[i] = 1; for (const c of components(smoothMask(d, w, h, Math.round(w / 200)), w, h, true)) if (c.size > w * h * 0.012) for (const i of c.px) m[i] = 1; }
     let s = smoothMask(m, w, h, Math.max(2, Math.round(w / 200))); const min = w * h * 0.004;
     for (const c of components(s, w, h, true)) if (c.size < min) for (const p of c.px) s[p] = 0;
     for (const c of components(s, w, h, false)) if (c.size < min) for (const p of c.px) s[p] = 1;
     return s;
+  }
+  // Pale concrete roads among dark roofs and shadows: the largest bright area. Null if this photo is not like that.
+  function paleRoad(im, g) {
+    const { w, h, lum } = im, H = new Array(256).fill(0); let n = 0, sum = 0; for (let i = 0; i < g.length; i++) if (!g[i]) { const v = Math.min(255, lum[i] | 0); H[v]++; n++; sum += v; }
+    let a = 0, sa = 0, top = 0, cut = 0, lo = 0, hi = 0; for (let v = 0; v < 255; v++) { a += H[v]; sa += v * H[v]; if (!a || a === n) continue; const ma = sa / a, mb = (sum - sa) / (n - a), q = a * (n - a) * (mb - ma) ** 2; if (q > top) { top = q; cut = v; lo = ma; hi = mb; } }
+    im.pale = [lo, hi, cut]; if (hi < lo * 2 || hi < 140) return null;
+    const m = new Uint8Array(w * h); for (let i = 0; i < m.length; i++) m[i] = !g[i] && lum[i] > cut ? 1 : 0; const big = components(fillGaps(smoothMask(m, w, h, 3), w, h, w / 160), w, h, true).sort((x, y) => y.size - x.size)[0]; if (!big || big.size < w * h * 0.12) return null;
+    const out = new Uint8Array(w * h).fill(1); for (const i of big.px) out[i] = 0; return out;
   }
   // The box around the even-colored area under a tap: a roof.
   function region(im, x, y, tol = 16) {
@@ -78,8 +98,8 @@ const Trace = (() => {
   const ends = p => { const { c, u } = fitLine(p), t = p.map(v => (v[0] - c[0]) * u[0] + (v[1] - c[1]) * u[1]); return [lineAt(c, u, Math.min(...t)), lineAt(c, u, Math.max(...t))]; };
   const angle = ([a, b]) => (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI + 360) % 180, turn = (a, b) => { const d = Math.abs(a - b) % 180; return Math.min(d, 180 - d); };
   // Painted stripes: a bright ridge with darker ground on both sides, averaged along its own direction so faint paint shows.
-  function stripes(im, sens = 0.5) {
-    const { w, h, raw } = im, N = 24, f = blur(raw, w, h, 1), g = im.grass, best = new Float32Array(w * h), dir = new Uint8Array(w * h), T = 11 - 9 * sens, R = Math.round(w / 55), step = Math.max(1, R / 5), M = R + 11, bg = blur(raw, w, h, 9);
+  function stripes(im, sens = 0.5, boost = 0) {
+    const { w, h, raw } = im, N = 24, clear = boost ? im.clear ||= clahe(raw, w, h) : raw, f = blur(boost ? Float32Array.from(raw, (v, i) => v + boost * (clear[i] - v)) : raw, w, h, 1), g = im.grass, best = new Float32Array(w * h), dir = new Uint8Array(w * h), T = 11 - 9 * sens, R = Math.round(w / 55), step = Math.max(1, R / 5), M = R + 11, bg = blur(f, w, h, 9);
     const K = []; for (let a = 0; a < N; a++) { const c = Math.cos(a * Math.PI / N), s = Math.sin(a * Math.PI / N), k = []; for (let t = -R; t <= R; t += step) k.push([0, 5, -5, 9, -9].map(d => Math.round(t * c - d * s) + Math.round(t * s + d * c) * w)); K.push(k); }
     for (let y = M; y < h - M; y++) for (let x = M; x < w - M; x++) {
       const i = y * w + x; if (g[i] || im.skip[i] > 0.01 || f[i] < bg[i] + 1) continue;
@@ -154,8 +174,31 @@ left = new Set([...left].filter(s => !top.hit.some(x => x.s === s) && !covers(ou
   }
   // After a cut, take out corners that hardly turn.
   const smooth2 = (p, w) => { for (let i = 1; i < p.length - 1; i++) if (turn(angle([p[i - 1], p[i]]), angle([p[i], p[i + 1]])) < 11 || dist(p[i - 1], p[i]) < w / 45) { p.splice(i, 1); i = Math.max(0, i - 2); } return p; };
+  // Long curbs that run almost the same way are made parallel.
+  function straighten(curbs, w) {
+    const S = []; for (const c of curbs) c.s = c.p.map((a, i) => { const b = c.p[i + 1] || (c.closed ? c.p[0] : null); if (!b) return null; const s = { c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], a: angle([a, b]), l: dist(a, b) }; if (s.l > w / 9) S.push(s); return s; }).filter(Boolean);
+    S.sort((a, b) => b.l - a.l); const lead = []; for (const s of S) { const t = lead.find(q => turn(q.a, s.a) < 5); if (t) s.a = t.a; else lead.push(s); }
+    return curbs.map(c => { const n = c.p.length, U = c.s.map(s => ({ c: s.c, u: [Math.cos(s.a * Math.PI / 180), Math.sin(s.a * Math.PI / 180)], a: s.a })), on = (s, p) => lineAt(s.c, s.u, (p[0] - s.c[0]) * s.u[0] + (p[1] - s.c[1]) * s.u[1]);
+      return { closed: c.closed, p: c.p.map((p, i) => { const A = U[c.closed ? (i + n - 1) % n : i - 1], B = U[i]; if (!A || !B) return on(A || B, p); if (turn(A.a, B.a) < 9) return p; const d = A.u[0] * B.u[1] - A.u[1] * B.u[0], q = lineAt(A.c, A.u, ((B.c[0] - A.c[0]) * B.u[1] - (B.c[1] - A.c[1]) * B.u[0]) / d); return dist(q, p) < w / 25 ? q : p; }) }; });
+  }
+  // Short stripes in one line with even gaps are a dashed lane line.
+  function dashes(segs, w) {
+    const out = [], pool = new Set(segs.filter(s => s.l < w / 7)); for (const s of [...pool]) { if (!pool.has(s)) continue; const u = [(s.p[1][0] - s.p[0][0]) / s.l, (s.p[1][1] - s.p[0][1]) / s.l], c = lineAt(s.p[0], u, s.l / 2), at = q => { const m = [(q.p[0][0] + q.p[1][0]) / 2 - c[0], (q.p[0][1] + q.p[1][1]) / 2 - c[1]]; return [m[0] * u[0] + m[1] * u[1], Math.abs(m[0] * u[1] - m[1] * u[0])]; };
+      const L = [...pool].filter(q => turn(angle(q.p), angle(s.p)) < 7 && q.l > s.l * 0.5 && q.l < s.l * 2).map(q => ({ q, t: at(q) })).filter(v => v.t[1] < w / 160 + Math.abs(v.t[0]) * 0.05).sort((a, b) => a.t[0] - b.t[0]); if (L.length < 4 || mean(L.map(v => v.q.s)) < 12) continue;
+      const gaps = L.slice(1).map((v, i) => v.t[0] - L[i].t[0]), g = Math.min(...gaps); if (g < s.l * 1.3 || g > s.l * 7 || !gaps.every(v => Math.abs(v / g - Math.round(v / g)) < 0.22 && v / g < 3.4)) continue;
+      L.forEach(v => pool.delete(v.q)); out.push({ p: ends(L.flatMap(v => v.q.p)), used: L.map(v => v.q) }); }
+    return out;
+  }
+  // Painted lines that stop just short of a curb or another line, or just past it, end on it.
+  function flush(lines, curbs, w) {
+    const T = w / 38, segs = [...lines.map(p => ({ p, own: p })), ...curbs.flatMap(c => c.p.map((a, i) => { const b = c.p[i + 1] || (c.closed && c.p[0]); return b && { p: [a, b] }; }).filter(Boolean))];
+    for (const l of lines) for (const e of [0, 1]) { const a = l[1 - e], b = l[e], L = dist(a, b), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; let top = null;
+      for (const s of segs) { if (s.own === l) continue; const [q, t] = s.p, M = dist(q, t) || 1, v = [(t[0] - q[0]) / M, (t[1] - q[1]) / M], d = u[0] * v[1] - u[1] * v[0]; if (Math.abs(d) < 0.5) continue; const k = ((q[0] - b[0]) * v[1] - (q[1] - b[1]) * v[0]) / d, m = ((q[0] - b[0]) * u[1] - (q[1] - b[1]) * u[0]) / d; if (Math.abs(k) < T && Math.abs(k) < L / 3 && m > -T && m < M + T && (!top || Math.abs(k) < Math.abs(top))) top = k; }
+      if (top !== null) l[e] = lineAt(b, u, top); }
+    return lines;
+  }
   function analyze(im, o = {}) {
-    const { w, h, lum } = im, curb = [], roof = []; let g = grassMask(im, o.grass ?? 0.5); im.grass = g;
+    const { w, h, lum } = im, curb = [], roof = []; let g = grassMask(im, o.grass ?? 0.5); im.grass = g; const road = paleRoad(im, g);
     // Buildings: solid blocks that fill a rectangle. Two looks: what is left between the grass, and even color grown from seeds.
     const center = b => [mean(b.map(v => v[0])), mean(b.map(v => v[1]))], within = (p, b) => near(p, b, 0), cand = [];
     const block = (px, grow, W = w, z = 1) => { // z: how many photo pixels wide 1 pixel of the search image is
@@ -166,9 +209,11 @@ left = new Set([...left].filter(s => !top.hit.some(x => x.s === s) && !covers(ou
       for (let i = 1; i < k.length; i++) { const a = k[i - 1], b = k[i], out = (q, o) => q < 9 || q > o - 10; if ((out(a[0], w) && out(b[0], w)) || (out(a[1], h) && out(b[1], h))) continue; if (!top || dist(a, b) > dist(...top)) top = [a, b]; } if (!top) return;
       const T = Math.atan2(top[1][1] - top[0][1], top[1][0] - top[0][0]), b = roofBox(p, 0.012, cut.some(Boolean) ? T : undefined), s1 = dist(b[0], b[1]), s2 = dist(b[1], b[2]), at = (u, v) => [b[0][0] + (b[1][0] - b[0][0]) * u + (b[3][0] - b[0][0]) * v, b[0][1] + (b[1][1] - b[0][1]) * u + (b[3][1] - b[0][1]) * v], ok = q => q[0] >= 0 && q[1] >= 0 && q[0] < w && q[1] < h;
       let seen = 0; for (let u = 0.025; u < 1; u += 0.05) for (let v = 0.025; v < 1; v += 0.05) if (ok(at(u, v))) seen++; const fill = size / (s1 * s2 * seen / 400); if (fill < 0.74 || Math.min(s1, s2) < w / 14 || Math.max(s1, s2) > 4 * Math.min(s1, s2)) return;
+      // Two sides must show. A street that cuts a corner of the photo shows only one.
+      const shows = [0, 1, 2, 3].map(k => { const a = b[k], c = b[(k + 1) % 4]; let v = 0; for (let t = 0.02; t < 1; t += 0.04) { const q = lineAt(a, [c[0] - a[0], c[1] - a[1]], t); if (q[0] > 9 && q[1] > 9 && q[0] < w - 10 && q[1] < h - 10) v++; } return v / 25 * dist(a, c); }); if (cut.some(Boolean) && Math.min(Math.max(shows[0], shows[2]), Math.max(shows[1], shows[3])) < w * 0.09) return;
       // A roof is edged by its shadow or by grass. A patch of road is edged by more road.
-      let L = 0; for (const i of px) L += lum[((i / W) | 0) * z * w + (i % W) * z]; L /= px.length; let all = 0, edged = 0;
-      for (let t = 0; t <= 1; t += 0.04) for (const [u, v, du, dv] of [[t, 0, 0, -1], [t, 1, 0, 1], [0, t, -1, 0], [1, t, 1, 0]]) { let n = 0, hit = 0; for (const d of [w / 90, w / 55, w / 38]) { const q = at(u + du * d / s1, v + dv * d / s2); if (!ok(q)) continue; n++; const i = (q[1] | 0) * w + (q[0] | 0); if (g[i] || lum[i] < L * 0.66) hit = 1; } if (n) { all++; edged += hit; } }
+      let L = 0; for (const i of px) L += lum[((i / W) | 0) * z * w + (i % W) * z]; L /= px.length; if (road && L < im.pale[1] * 0.45) return; let all = 0, edged = 0; // that dark is a shadow
+      for (let t = 0; t <= 1; t += 0.04) for (const [u, v, du, dv] of [[t, 0, 0, -1], [t, 1, 0, 1], [0, t, -1, 0], [1, t, 1, 0]]) { let n = 0, hit = 0, pale = 0; for (const d of [w / 90, w / 55, w / 38]) { const q = at(u + du * d / s1, v + dv * d / s2); if (!ok(q)) continue; n++; const i = (q[1] | 0) * w + (q[0] | 0); if (g[i] || lum[i] < L * 0.66) hit = 1; if (road && !road[i]) pale = 1; } if (pale) hit = 1;  if (n) { all++; edged += hit; } }
       if (edged < all * 0.42) return;
       const m = center(b), box = b.map(v => { const d = dist(v, m), k = (d + grow * 1.4) / d; return [m[0] + (v[0] - m[0]) * k, m[1] + (v[1] - m[1]) * k]; });
       // A building that is cut off by the photo runs on past its edge.
@@ -186,24 +231,41 @@ left = new Set([...left].filter(s => !top.hit.some(x => x.s === s) && !covers(ou
     } }
     cand.sort((a, b) => b.score - a.score); for (const c of cand) if (!roof.some(b => within(c.m, b) || within(center(b), c.b) || c.b.some(p => within(p, b)) && c.b.filter(p => within(p, b)).length > 1)) roof.push(c.b);
     function near(p, b, r) { const m = [mean(b.map(v => v[0])), mean(b.map(v => v[1]))]; let s = 0; return b.every((a, i) => { const c = b[(i + 1) % 4], l = dist(a, c), d = ((c[0] - a[0]) * (p[1] - a[1]) - (c[1] - a[1]) * (p[0] - a[0])) / l, q = Math.sign((c[0] - a[0]) * (m[1] - a[1]) - (c[1] - a[1]) * (m[0] - a[0])); return d * q > -r; }); };
-    let G = smoothMask(g, w, h, Math.round(w / 110)); if (!o.drives) { G = fillGaps(G, w, h, w / 38); G = not(fillGaps(not(G), w, h, w / 70)); } const min = w * h * 0.005;
-    for (const c of components(G, w, h, true)) { let s = 0; for (const i of c.px) s += lum[i]; if (c.size < min || (c.size < w * h * 0.03 && !c.edge && s / c.size < 84)) for (const i of c.px) G[i] = 0; } // small dark round blobs are trees
+    if (road) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!road[y * w + x] && roof.some(b => near([x, y], b, w / 90))) road[y * w + x] = 1;
+    let G = smoothMask(road || g, w, h, Math.round(w / 110)); if (!o.drives) { G = fillGaps(G, w, h, w / 38); G = not(fillGaps(not(G), w, h, w / 70)); } const min = w * h * 0.005;
+    for (const c of components(G, w, h, true)) { let s = 0; for (const i of c.px) s += lum[i]; if (c.size < min || (c.size < w * h * 0.03 && !road && !c.edge && s / c.size < 84)) for (const i of c.px) G[i] = 0; } // small dark round blobs are trees
     for (const c of components(G, w, h, false)) if (c.size < min) for (const i of c.px) G[i] = 1;
     for (const loop of contours(G, w, h)) {
-      const bad = p => p[0] <= 2 || p[1] <= 2 || p[0] >= w - 2 || p[1] >= h - 2 || im.skip[p[1] * w + p[0]] > 0.01 || roof.some(b => near(p, b, w / 26)), k = loop.findIndex(bad);
+      const bad = p => p[0] <= 2 || p[1] <= 2 || p[0] >= w - 2 || p[1] >= h - 2 || im.skip[p[1] * w + p[0]] > 0.01 || (!road && roof.some(b => near(p, b, w / 26))), k = loop.findIndex(bad);
       if (k < 0) { const p = smooth(loop, true, w); /* islands keep their shape */ if (p.length > 2) curb.push({ p, closed: true }); continue; }
       let run = []; const flush = () => { if (run.length > w / 9) { let p = smooth(run, false, w); if (!o.drives) p = smooth2(simplify(cutInlets(p, false, w), w / 48), w); if ([0, 1].some(k => p.every(q => q[k] < w / 50) || p.every(q => q[k] > (k ? h : w) - w / 50))) { run = []; return; } /* only the photo's own edge */ const cutOff = [run[0], run[run.length - 1]].some(q => roof.some(b => near(q, b, w / 20))); if (dist(p[0], p[p.length - 1]) > w / 16 && !(cutOff && run.length < w * 0.62 && ![run[0], run[run.length - 1]].some(q => q[0] < 5 || q[1] < 5 || q[0] > w - 6 || q[1] > h - 6))) curb.push({ p, closed: false }); } run = []; };
       for (const p of [...loop.slice(k), ...loop.slice(0, k + 1)]) bad(p) ? flush() : run.push(p); flush();
     }
-    const all = stripes(im, o.paint ?? 0.5).filter(s => !roof.some(b => s.p.every(p => near(p, b, w / 40)))), park = rows(im, all).filter(r => { let n = 0, k = 0; for (let i = 0; i <= 20; i++) for (let j = -4; j <= 4; j++) { const x = Math.round(r.p[0][0] + (r.p[1][0] - r.p[0][0]) * i / 20 + r.v[0] * j / 4), y = Math.round(r.p[0][1] + (r.p[1][1] - r.p[0][1]) * i / 20 + r.v[1] * j / 4); if (x < 0 || y < 0 || x >= w || y >= h) continue; n++; k += g[y * w + x]; } return k < n * 0.25; }), few = new Set(park.filter(r => r.hits < 4).flatMap(r => r.used)), used = new Set(park.filter(r => r.hits > 3).flatMap(r => r.used)), touch = (a, b) => a.p.some(p => { const [q, r] = b.p, l = b.l, t = ((p[0] - q[0]) * (r[0] - q[0]) + (p[1] - q[1]) * (r[1] - q[1])) / l, d = Math.abs((p[0] - q[0]) * (r[1] - q[1]) - (p[1] - q[1]) * (r[0] - q[0])) / l; return t > -w / 45 && t < l + w / 45 && d < w / 45; });
+    const offRoof = s => !roof.some(b => s.p.every(p => near(p, b, w / 40))), offGrass = r => { let n = 0, k = 0; for (let i = 0; i <= 20; i++) for (let j = -4; j <= 4; j++) { const x = Math.round(r.p[0][0] + (r.p[1][0] - r.p[0][0]) * i / 20 + r.v[0] * j / 4), y = Math.round(r.p[0][1] + (r.p[1][1] - r.p[0][1]) * i / 20 + r.v[1] * j / 4); if (x < 0 || y < 0 || x >= w || y >= h) continue; n++; k += g[y * w + x]; } return k < n * 0.25; };
+    const all = stripes(im, o.paint ?? 0.5).filter(offRoof), park = rows(im, all).filter(offGrass);
+    // Faint paint: a second look with the contrast evened out may add whole rows, but only where the first look found none.
+    const seen = park.filter(t => t.hits > 3);
+    for (const r of rows(im, stripes(im, o.paint ?? 0.5, 0.35).filter(offRoof)).filter(offGrass)) {
+      // Stalls do not cross grass: keep the longest stretch that is clear of it.
+      const at = i => [0, 1].map(k => r.p[0][k] + (r.p[1][k] - r.p[0][k]) * i / r.n); let run = null, top = null; for (let i = 0; i <= r.n; i++) { const q = at(i); let n = 0; for (let j = -5; j <= 5; j++) { const x = Math.round(q[0] + r.v[0] * j / 5), y = Math.round(q[1] + r.v[1] * j / 5); if (x >= 0 && y >= 0 && x < w && y < h) n += g[y * w + x]; } if (n > 3) run = null; else { run = run ? [run[0], i] : [i, i]; if (!top || run[1] - run[0] > top[1] - top[0]) top = run; } }
+      if (!top || top[1] - top[0] < 3) continue; r.whole = { ...r }; if (top[1] - top[0] < r.n) { r.p = top.map(at); r.n = top[1] - top[0]; }
+      if (r.hits < 5 || dist(...r.p) < w / 5 || Math.hypot(...r.v) < w / 30) continue; let n = 0; for (let i = 0; i <= 10; i++) for (const j of [-0.8, 0, 0.8]) { const q = [0, 1].map(k => r.p[0][k] + (r.p[1][k] - r.p[0][k]) * i / 10 + r.v[k] * j); if (seen.some(t => covers(t, { p: [q, q] }, 1.15))) n++; }
+      if (r.whole) seen.push(r.whole); if (n < 4) park.push({ ...r, used: [] });
+    }
+    const few = new Set(park.filter(r => r.hits < 4).flatMap(r => r.used)), used = new Set(park.filter(r => r.hits > 3).flatMap(r => r.used)), touch = (a, b) => a.p.some(p => { const [q, r] = b.p, l = b.l, t = ((p[0] - q[0]) * (r[0] - q[0]) + (p[1] - q[1]) * (r[1] - q[1])) / l, d = Math.abs((p[0] - q[0]) * (r[1] - q[1]) - (p[1] - q[1]) * (r[0] - q[0])) / l; return t > -w / 45 && t < l + w / 45 && d < w / 45; });
     const inRow = s => park.some(r => r.hits > 3 && covers(r, s, 1.1));
     const segDist = (p, a, b) => { const l = dist(a, b) || 1, t = Math.max(0, Math.min(l, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / l)); return dist(p, lineAt(a, [(b[0] - a[0]) / l, (b[1] - a[1]) / l], t)); };
     // A bright strip beside a curb is the curb itself.
     const beside = s => { const m = lineAt(s.p[0], [s.p[1][0] - s.p[0][0], s.p[1][1] - s.p[0][1]], 0.5); return curb.some(c => c.p.some((a, i) => { const b = c.p[i + 1] || (c.closed && c.p[0]); return b && turn(angle([a, b]), angle(s.p)) < 14 && segDist(m, a, b) < w / 28; })); };
-    const free = all.filter(s => !used.has(s) && !inRow(s) && !beside(s)), big = free.filter(s => s.l > w / 8 && s.s > 15), line = free.filter(s => few.has(s) || (s.s > 22 - 14 * (o.paint ?? 0.5) && s.l > w / 8) || (s.l > w / 22 && big.some(b => turn(angle(b.p), angle(s.p)) > 60 && (touch(s, b) || touch(b, s)))));
-    return { curb, roof, row: park.filter(r => r.hits > 3), line: line.map(s => s.p) };
+    const lane = dashes(all.filter(s => !used.has(s) && !inRow(s)), w), dash = lane.map(d => d.p); for (const d of lane) d.used.forEach(s => used.add(s));
+    const onRoad = s => { if (!road) return true; let n = 0; for (let t = 0.1; t < 1; t += 0.1) { const q = lineAt(s.p[0], [s.p[1][0] - s.p[0][0], s.p[1][1] - s.p[0][1]], t); n += G[(q[1] | 0) * w + (q[0] | 0)]; } return n < 3; };
+    const free = all.filter(s => !used.has(s) && !inRow(s) && !beside(s) && onRoad(s)), big = free.filter(s => s.l > w / 8 && s.s > 15), line = free.filter(s => few.has(s) || (s.s > 22 - 14 * (o.paint ?? 0.5) && s.l > w / 8) || (s.l > w / 22 && big.some(b => turn(angle(b.p), angle(s.p)) > 60 && (touch(s, b) || touch(b, s)))));
+    // Every row gets its line: down the middle of a double row, or along the closed end of a single one.
+    const row = park.filter(r => r.hits > 3), side = (r, k) => { let n = 0; for (let i = 0; i <= 12; i++) for (const d of [1.15, 1.4, 1.7]) { const x = Math.round(r.p[0][0] + (r.p[1][0] - r.p[0][0]) * i / 12 + r.v[0] * k * d), y = Math.round(r.p[0][1] + (r.p[1][1] - r.p[0][1]) * i / 12 + r.v[1] * k * d); if (x >= 0 && y >= 0 && x < w && y < h) n += g[y * w + x]; } return n; };
+    for (const r of row) { r.both = r.spine || Math.hypot(...r.v) * 2 > 3.1 * dist(...r.p) / r.n; if (r.both) continue; let k = side(r, 1) - side(r, -1); if (!k) { const m = lineAt(r.p[0], [r.p[1][0] - r.p[0][0], r.p[1][1] - r.p[0][1]], 0.5); k = (m[0] - w / 2) * r.v[0] + (m[1] - h / 2) * r.v[1]; } k = Math.sign(k) || 1; r.p = r.p.map(q => [q[0] + r.v[0] * k, q[1] + r.v[1] * k]); r.v = r.v.map(q => -2 * k * q); }
+    const tidy = straighten(curb, w); return { curb: tidy, roof, row, line: flush(line.map(s => s.p), tidy, w), dash };
   }
-  return { prepare, analyze, region, dist };
+  return { prepare, analyze, region, dist, clahe };
 })();
 (() => {
   const NS = "http://www.w3.org/2000/svg", W = 1000, { dist } = Trace;
@@ -234,7 +296,7 @@ left = new Set([...left].filter(s => !top.hit.some(x => x.s === s) && !covers(ou
   function draw(o, car, hit) {
     const st = (w, more = "") => `fill="none" stroke="${o.t === "impact" ? "#c8102e" : "#000"}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${more}`;
     const grab = d => hit ? `<path d="${d}" fill="none" stroke="transparent" stroke-width="26" pointer-events="stroke"/>` : "";
-    if (o.t === "curb" || o.t === "line" || o.t === "box") { const d = pathD(o.p, o.closed, o.round || 0); return grab(d) + `<path d="${d}" ${st(o.t === "curb" ? 3.6 : o.t === "box" ? 3 : 2.4)}/>` + (o.t === "box" ? text(...mid(o.p), o.label, 22) : ""); }
+    if (o.t === "curb" || o.t === "line" || o.t === "box") { const d = pathD(o.p, o.closed, o.round || 0); return grab(d) + `<path d="${d}" ${st(o.t === "curb" ? 3.6 : o.t === "box" ? 3 : 2.4, o.dash ? 'stroke-dasharray="26 30"' : "")}/>` + (o.t === "box" ? text(...mid(o.p), o.label, 22) : ""); }
     if (o.t === "row") {
       const [a, b] = o.p, n = o.n, v = o.v; let d = "", m = o.open ? "" : `M${P(a)}L${P(b)}`;
       for (let i = 0; i <= n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, y = a[1] + (b[1] - a[1]) * i / n; d += `M${P(o.both ? [x - v[0], y - v[1]] : [x, y])}L${P([x + v[0], y + v[1]])}`; }
@@ -257,16 +319,17 @@ left = new Set([...left].filter(s => !top.hit.some(x => x.s === s) && !covers(ou
 button,.file,input[type=text]{font:inherit;min-height:42px;padding:0 13px;border:1px solid #a9b4be;border-radius:7px;background:#fff;color:inherit;display:inline-flex;align-items:center;white-space:nowrap;cursor:pointer}input[type=text]{width:150px;font-size:16px;cursor:text}
 button:hover,.file:hover{border-color:#14202b}button:focus-visible,input:focus-visible,.file:focus-within{outline:3px solid #2b7de0;outline-offset:1px}button.on,.go{background:#14202b;color:#fff;border-color:#14202b}button:disabled{opacity:.4;cursor:default}.file input{position:absolute;opacity:0;width:1px;height:1px}
 .stage{position:relative;flex:1;min-height:0;background:#cdd4da}svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}.empty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:24px;background:#eef1f4}
+.check .items [stroke="#000"]{stroke:#ff1a1a}.check .items text{fill:#ff1a1a}.check .photo{opacity:1!important}
 label{display:inline-flex;gap:7px;align-items:center}input[type=range]{width:110px}.status{padding:4px 10px 8px;min-height:32px;flex:none}.status.err{color:#a3121f;font-weight:600}`;
 
   function mount(host, opt = {}) {
     const root = host.shadowRoot || host.attachShadow({ mode: "open" }), file = t => `<label class="file go">${t}<input type="file" accept="image/*"></label>`;
-    root.innerHTML = `<style>${CSS}</style><div class="app"><div class="bar"><span class="again" hidden>${file("New photo")}</span><button data-a="auto">Auto trace</button><button data-a="clear">Clear</button><button data-a="undo">Undo</button><label>Photo <input type="range" name="fade" min="0" max="1" step=".05" value=".6"></label><button data-a="png">Save PNG</button><button data-a="svg">Save SVG</button></div>
+    root.innerHTML = `<style>${CSS}</style><div class="app"><div class="bar"><span class="again" hidden>${file("New photo")}</span><button data-a="auto">Auto trace</button><button data-a="clear">Clear</button><button data-a="undo">Undo</button><label>Photo <input type="range" name="fade" min="0" max="1" step=".05" value=".6"></label><button data-a="clear-view">Contrast grid</button><button data-a="check">Check in red</button><button data-a="png">Save PNG</button><button data-a="svg">Save SVG</button></div>
 <div class="bar tools" role="toolbar" aria-label="Drawing tools">${Object.entries(TOOLS).map(([k, t]) => `<button data-t="${k}">${t[0]}</button>`).join("")}</div>
-<div class="stage"><svg xmlns="${NS}" font-family="Georgia, 'Times New Roman', serif"><rect class="paper" fill="#fff"/><image class="photo" width="${W}"/><g class="items"></g><g class="over"></g></svg><div class="empty"><strong>Start with an overhead photo of the scene</strong><span>It stays on this device.</span>${file("Choose photo")}<button data-a="blank">Draw without a photo</button></div></div>
+<div class="stage"><svg xmlns="${NS}" font-family="Georgia, 'Times New Roman', serif"><rect class="paper" fill="#fff"/><image class="photo" width="${W}"/><g class="grid" pointer-events="none"></g><g class="items"></g><g class="over"></g></svg><div class="empty"><strong>Start with an overhead photo of the scene</strong><span>It stays on this device.</span>${file("Choose photo")}<button data-a="blank">Draw without a photo</button></div></div>
 <div class="bar tune" hidden><label>Grass edges <input type="range" name="grass" min="0" max="1" step=".05" value=".5"></label><label>Painted lines <input type="range" name="paint" min="0" max="1" step=".05" value=".5"></label><label><input type="checkbox" name="drives"> Show driveways</label></div>
 <div class="bar pend" hidden><button class="go" data-a="done">Done</button><button data-a="close">Close shape</button><button data-a="back">Remove last point</button></div>
-<div class="bar props" hidden><button data-a="del">Delete</button><label data-for="label">Label <input type="text" name="label"></label><label data-for="n">Stalls <input type="range" name="n" min="1" max="40"></label><button data-a="both">Both sides</button><button data-a="spine">Center line</button><button data-a="flip">Flip side</button><label data-for="round">Corner <input type="range" name="round" min="0" max="200"></label><button data-a="kind">Make thin</button><label data-for="size">Size <input type="range" name="size" min="14" max="60"></label><label data-for="r">Turn <input type="range" name="r" min="-180" max="180"></label><label data-for="car">Vehicle size <input type="range" name="car" min="25" max="220"></label><button data-a="dup">Duplicate</button></div>
+<div class="bar props" hidden><button data-a="del">Delete</button><label data-for="label">Label <input type="text" name="label"></label><label data-for="n">Stalls <input type="range" name="n" min="1" max="40"></label><button data-a="both">Both sides</button><button data-a="spine">Center line</button><button data-a="flip">Flip side</button><label data-for="round">Corner <input type="range" name="round" min="0" max="200"></label><button data-a="kind">Make thin</button><button data-a="dash">Dashed</button><label data-for="size">Size <input type="range" name="size" min="14" max="60"></label><label data-for="r">Turn <input type="range" name="r" min="-180" max="180"></label><label data-for="car">Vehicle size <input type="range" name="car" min="25" max="220"></label><button data-a="dup">Duplicate</button></div>
 <div class="status" role="status"></div></div>`;
     const $ = q => root.querySelector(q), svg = $("svg"), blank = () => ({ h: 1200, car: 85, items: [] });
     let data = blank(), im = null, view = { x: 0, y: 0, w: W, h: 1200 }, tool = "select", sel = -1, pend = [], undo = [], busy = false;
@@ -288,8 +351,8 @@ label{display:inline-flex;gap:7px;align-items:center}input[type=range]{width:110
       const o = data.items[sel], f = n => root.querySelector(`.props [name=${n}]`), show = { label: o && (o.t === "name" || o.t === "box" || isPoint(o)), n: o && o.t === "row", round: o && (o.t === "curb" || o.t === "line"), size: o && o.t === "name", r: o && isPoint(o), car: o && isPoint(o) };
       $(".props").hidden = !o; $(".pend").hidden = !pend.length || TOOLS[tool][1] !== 0; $("[data-a=undo]").disabled = !undo.length && !pend.length; $("[data-a=auto]").disabled = !im || busy; $("[data-a=close]").hidden = !["curb", "line"].includes(tool);
       for (const k in show) root.querySelector(`[data-for=${k}]`).hidden = !show[k];
-      $("[data-a=both]").hidden = $("[data-a=spine]").hidden = $("[data-a=flip]").hidden = !show.n; $("[data-a=kind]").hidden = !show.round;
-      if (o) { if (root.activeElement !== f("label")) f("label").value = o.label || ""; f("n").value = o.n || 1; f("round").value = o.round || 0; f("size").value = o.size || 26; f("r").value = o.r || 0; f("car").value = data.car; $("[data-a=both]").textContent = o.both ? "One side" : "Both sides"; $("[data-a=kind]").textContent = o.t === "curb" ? "Make thin" : "Make curb"; }
+      $("[data-a=both]").hidden = $("[data-a=spine]").hidden = $("[data-a=flip]").hidden = !show.n; $("[data-a=kind]").hidden = $("[data-a=dash]").hidden = !show.round;
+      if (o) { if (root.activeElement !== f("label")) f("label").value = o.label || ""; f("n").value = o.n || 1; f("round").value = o.round || 0; f("size").value = o.size || 26; f("r").value = o.r || 0; f("car").value = data.car; $("[data-a=both]").textContent = o.both ? "One side" : "Both sides"; $("[data-a=kind]").textContent = o.t === "curb" ? "Make thin" : "Make curb"; $("[data-a=dash]").textContent = o.dash ? "Solid" : "Dashed"; }
       over();
     }
     const paper = () => { for (const [k, v] of Object.entries({ width: W, height: data.h })) $(".paper").setAttribute(k, v); $(".photo").setAttribute("height", data.h); };
@@ -302,15 +365,21 @@ label{display:inline-flex;gap:7px;align-items:center}input[type=range]{width:110
       const h = Math.round(W * i.naturalHeight / i.naturalWidth), c = document.createElement("canvas"), draw = w => { c.width = w; c.height = Math.round(h * w / W); const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(i, 0, 0, c.width, c.height); return x; };
       draw(Math.min(2000, i.naturalWidth)); const shown = c.toDataURL("image/jpeg", 0.88), x = draw(800); im = Trace.prepare(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
       if (typeof src !== "string") URL.revokeObjectURL(url);
-      data = { ...blank(), h }; undo = []; $(".photo").setAttribute("href", shown); $(".empty").hidden = true; $(".again").hidden = false; paper(); fit(); setTool("select"); return autoTrace();
+      data = { ...blank(), h, px: [i.naturalWidth, i.naturalHeight] }; shots = { plain: shown }; undo = []; look(false); $(".empty").hidden = true; $(".again").hidden = false; paper(); fit(); setTool("select"); return autoTrace();
+    }
+    // The photo with its contrast evened out, under a grid marked in the photo's own pixels. For measuring by eye.
+    let shots = {}, clear = false;
+    async function look(on) {
+      clear = on; if (on && !shots.clear) { const i = new Image(); i.src = shots.plain; await i.decode(); const c = document.createElement("canvas"), w = c.width = i.width, h = c.height = i.height, x = c.getContext("2d"); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, w, h), a = d.data, v = new Float32Array(w * h); for (let k = 0; k < v.length; k++) v[k] = (a[k * 4] + a[k * 4 + 1] + a[k * 4 + 2]) / 3; const o = Trace.clahe(v, w, h, 8, 3); for (let k = 0; k < v.length; k++) for (let q = 0; q < 3; q++) a[k * 4 + q] += o[k] - v[k]; x.putImageData(d, 0, 0); shots.clear = c.toDataURL("image/jpeg", 0.88); }
+      if (shots.plain) $(".photo").setAttribute("href", clear ? shots.clear : shots.plain); $("[data-a=clear-view]").classList.toggle("on", clear); let g = ""; if (clear && data.px) { const k = W / data.px[0]; for (const [n, horiz] of [[data.px[0], 0], [data.px[1], 1]]) for (let v = 50; v < n; v += 50) { const q = n1(v * k), big = v % 100 === 0; g += `<path d="${horiz ? `M0 ${q}H${W}` : `M${q} 0V${data.h}`}" stroke="#0ff" stroke-width="${big ? 1.2 : 0.5}"/>`; if (big) g += `<text x="${horiz ? 3 : q + 2}" y="${horiz ? q - 4 : 20}" font-size="21" fill="#0ff" stroke="#000" stroke-width="4" paint-order="stroke">${v}</text>`; } } $(".grid").innerHTML = g;
     }
     async function autoTrace() {
       if (!im || busy) return; busy = true; say("Tracing the photo…"); render(); await new Promise(r => setTimeout(r, 30));
       const k = W / im.w, up = p => p.map(q => [q[0] * k, q[1] * k]); let f;
       try { f = Trace.analyze(im, { grass: +$("[name=grass]").value, paint: +$("[name=paint]").value, drives: $("[name=drives]").checked }); } finally { busy = false; }
-      push(); const found = [...f.curb.map(c => ({ t: "curb", p: c.closed ? up(c.p) : toEdge(up(c.p)), closed: c.closed, round: 70, auto: 1 })), ...f.line.map(p => ({ t: "line", p: toEdge(up(p)), auto: 1 })), ...f.row.map(r => ({ t: "row", p: up(r.p), v: r.v.map(q => q * k), n: r.n, both: true, open: !r.spine, auto: 1 })), ...f.roof.map(p => ({ t: "box", p: up(p), closed: true, auto: 1 }))];
+      push(); const found = [...f.curb.map(c => ({ t: "curb", p: c.closed ? up(c.p) : toEdge(up(c.p)), closed: c.closed, round: 70, auto: 1 })), ...f.line.map(p => ({ t: "line", p: toEdge(up(p)), auto: 1 })), ...f.dash.map(p => ({ t: "line", p: toEdge(up(p)), dash: true, auto: 1 })), ...f.row.map(r => ({ t: "row", p: up(r.p), v: r.v.map(q => q * k), n: r.n, both: r.both, auto: 1 })), ...f.roof.map(p => ({ t: "box", p: up(p), closed: true, auto: 1 }))];
       data.items = [...found, ...data.items.filter(o => !o.auto)]; sel = -1; $(".tune").hidden = false; render();
-      say(found.length ? `Traced ${f.roof.length} buildings, ${f.row.length} parking rows, ${f.curb.length} curbs and ${f.line.length} lines. Tap anything wrong to fix or delete it.` : "Nothing clear enough to trace. Draw it with the tools above.");
+      say(found.length ? `Traced ${f.roof.length} buildings, ${f.row.length} parking rows, ${f.curb.length} curbs and ${f.line.length + f.dash.length} lines. Tap anything wrong to fix or delete it.` : "Nothing clear enough to trace. Draw it with the tools above.");
     }
     // Lines that stop just short of the photo's edge run on to it.
     function toEdge(p) {
@@ -363,7 +432,7 @@ label{display:inline-flex;gap:7px;align-items:center}input[type=range]{width:110
     svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", up);
     svg.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0015), pt(e)); }, { passive: false });
 
-    const toSVG = () => `<svg xmlns="${NS}" viewBox="0 0 ${W} ${data.h}" width="${W * 1.6}" height="${Math.round(data.h * 1.6)}" font-family="Georgia, 'Times New Roman', serif"><rect width="${W}" height="${data.h}" fill="#fff"/>${data.items.map(o => draw(o, data.car)).join("")}</svg>`;
+    const toSVG = () => `<svg xmlns="${NS}" viewBox="0 0 ${W} ${data.h}" width="${data.px ? data.px[0] : W * 1.6}" height="${data.px ? data.px[1] : Math.round(data.h * 1.6)}" font-family="Georgia, 'Times New Roman', serif"><rect width="${W}" height="${data.h}" fill="#fff"/>${data.items.map(o => draw(o, data.car)).join("")}</svg>`;
     const toPNG = () => new Promise((ok, no) => { const i = new Image(), u = URL.createObjectURL(new Blob([toSVG()], { type: "image/svg+xml" })); i.onload = () => { const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; c.getContext("2d").drawImage(i, 0, 0); URL.revokeObjectURL(u); c.toBlob(b => b ? ok(b) : no(Error("No image")), "image/png"); }; i.onerror = no; i.src = u; });
     const save = async type => { const blob = type === "png" ? await toPNG() : new Blob([toSVG()], { type: "image/svg+xml" }); if (opt.onSave) { await opt.onSave({ type, blob, data: copy(data) }); return say("Saved."); } const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "accident-sketch." + type; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
     const del = () => { if (data.items[sel]) { push(); data.items.splice(sel, 1); sel = -1; render(); } };
@@ -379,9 +448,10 @@ label{display:inline-flex;gap:7px;align-items:center}input[type=range]{width:110
     root.addEventListener("click", e => {
       const b = e.target.closest("button"), o = data.items[sel]; if (!b) return; if (b.dataset.t) return setTool(b.dataset.t); const a = b.dataset.a;
       if (a === "undo" || a === "back") back(); if (a === "del") del(); if (a === "clear") { if (data.items.length) push(); data.items = []; pend = []; sel = -1; render(); say("Cleared. Undo brings it back."); } if (a === "done") finish(); if (a === "close") finish(true); if (a === "auto") { setTool("select"); autoTrace(); }
-      if (a === "blank") { data = blank(); im = null; $(".empty").hidden = true; $(".again").hidden = false; paper(); fit(); setTool("select"); say("Blank page. Pick a tool to start."); }
+      if (a === "blank") { data = blank(); im = null; shots = {}; $(".photo").removeAttribute("href"); look(false); $(".empty").hidden = true; $(".again").hidden = false; paper(); fit(); setTool("select"); say("Blank page. Pick a tool to start."); }
+      if (a === "check") b.classList.toggle("on", svg.classList.toggle("check")); if (a === "clear-view" && im) look(!clear);
       if (a === "png" || a === "svg") save(a).catch(() => say("The sketch could not be saved.", true));
-      if (o && ["both", "spine", "flip", "kind", "dup"].includes(a)) { push(); delete o.auto; if (a === "both") o.both = !o.both; if (a === "spine") o.open = !o.open; if (a === "flip") o.v = o.v.map(v => -v); if (a === "kind") o.t = o.t === "curb" ? "line" : "curb"; if (a === "dup") { const c = copy(o); c.p = c.p.map(q => [q[0] + 30, q[1] + 30]); data.items.push(c); sel = data.items.length - 1; } render(); }
+      if (o && ["both", "spine", "flip", "kind", "dash", "dup"].includes(a)) { push(); delete o.auto; if (a === "both") o.both = !o.both; if (a === "spine") o.open = !o.open; if (a === "flip") o.v = o.v.map(v => -v); if (a === "kind") o.t = o.t === "curb" ? "line" : "curb"; if (a === "dash") o.dash = !o.dash; if (a === "dup") { const c = copy(o); c.p = c.p.map(q => [q[0] + 30, q[1] + 30]); data.items.push(c); sel = data.items.length - 1; } render(); }
     });
     $(".photo").style.opacity = 0.6; const ro = new ResizeObserver(fit); ro.observe(svg); paper(); setTool("select"); if (opt.photo) openPhoto(opt.photo).catch(() => {}); if (opt.data) setData(opt.data);
     function setData(d) { data = { ...blank(), ...copy(d) }; undo = []; sel = -1; $(".empty").hidden = true; $(".again").hidden = false; paper(); fit(); render(); }
