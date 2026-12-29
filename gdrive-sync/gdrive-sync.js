@@ -17,14 +17,18 @@
   function saveTok() { ls('tok', S.token ? { t: S.token, e: S.exp } : null); }
   function loadTok() { var o = ls('tok'); if (o && o.t && o.e > Date.now() + 30000) { S.token = o.t; S.exp = o.e; return true; } return false; }
   function fresh() { return !!S.token && Date.now() < S.exp; }
-  function schedule() { // proactive refresh while open: desktop can refresh silently; web needs a user gesture
+  /* Google's pass lasts an hour. The desktop app renews it by itself; a browser may only do so right after a tap (see
+   * renewOnTap), so there the end of the pass is told when it comes. */
+  function schedule() {
     clearTimeout(S.rt); if (!S.token) return;
-    var ms = Math.max(5000, S.exp - Date.now() - 5 * 60000);
+    var ms = Math.max(1000, S.exp - Date.now() + (DESK ? -5 * 60000 : 50));
     S.rt = setTimeout(function () {
       if (DESK) getToken().then(function () { emit('signed-in'); }, function () {});
-      else if (!fresh()) emit('signed-out', { reconnect: true });
+      else if (!fresh() && !fromOtherTab()) emit('signed-out', { reconnect: true });
     }, Math.min(ms, 2147483000)); if (S.rt && S.rt.unref) S.rt.unref();
   }
+  /* Another tab of this browser may have renewed the pass already. */
+  function fromOtherTab() { if (fresh()) return true; if (!wantsDrive() || !loadTok()) return false; schedule(); return true; }
   function fetchHint() {
     if (S.hint) return;
     root.fetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)', { headers: { Authorization: 'Bearer ' + S.token } })
@@ -63,16 +67,49 @@
     });
   }
   function use(got) { S.token = got.token; S.exp = got.exp; saveTok(); schedule(); try { fetchHint(); } catch (e) {} return got.token; }
+  /* Whoever needs the pass while Google is being asked waits for that one answer. A tap long after it asks anew: a
+   * window of Google's that was put away on an iPad may never answer. */
   function getToken() {
+    if (S.getting && Date.now() - S.gettingAt < 8000) return S.getting;
     var cfg = { prompt: '' }; if (S.hint) cfg.login_hint = S.hint;
-    return ask(scopeNow(), cfg).then(use);
+    var mine = ask(scopeNow(), cfg).then(use).catch(function (e) {
+      if (S.getting && S.getting !== mine) return S.getting;
+      throw e;
+    });
+    S.getting = mine; S.gettingAt = Date.now();
+    var over = function () { if (S.getting === mine) S.getting = null; };
+    mine.then(over, over);
+    return mine;
+  }
+  /* A request that never ends (the iPad slept, the train went into a tunnel) must not hold up all the others. */
+  function limited(url, opt) {
+    if (typeof AbortController === 'undefined') return root.fetch(url, opt);
+    var size = (opt.body && (opt.body.size || opt.body.length)) || 0, stop = new AbortController();
+    var t = setTimeout(function () { stop.abort(); }, (S.patience || 45000) + size / 40); // 40 KB a second at the least
+    var read = function (r) { // the clock runs until the answer is read whole
+      return r.blob().then(function (b) { clearTimeout(t); return new Response(r.status === 204 || r.status === 205 || r.status === 304 ? null : b, { status: r.status, statusText: r.statusText, headers: r.headers }); });
+    };
+    return root.fetch(url, Object.assign({}, opt, { signal: stop.signal })).then(function (r) { return r.blob && r.status >= 200 ? read(r) : r; })
+      .catch(function (e) { clearTimeout(t); if (e && e.name === 'AbortError') throw new Error('Google Drive did not answer'); throw e; });
+  }
+  /* Google asks for patience now and then. A new file is only sent again where Google surely did not take it. */
+  function patient(url, opt, turn) {
+    turn = turn || 0;
+    var again = function (sure) { return turn < 3 && online() && (sure || (opt.method || 'GET') !== 'POST'); };
+    var wait = function () { return new Promise(function (ok) { setTimeout(ok, (S.pause || 1000) * Math.pow(3, turn) * (0.8 + Math.random() * 0.4)); }).then(function () { return patient(url, opt, turn + 1); }); };
+    return limited(url, opt).then(function (r) {
+      if (r.status === 429 && again(true)) return wait();
+      if (r.status === 403 && again(true)) return r.clone().text().then(function (t) { return /rateLimit/i.test(t) ? wait() : r; });
+      if (r.status >= 500 && again(false)) return wait();
+      return r;
+    }, function (e) { if (again(false)) return wait(); throw e; });
   }
   function gfetch(url, opt, retried) {
     opt = opt || {};
-    var tk = fresh() ? Promise.resolve(S.token) : (DESK || userGesture() ? getToken() : Promise.reject(needReconnect()));
+    var tk = fromOtherTab() || fresh() ? Promise.resolve(S.token) : (S.getting || (DESK || userGesture() ? getToken() : Promise.reject(needReconnect())));
     return tk.then(function (t) {
       var h = Object.assign({}, opt.headers || {}, { Authorization: 'Bearer ' + t });
-      return root.fetch(url, Object.assign({}, opt, { headers: h }));
+      return patient(url, Object.assign({}, opt, { headers: h }));
     }).then(function (r) {
       if (r.status === 401 && !retried) { S.token = null; S.exp = 0; saveTok(); return gfetch(url, opt, true); }
       if (!r.ok) { var e = new Error('Drive HTTP ' + r.status); e.status = r.status; throw e; }
@@ -116,7 +153,35 @@
       emit(online() ? 'error' : 'offline', { error: e }); throw e;
     });
   }
-  function isSignedIn() { return fresh(); }
+  function isSignedIn() { return fresh() || fromOtherTab(); }
+  /* A tap on a button is the moment a browser lets Google be asked, so an ordinary tap renews the pass before it runs
+   * out, or gets a new one. In a design on an iPad it does not: Google's window would cover the drawing for a moment.
+   * There the changes wait on the device until Home is tapped. After a no it is quiet for a while. */
+  function renewOnTap() {
+    if (DESK || !root.document || !root.document.addEventListener) return;
+    var quiet = 0, doc = root.document;
+    function start() { return !!doc.body && doc.body.dataset.printcadView === 'start'; }
+    function renew(margin) {
+      if (!wantsDrive() || S.held || !S.clientId || S.getting || Date.now() < quiet || !online()) return;
+      if (fromOtherTab() && S.exp - Date.now() > margin) return;
+      if (!(root.google && root.google.accounts && root.google.accounts.oauth2)) { loadGIS().catch(function () {}); return; }
+      API_.reconnect().catch(function () { quiet = Date.now() + 10 * 60000; });
+    }
+    doc.addEventListener('click', function (e) {
+      if (!e.isTrusted) return;
+      var hit = e.target && e.target.closest && e.target.closest('button, a, [role=button], summary, label');
+      if (!hit || hit.closest('[data-role=drive], .pcd-settings, .pcs-dlg, .pc-welcome, .workplane-stage')) return;
+      if (start()) renew(20 * 60000); else if (!IOS) renew(5 * 60000);
+    }, true);
+    root.addEventListener('printcad:view', function () { if (start() && userGesture()) renew(20 * 60000); });
+    root.addEventListener('storage', function (e) { if (e.key === LS && !fresh() && fromOtherTab()) emit('signed-in'); });
+    var wake = function () {
+      if (doc.visibilityState === 'hidden' || !wantsDrive()) return;
+      loadGIS().catch(function () {});
+      if (!fromOtherTab() && S.status !== 'connecting' && S.status !== 'signed-out') emit('signed-out', { reconnect: true });
+    };
+    doc.addEventListener('visibilitychange', wake); root.addEventListener('online', wake);
+  }
   function wantsDrive() { return !!ls('on'); }
 
   /* fetch with a fixed token, for the other Drive while designs are copied. */
@@ -215,16 +280,12 @@
     init: function (o) {
       o = o || {}; S.clientId = o.clientId || ''; if (o.appName) S.appName = o.appName; if (o.debounceMs != null) S.debounce = o.debounceMs;
       S.hint = ls('hint') || '';
+      if (!S.tapping) { S.tapping = true; renewOnTap(); }
       if (root.addEventListener) root.addEventListener('online', function () { if (Object.keys(S.queue).length) flush().catch(function () {}); });
       if (ls('on') && S.clientId) {
         if (loadTok()) { schedule(); emit('signed-in'); loadGIS().catch(function () {}); return flush().then(function () { return true; }, function () { return true; }); }
         if (!DESK) { // web: GIS needs a popup, which iOS/most browsers block without a tap. Don't nag; offer Reconnect.
           loadGIS().catch(function () {});
-          if (root.addEventListener && !IOS) { // desktop browsers: refresh silently on the first click/keypress
-            var g = function () { root.removeEventListener('pointerdown', g, true); root.removeEventListener('keydown', g, true);
-              if (!fresh()) API_.reconnect().catch(function () {}); };
-            root.addEventListener('pointerdown', g, true); root.addEventListener('keydown', g, true);
-          }
           emit('signed-out', { reconnect: true }); return Promise.resolve(false);
         }
         emit('connecting');
@@ -234,8 +295,20 @@
     },
     reconnect: function () { // call from a tap: silent (prompt:'') re-grant using the remembered account
       emit('connecting');
+      // Without an answer it is said again that Drive waits; an answer that comes late still counts.
+      clearTimeout(S.ct); S.ct = setTimeout(function () { if (S.status === 'connecting') emit(fresh() ? 'signed-in' : 'signed-out', { reconnect: true }); }, S.answerMs || 20000);
       return getToken().then(function () { emit('signed-in'); return flush(); }).then(function () { return true; },
-        function (e) { emit('signed-out', { reconnect: true, error: e }); throw e; });
+        function (e) { if (fresh()) emit('signed-in'); else emit('signed-out', { reconnect: true, error: e }); throw e; });
+    },
+    /* While the welcome screen asks for the passcode it sees to the connection itself. */
+    hold: function (on) { S.held = !!on; },
+    /* How long the pass still lasts, in ms. */
+    remaining: function () { return fromOtherTab() || fresh() ? S.exp - Date.now() : 0; },
+    /* True once connected; waits for Google's answer while it is being asked, for so long at most. */
+    whenConnected: function (ms) {
+      if (isSignedIn()) return Promise.resolve(true);
+      if (!S.getting) return Promise.resolve(false);
+      return Promise.race([S.getting.then(function () { return true; }, function () { return false; }), new Promise(function (ok) { setTimeout(function () { ok(isSignedIn()); }, ms); })]);
     },
     wantsDrive: wantsDrive,
     signIn: function () {

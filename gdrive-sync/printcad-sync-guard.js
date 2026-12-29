@@ -787,7 +787,15 @@
       return;
     }
     var local = readProject(id);
-    if (!local || !signedIn()) { go(); return; }
+    if (!local) { go(); return; }
+    if (!signedIn()) {
+      // The tap that opens it may just have asked Google: a newer version on Drive must not be missed for a second's wait.
+      var sync = root.PrintCADSync;
+      if (!sync || !sync.whenConnected) { go(); return; }
+      begin('open-' + id, 'Loading project…');
+      sync.whenConnected(6000).then(function (on) { end('open-' + id); if (!on) { go(); return; } opening[id] = false; beforeOpen(id, opts, resume); });
+      return;
+    }
     begin('open-' + id, 'Loading project…');
     findRemote(id).then(function (remote) {
       end('open-' + id);
