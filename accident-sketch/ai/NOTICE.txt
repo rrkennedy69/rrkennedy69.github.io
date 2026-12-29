@@ -1,0 +1,11 @@
+Third-party parts in this folder. All run on the device. Nothing is sent anywhere.
+
+engine.js   ONNX Runtime Web (Microsoft), MIT License. https://github.com/microsoft/onnxruntime
+see.js      MobileSAM image encoder, Apache License 2.0. https://github.com/ChaoningZhang/MobileSAM
+outline.js  Segment Anything mask decoder (Meta), Apache License 2.0. https://github.com/facebookresearch/segment-anything
+            Both model files came from the npm package @geti-ui/smart-tools (Apache License 2.0).
+
+Changes: model weights are stored as 16-bit floats, and all files are compressed and wrapped as JavaScript.
+
+MIT License: https://opensource.org/license/mit
+Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0

@@ -1,7 +1,8 @@
 /* Accident Sketch: turns an overhead photo into a line drawing. Runs fully offline: no network, no dependencies.
    const s = AccidentSketch.mount(element, { photo: fileOrUrl, onSave({ type, blob, data }) {} });
-   s.openPhoto(fileOrUrl) · s.toSVG() · await s.toPNG() · s.getData() · s.setData(data) · s.destroy()
-   Drawing units: the photo is always 1000 wide. */
+   await s.openPhoto(fileOrUrl) (first trace in seconds, done after the closer look) · s.toSVG() · await s.toPNG() · s.getData() · s.setData(data) · s.destroy()
+   Drawing units: the photo is always 1000 wide.
+   Keep the ai folder beside this file: it holds the shape finder (30 MB, loaded on first use). Pass ai: false to do without it. */
 (() => {
 const Trace = (() => {
   const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -198,10 +199,18 @@ left = new Set([...left].filter(s => !top.hit.some(x => x.s === s) && !covers(ou
     return lines;
   }
   function analyze(im, o = {}) {
-    const { w, h, lum } = im, curb = [], roof = []; let g = grassMask(im, o.grass ?? 0.5); im.grass = g; const road = paleRoad(im, g);
+    const { w, h, lum } = im, curb = [], roof = []; let g = grassMask(im, o.grass ?? 0.5); im.grass = g; const blobs = [], clutter = [];
+    // Shapes found by the model (see ai/). Here they get a meaning: grass, small things to ignore, or perhaps a roof.
+    if (o.shapes) { const { sw, sh, list } = o.shapes, Z = w / sw; for (const q of list) {
+      const px = []; let n = 0, x0 = sw, x1 = 0, y0 = sh, y1 = 0; for (let i = 0; i < q.m.length; i++) if (q.m[i]) { const x = i % sw, y = (i / sw) | 0; if (y * Z >= h) continue; px.push(i); n += g[Math.min(h - 1, Math.round(y * Z)) * w + Math.round(x * Z)]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      const share = px.length / (sw * sh), green = n / (px.length || 1); if (green > 0.6 && share < 0.3) { for (let y = Math.ceil(y0 * Z); y < Math.min(h, (y1 + 1) * Z); y++) for (let x = Math.ceil(x0 * Z); x < Math.min(w, (x1 + 1) * Z); x++) if (q.m[Math.min(sh - 1, (y / Z) | 0) * sw + ((x / Z) | 0)]) g[y * w + x] = 1; }
+      else if (green < 0.3) { blobs.push({ px, sw, Z }); // cars and map labels are small and not long; crosswalk stripes are long
+        if (share < 0.012 && px.length > 12) { const b = roofBox(px.map(i => [i % sw, (i / sw) | 0]), 0.02), a = dist(b[0], b[1]), c = dist(b[1], b[2]); if (Math.min(a, c) > sw / 60 && Math.max(a, c) < 3 * Math.min(a, c)) clutter.push(q.m); } } } }
+    const road = paleRoad(im, g);
+    const g0 = g.slice(); // for telling a roof from a whole city block
     // Buildings: solid blocks that fill a rectangle. Two looks: what is left between the grass, and even color grown from seeds.
     const center = b => [mean(b.map(v => v[0])), mean(b.map(v => v[1]))], within = (p, b) => near(p, b, 0), cand = [];
-    const block = (px, grow, W = w, z = 1) => { // z: how many photo pixels wide 1 pixel of the search image is
+    const block = (px, grow, W = w, z = 1, sure = 1) => { // z: how many photo pixels wide 1 pixel of the search image is
       const size = px.length * z * z; if (size < w * h * 0.006 || size > w * h * 0.13) return; let x0 = w, x1 = 0, y0 = h, y1 = 0, tan = 0; const p = []; for (const i of px) { const x = (i % W) * z, y = ((i / W) | 0) * z, k = y * w + x; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); tan += (im.r[k] - im.b[k]) / (lum[k] + 1); p.push([x, y]); }
       const cut = [x0 < 9, x1 > w - 10, y0 < 9, y1 > h - 10]; if ((cut[0] && cut[1]) || (cut[2] && cut[3]) || tan / px.length > 0.16) return;
       // Turn the box to the longest straight edge that is not the edge of the photo.
@@ -212,14 +221,17 @@ left = new Set([...left].filter(s => !top.hit.some(x => x.s === s) && !covers(ou
       // Two sides must show. A street that cuts a corner of the photo shows only one.
       const shows = [0, 1, 2, 3].map(k => { const a = b[k], c = b[(k + 1) % 4]; let v = 0; for (let t = 0.02; t < 1; t += 0.04) { const q = lineAt(a, [c[0] - a[0], c[1] - a[1]], t); if (q[0] > 9 && q[1] > 9 && q[0] < w - 10 && q[1] < h - 10) v++; } return v / 25 * dist(a, c); }); if (cut.some(Boolean) && Math.min(Math.max(shows[0], shows[2]), Math.max(shows[1], shows[3])) < w * 0.09) return;
       // A roof is edged by its shadow or by grass. A patch of road is edged by more road.
+      if (o.shapes) { const at = [], P = Math.max(1, px.length >> 11); let n = 0; for (let j = 0; j < px.length; j += P) { const i = Math.min(h - 1, Math.round(((i => (i / W) | 0)(px[j])) * z)) * w + Math.round((px[j] % W) * z); at.push(lum[i]); n += g0[i]; } const top = [...at].sort((a, b) => b - a)[at.length >> 3]; if (n > at.length * 0.07 || at.filter(q => q < top * 0.45).length > at.length * 0.2) return; } // grass inside, or part of it is shadow
       let L = 0; for (const i of px) L += lum[((i / W) | 0) * z * w + (i % W) * z]; L /= px.length; if (road && L < im.pale[1] * 0.45) return; let all = 0, edged = 0; // that dark is a shadow
       for (let t = 0; t <= 1; t += 0.04) for (const [u, v, du, dv] of [[t, 0, 0, -1], [t, 1, 0, 1], [0, t, -1, 0], [1, t, 1, 0]]) { let n = 0, hit = 0, pale = 0; for (const d of [w / 90, w / 55, w / 38]) { const q = at(u + du * d / s1, v + dv * d / s2); if (!ok(q)) continue; n++; const i = (q[1] | 0) * w + (q[0] | 0); if (g[i] || lum[i] < L * 0.66) hit = 1; if (road && !road[i]) pale = 1; } if (pale) hit = 1;  if (n) { all++; edged += hit; } }
       if (edged < all * 0.42) return;
       const m = center(b), box = b.map(v => { const d = dist(v, m), k = (d + grow * 1.4) / d; return [m[0] + (v[0] - m[0]) * k, m[1] + (v[1] - m[1]) * k]; });
       // A building that is cut off by the photo runs on past its edge.
       [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach((n, i) => { if (!cut[i]) return; let e = 0, best = -2, d; for (let k = 0; k < 4; k++) { const c = [(box[k][0] + box[(k + 1) % 4][0]) / 2 - m[0], (box[k][1] + box[(k + 1) % 4][1]) / 2 - m[1]], l = Math.hypot(...c), v = (c[0] * n[0] + c[1] * n[1]) / l; if (v > best) { best = v; e = k; d = [c[0] / l, c[1] / l]; } } for (const k of [e, (e + 1) % 4]) box[k] = lineAt(box[k], d, w / 12); });
-      cand.push({ score: fill * Math.sqrt(size) * (0.5 + edged / all), m, b: box });
+      cand.push({ score: fill * Math.sqrt(size) * (0.5 + edged / all) * sure, m, b: box });
     };
+    // In a photo of pale roads the shadows are far darker than any roof, so cut them off.
+    for (const q of blobs) { let px = q.px; if (road) { const sun = px.filter(i => lum[Math.min(h - 1, Math.round(((i / q.sw) | 0) * q.Z)) * w + Math.round((i % q.sw) * q.Z)] > im.pale[1] * 0.45); if (sun.length < px.length * 0.88) { const m = new Uint8Array(q.sw * o.shapes.sh); for (const i of sun) m[i] = 1; const big = components(smoothMask(m, q.sw, o.shapes.sh, 2), q.sw, o.shapes.sh, true).sort((a, b) => b.size - a.size)[0]; if (!big || big.size < px.length * 0.25) continue; px = [...big.px]; } } block(px, 0, q.sw, q.Z, 1.6); }
     const inv = Uint8Array.from(g, v => 1 - v); for (const c of components(smoothMask(inv, w, h, Math.round(w / 32), 0.7), w, h, true)) block(c.px, w / 60);
     const z = 4, sw = Math.floor(w / z), sh = Math.floor(h / z), n = sw * sh, soft = [im.r, im.g, im.b].map(c => { const f = blur(c, w, h, 2), o = new Float32Array(n); for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) o[y * sw + x] = f[y * z * w + x * z]; return o; }), wall = new Uint8Array(n);
     for (let y = 1; y < sh - 1; y++) for (let x = 1; x < sw - 1; x++) { const i = y * sw + x; if (Math.hypot(soft[0][i + 1] - soft[0][i - 1], soft[0][i + sw] - soft[0][i - sw]) > 15) wall[i] = 1; }
@@ -229,7 +241,8 @@ left = new Set([...left].filter(s => !top.hit.some(x => x.s === s) && !covers(ou
       for (let k = 0; k < q.length && q.length < n * 0.15; k++) { const i = q[k], x = i % sw; for (const t of [x > 0 ? i - 1 : -1, x < sw - 1 ? i + 1 : -1, i - sw, i + sw]) if (t >= 0 && t < n && !m[t] && !wall[t] && Math.max(Math.abs(soft[0][t] - C[0]), Math.abs(soft[1][t] - C[1]), Math.abs(soft[2][t] - C[2])) < tol) { m[t] = 1; q.push(t); } }
       for (const t of q) tried[t] = 1; if (q.length >= n * 0.15 || q.length < n * 0.006) continue; const big = components(smoothMask(m, sw, sh, 2, 0.55), sw, sh, true).sort((a, b) => b.size - a.size)[0]; if (big) block(big.px, w / 130, sw, z);
     } }
-    cand.sort((a, b) => b.score - a.score); for (const c of cand) if (!roof.some(b => within(c.m, b) || within(center(b), c.b) || c.b.some(p => within(p, b)) && c.b.filter(p => within(p, b)).length > 1)) roof.push(c.b);
+    const paint = stripes(im, o.paint ?? 0.5), isLane = b => paint.filter(s => s.s > 14 && s.l > w / 16 && s.p.every(p => near(p, b, w / 40))).length > 2; // painted on 3 sides or more: a lane, not a roof
+    cand.sort((a, b) => b.score - a.score); for (const c of cand) if (!isLane(c.b) && !roof.some(b => within(c.m, b) || within(center(b), c.b) || c.b.some(p => within(p, b)) && c.b.filter(p => within(p, b)).length > 1)) roof.push(c.b);
     function near(p, b, r) { const m = [mean(b.map(v => v[0])), mean(b.map(v => v[1]))]; let s = 0; return b.every((a, i) => { const c = b[(i + 1) % 4], l = dist(a, c), d = ((c[0] - a[0]) * (p[1] - a[1]) - (c[1] - a[1]) * (p[0] - a[0])) / l, q = Math.sign((c[0] - a[0]) * (m[1] - a[1]) - (c[1] - a[1]) * (m[0] - a[0])); return d * q > -r; }); };
     if (road) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!road[y * w + x] && roof.some(b => near([x, y], b, w / 90))) road[y * w + x] = 1;
     let G = smoothMask(road || g, w, h, Math.round(w / 110)); if (!o.drives) { G = fillGaps(G, w, h, w / 38); G = not(fillGaps(not(G), w, h, w / 70)); } const min = w * h * 0.005;
@@ -242,7 +255,7 @@ left = new Set([...left].filter(s => !top.hit.some(x => x.s === s) && !covers(ou
       for (const p of [...loop.slice(k), ...loop.slice(0, k + 1)]) bad(p) ? flush() : run.push(p); flush();
     }
     const offRoof = s => !roof.some(b => s.p.every(p => near(p, b, w / 40))), offGrass = r => { let n = 0, k = 0; for (let i = 0; i <= 20; i++) for (let j = -4; j <= 4; j++) { const x = Math.round(r.p[0][0] + (r.p[1][0] - r.p[0][0]) * i / 20 + r.v[0] * j / 4), y = Math.round(r.p[0][1] + (r.p[1][1] - r.p[0][1]) * i / 20 + r.v[1] * j / 4); if (x < 0 || y < 0 || x >= w || y >= h) continue; n++; k += g[y * w + x]; } return k < n * 0.25; };
-    const all = stripes(im, o.paint ?? 0.5).filter(offRoof), park = rows(im, all).filter(offGrass);
+    const all = paint.filter(offRoof), park = rows(im, all).filter(offGrass);
     // Faint paint: a second look with the contrast evened out may add whole rows, but only where the first look found none.
     const seen = park.filter(t => t.hits > 3);
     for (const r of rows(im, stripes(im, o.paint ?? 0.5, 0.35).filter(offRoof)).filter(offGrass)) {
@@ -259,15 +272,19 @@ left = new Set([...left].filter(s => !top.hit.some(x => x.s === s) && !covers(ou
     const beside = s => { const m = lineAt(s.p[0], [s.p[1][0] - s.p[0][0], s.p[1][1] - s.p[0][1]], 0.5); return curb.some(c => c.p.some((a, i) => { const b = c.p[i + 1] || (c.closed && c.p[0]); return b && turn(angle([a, b]), angle(s.p)) < 14 && segDist(m, a, b) < w / 28; })); };
     const lane = dashes(all.filter(s => !used.has(s) && !inRow(s)), w), dash = lane.map(d => d.p); for (const d of lane) d.used.forEach(s => used.add(s));
     const onRoad = s => { if (!road) return true; let n = 0; for (let t = 0.1; t < 1; t += 0.1) { const q = lineAt(s.p[0], [s.p[1][0] - s.p[0][0], s.p[1][1] - s.p[0][1]], t); n += G[(q[1] | 0) * w + (q[0] | 0)]; } return n < 3; };
-    const free = all.filter(s => !used.has(s) && !inRow(s) && !beside(s) && onRoad(s)), big = free.filter(s => s.l > w / 8 && s.s > 15), line = free.filter(s => few.has(s) || (s.s > 22 - 14 * (o.paint ?? 0.5) && s.l > w / 8) || (s.l > w / 22 && big.some(b => turn(angle(b.p), angle(s.p)) > 60 && (touch(s, b) || touch(b, s)))));
+    const onThing = s => clutter.some(m => { const { sw, sh } = o.shapes; let n = 0; for (let t = 0.05; t < 1; t += 0.1) { const q = lineAt(s.p[0], [s.p[1][0] - s.p[0][0], s.p[1][1] - s.p[0][1]], t); n += m[Math.min(sh - 1, (q[1] / w * sw) | 0) * sw + ((q[0] / w * sw) | 0)]; } return n > 5; });
+    const free = all.filter(s => !onThing(s)).filter(s => !used.has(s) && !inRow(s) && !beside(s) && onRoad(s)), big = free.filter(s => s.l > w / 8 && s.s > 15), line = free.filter(s => few.has(s) || (s.s > 22 - 14 * (o.paint ?? 0.5) && s.l > w / 8) || (s.l > w / 22 && big.some(b => turn(angle(b.p), angle(s.p)) > 60 && (touch(s, b) || touch(b, s)))));
     // Every row gets its line: down the middle of a double row, or along the closed end of a single one.
     const row = park.filter(r => r.hits > 3), side = (r, k) => { let n = 0; for (let i = 0; i <= 12; i++) for (const d of [1.15, 1.4, 1.7]) { const x = Math.round(r.p[0][0] + (r.p[1][0] - r.p[0][0]) * i / 12 + r.v[0] * k * d), y = Math.round(r.p[0][1] + (r.p[1][1] - r.p[0][1]) * i / 12 + r.v[1] * k * d); if (x >= 0 && y >= 0 && x < w && y < h) n += g[y * w + x]; } return n; };
     for (const r of row) { r.both = r.spine || Math.hypot(...r.v) * 2 > 3.1 * dist(...r.p) / r.n; if (r.both) continue; let k = side(r, 1) - side(r, -1); if (!k) { const m = lineAt(r.p[0], [r.p[1][0] - r.p[0][0], r.p[1][1] - r.p[0][1]], 0.5); k = (m[0] - w / 2) * r.v[0] + (m[1] - h / 2) * r.v[1]; } k = Math.sign(k) || 1; r.p = r.p.map(q => [q[0] + r.v[0] * k, q[1] + r.v[1] * k]); r.v = r.v.map(q => -2 * k * q); }
     const tidy = straighten(curb, w); return { curb: tidy, roof, row, line: flush(line.map(s => s.p), tidy, w), dash };
   }
-  return { prepare, analyze, region, dist, clahe };
+  return { prepare, analyze, region, dist, clahe, roofBox };
 })();
 (() => {
+  // The model files load on first use, from the ai folder beside this file. Without them the simple tracer still works.
+  const HERE = document.currentScript && document.currentScript.src; let eyes = null;
+  const openEyes = base => eyes ||= (async () => { if (!window.AccidentEyes) await Promise.all(["engine", "see", "outline"].map(f => new Promise((ok, no) => { const s = document.createElement("script"); s.src = new URL(f + ".js", base); s.onload = ok; s.onerror = () => no(Error("Missing " + f + ".js")); document.head.append(s); }))); return AccidentEyes.open(); })().catch(e => { eyes = null; throw e; });
   const NS = "http://www.w3.org/2000/svg", W = 1000, { dist } = Trace;
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), n1 = v => +v.toFixed(1), P = p => n1(p[0]) + " " + n1(p[1]), copy = o => JSON.parse(JSON.stringify(o));
   // key: [button, taps it takes (0 = until Done), hint]
@@ -332,6 +349,7 @@ label{display:inline-flex;gap:7px;align-items:center}input[type=range]{width:110
 <div class="bar props" hidden><button data-a="del">Delete</button><label data-for="label">Label <input type="text" name="label"></label><label data-for="n">Stalls <input type="range" name="n" min="1" max="40"></label><button data-a="both">Both sides</button><button data-a="spine">Center line</button><button data-a="flip">Flip side</button><label data-for="round">Corner <input type="range" name="round" min="0" max="200"></label><button data-a="kind">Make thin</button><button data-a="dash">Dashed</button><label data-for="size">Size <input type="range" name="size" min="14" max="60"></label><label data-for="r">Turn <input type="range" name="r" min="-180" max="180"></label><label data-for="car">Vehicle size <input type="range" name="car" min="25" max="220"></label><button data-a="dup">Duplicate</button></div>
 <div class="status" role="status"></div></div>`;
     const $ = q => root.querySelector(q), svg = $("svg"), blank = () => ({ h: 1200, car: 85, items: [] });
+    let seen = null, shot = 0;
     let data = blank(), im = null, view = { x: 0, y: 0, w: W, h: 1200 }, tool = "select", sel = -1, pend = [], undo = [], busy = false;
     const say = (s, err) => { $(".status").textContent = s; $(".status").classList.toggle("err", !!err); };
     const push = (snap = JSON.stringify(data)) => { undo.push(snap); if (undo.length > 80) undo.shift(); };
@@ -365,7 +383,7 @@ label{display:inline-flex;gap:7px;align-items:center}input[type=range]{width:110
       const h = Math.round(W * i.naturalHeight / i.naturalWidth), c = document.createElement("canvas"), draw = w => { c.width = w; c.height = Math.round(h * w / W); const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(i, 0, 0, c.width, c.height); return x; };
       draw(Math.min(2000, i.naturalWidth)); const shown = c.toDataURL("image/jpeg", 0.88), x = draw(800); im = Trace.prepare(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
       if (typeof src !== "string") URL.revokeObjectURL(url);
-      data = { ...blank(), h, px: [i.naturalWidth, i.naturalHeight] }; shots = { plain: shown }; undo = []; look(false); $(".empty").hidden = true; $(".again").hidden = false; paper(); fit(); setTool("select"); return autoTrace();
+      data = { ...blank(), h, px: [i.naturalWidth, i.naturalHeight] }; seen = null; shot++; shots = { plain: shown }; undo = []; look(false); $(".empty").hidden = true; $(".again").hidden = false; paper(); fit(); setTool("select"); await autoTrace(); draw(Math.min(1600, i.naturalWidth)); return lookCloser(c);
     }
     // The photo with its contrast evened out, under a grid marked in the photo's own pixels. For measuring by eye.
     let shots = {}, clear = false;
@@ -373,10 +391,17 @@ label{display:inline-flex;gap:7px;align-items:center}input[type=range]{width:110
       clear = on; if (on && !shots.clear) { const i = new Image(); i.src = shots.plain; await i.decode(); const c = document.createElement("canvas"), w = c.width = i.width, h = c.height = i.height, x = c.getContext("2d"); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, w, h), a = d.data, v = new Float32Array(w * h); for (let k = 0; k < v.length; k++) v[k] = (a[k * 4] + a[k * 4 + 1] + a[k * 4 + 2]) / 3; const o = Trace.clahe(v, w, h, 8, 3); for (let k = 0; k < v.length; k++) for (let q = 0; q < 3; q++) a[k * 4 + q] += o[k] - v[k]; x.putImageData(d, 0, 0); shots.clear = c.toDataURL("image/jpeg", 0.88); }
       if (shots.plain) $(".photo").setAttribute("href", clear ? shots.clear : shots.plain); $("[data-a=clear-view]").classList.toggle("on", clear); let g = ""; if (clear && data.px) { const k = W / data.px[0]; for (const [n, horiz] of [[data.px[0], 0], [data.px[1], 1]]) for (let v = 50; v < n; v += 50) { const q = n1(v * k), big = v % 100 === 0; g += `<path d="${horiz ? `M0 ${q}H${W}` : `M${q} 0V${data.h}`}" stroke="#0ff" stroke-width="${big ? 1.2 : 0.5}"/>`; if (big) g += `<text x="${horiz ? 3 : q + 2}" y="${horiz ? q - 4 : 20}" font-size="21" fill="#0ff" stroke="#000" stroke-width="4" paint-order="stroke">${v}</text>`; } } $(".grid").innerHTML = g;
     }
+    // The model looks at the photo, then the trace is drawn again with what it saw. If the drawing was changed meanwhile, it is left alone.
+    async function lookCloser(photo) {
+      const mine = shot, was = JSON.stringify(data.items), base = opt.ai === false ? null : opt.ai || (HERE && new URL("ai/", HERE).href); if (!base) return;
+      const note = s => { if (mine === shot && !busy) say(s); };
+      try { note("First trace is ready. Looking closer…"); const e = await openEyes(base); if (mine !== shot) return; await e.look(photo); if (mine !== shot) return; const f = await e.shapes(k => note(`First trace is ready. Looking closer… ${Math.round(k * 100)}%`)); if (mine !== shot) return; seen = { e, f }; if (!pend.length && JSON.stringify(data.items) === was) await autoTrace(); else say("A closer look is ready. Your changes were kept. Press Auto trace to use it."); }
+      catch (e) { console.warn("Accident Sketch:", e); note("The closer look is not available here, so this is the simple trace."); }
+    }
     async function autoTrace() {
       if (!im || busy) return; busy = true; say("Tracing the photo…"); render(); await new Promise(r => setTimeout(r, 30));
       const k = W / im.w, up = p => p.map(q => [q[0] * k, q[1] * k]); let f;
-      try { f = Trace.analyze(im, { grass: +$("[name=grass]").value, paint: +$("[name=paint]").value, drives: $("[name=drives]").checked }); } finally { busy = false; }
+      try { f = Trace.analyze(im, { grass: +$("[name=grass]").value, paint: +$("[name=paint]").value, drives: $("[name=drives]").checked, shapes: seen && seen.f }); } finally { busy = false; }
       push(); const found = [...f.curb.map(c => ({ t: "curb", p: c.closed ? up(c.p) : toEdge(up(c.p)), closed: c.closed, round: 70, auto: 1 })), ...f.line.map(p => ({ t: "line", p: toEdge(up(p)), auto: 1 })), ...f.dash.map(p => ({ t: "line", p: toEdge(up(p)), dash: true, auto: 1 })), ...f.row.map(r => ({ t: "row", p: up(r.p), v: r.v.map(q => q * k), n: r.n, both: r.both, auto: 1 })), ...f.roof.map(p => ({ t: "box", p: up(p), closed: true, auto: 1 }))];
       data.items = [...found, ...data.items.filter(o => !o.auto)]; sel = -1; $(".tune").hidden = false; render();
       say(found.length ? `Traced ${f.roof.length} buildings, ${f.row.length} parking rows, ${f.curb.length} curbs and ${f.line.length + f.dash.length} lines. Tap anything wrong to fix or delete it.` : "Nothing clear enough to trace. Draw it with the tools above.");
@@ -402,8 +427,15 @@ label{display:inline-flex;gap:7px;align-items:center}input[type=range]{width:110
       push(); if (t === "box") tidy(o.p); data.items.push(o); sel = data.items.length - 1; setTool("select", true);
       say(t === "row" ? "Set the stall count. Drag the blue dots to fit the row and its angle." : "Drag the blue dots to adjust it."); if (t === "name") $("[name=label]").focus();
     }
+    // The most box-like shape under a tap.
+    async function roofAt(p) {
+      const { sw, sh, list } = await seen.e.at([p[0] / W, p[1] / data.h]); let top = null;
+      for (const q of list) { const px = []; for (let i = 0; i < q.m.length; i++) if (q.m[i]) px.push([i % sw, (i / sw) | 0]); if (px.length < sw * sh * 0.002 || px.length > sw * sh * 0.3) continue; const b = Trace.roofBox(px, 0.01), fill = px.length / (dist(b[0], b[1]) * dist(b[1], b[2]) || 1), s = Math.min(fill, 1) * q.score; if (fill > 0.6 && (!top || s > top.s)) top = { s, b }; }
+      if (!top) return say("No clear roof there. Use Box and tap 3 corners.", true); const b = top.b.map(q => q.map(v => v * W / sw)); push(); tidy(b); data.items.push({ t: "box", p: b, closed: true }); render(); say("Roof boxed. Tap the next one, or Select to adjust.");
+    }
     function tap(p, e) {
       if (tool === "select") { const g = e.target.closest(".items [data-i]"); sel = g ? +g.dataset.i : -1; return render(); }
+      if (tool === "roof" && seen && p[0] > 0 && p[1] > 0 && p[0] < W && p[1] < data.h) return void roofAt(p).catch(() => say("That roof could not be read. Use Box and tap 3 corners.", true));
       if (tool === "roof") {
         const k = im && im.w / W, r = im && p[0] > 0 && p[1] > 0 && p[0] < W && p[1] < data.h ? Trace.region(im, p[0] * k, p[1] * k) : null; if (!r || r.share < 0.002 || r.share > 0.3) return say("No clear roof there. Use Box and tap 3 corners.", true);
         push(); tidy(r.box.map(q => [q[0] / k, q[1] / k])); data.items.push({ t: "box", p: r.box.map(q => [q[0] / k, q[1] / k]), closed: true }); say("Roof boxed. Tap the next one, or Select to adjust."); return render();
@@ -454,8 +486,8 @@ label{display:inline-flex;gap:7px;align-items:center}input[type=range]{width:110
       if (o && ["both", "spine", "flip", "kind", "dash", "dup"].includes(a)) { push(); delete o.auto; if (a === "both") o.both = !o.both; if (a === "spine") o.open = !o.open; if (a === "flip") o.v = o.v.map(v => -v); if (a === "kind") o.t = o.t === "curb" ? "line" : "curb"; if (a === "dash") o.dash = !o.dash; if (a === "dup") { const c = copy(o); c.p = c.p.map(q => [q[0] + 30, q[1] + 30]); data.items.push(c); sel = data.items.length - 1; } render(); }
     });
     $(".photo").style.opacity = 0.6; const ro = new ResizeObserver(fit); ro.observe(svg); paper(); setTool("select"); if (opt.photo) openPhoto(opt.photo).catch(() => {}); if (opt.data) setData(opt.data);
-    function setData(d) { data = { ...blank(), ...copy(d) }; undo = []; sel = -1; $(".empty").hidden = true; $(".again").hidden = false; paper(); fit(); render(); }
-    return { openPhoto, autoTrace, toSVG, toPNG, getData: () => copy(data), setData, destroy() { ro.disconnect(); root.innerHTML = ""; } };
+    function setData(d) { shot++; seen = null; data = { ...blank(), ...copy(d) }; undo = []; sel = -1; $(".empty").hidden = true; $(".again").hidden = false; paper(); fit(); render(); }
+    return { openPhoto, autoTrace, toSVG, toPNG, getData: () => copy(data), setData, destroy() { shot++; ro.disconnect(); root.innerHTML = ""; } };
   }
   window.AccidentSketch = { mount };
 })();
