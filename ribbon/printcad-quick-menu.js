@@ -32,6 +32,7 @@
     { key: "shape:Cone", label: "Cone", short: "Cone", group: "Create", icon: "<ellipse cx='12' cy='18' rx='7' ry='2.5'/><path d='M5 18 L12 4 L19 18'/>" },
     { key: "shape:Torus", label: "Torus", short: "Torus", group: "Create", icon: "<ellipse cx='12' cy='12' rx='8' ry='3.2'/><ellipse cx='12' cy='12' rx='3' ry='1.2'/>" },
     { key: "sketch-mode", label: "Sketch", short: "Sketch", group: "Create", icon: "<path d='M4 16l8-8 4 4-8 8H4v-4z'/><path d='M12 8l3-3 4 4-3 3'/>" },
+    { key: "keyClone", label: "Key Clone", short: "Key", group: "Create", icon: "<circle cx='8' cy='12' r='4.5'/><path d='M12.5 11h2l1.5 2 1.5-2h2l1.5 1.5-1.5 1.5h-7'/>" },
     { key: "loftSketches", label: "Loft sketches", short: "Loft", group: "Create", icon: "<path d='M5 16c3-8 11-8 14 0'/><path d='M7 8c2 4 8 4 10 0'/>" },
     { key: "shape:Counterbore", label: "Counterbore", short: "Cbore", group: "Create", icon: "<circle cx='12' cy='12' r='4'/><circle cx='12' cy='12' r='8'/>" },
     { key: "shape:Countersink", label: "Countersink", short: "Csink", group: "Create", icon: "<path d='M4 16 L12 6 L20 16'/><path d='M8 16h8'/>" },
