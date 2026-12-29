@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accident sketch</title>
+<style>html,body{margin:0;height:100%}#sketch{height:100vh;height:100dvh}</style>
+</head>
+<body>
+<div id="sketch"></div>
+<script src="accident-sketch.js"></script>
+<script>
+  // To embed: copy accident-sketch.js, add a div, and call mount.
+  // Pass onSave({ type, blob, data }) to receive the sketch instead of a download.
+  window.sketch = AccidentSketch.mount(document.getElementById("sketch"));
+</script>
+</body>
+</html>
