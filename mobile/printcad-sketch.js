@@ -299,6 +299,13 @@
       b.innerHTML = '<span class="shape-menu-thumb" style="--shape-icon:url(' + ICON + ')"><img alt="" draggable="false" src="' + ICON + '"></span><span>Sketch</span>';
       b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); open(); });
       var third = list.children[2]; list.insertBefore(b, third || null);
+      // And Key Clone after it, which opens its own page.
+      var k = document.createElement("button"), pic = "/assets/editor/shape-icons-gray/key-clone.svg"; k.type = "button"; k.className = "shape-menu-item printcad-key-tile"; k.title = "Key Clone";
+      k.setAttribute("aria-label", "Key Clone"); k.setAttribute("data-pctip-title", "Key Clone");
+      k.style.setProperty("--shape-default-color", "#c9a24a");
+      k.innerHTML = '<span class="shape-menu-thumb" style="--shape-icon:url(' + pic + ')"><img alt="" draggable="false" src="' + pic + '"></span><span>Key Clone</span>';
+      k.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); window.dispatchEvent(new Event("printcaddy:key-clone")); });
+      list.insertBefore(k, b.nextSibling);
     });
   }
   new MutationObserver(addTile).observe(document.documentElement, { childList: true, subtree: true });
