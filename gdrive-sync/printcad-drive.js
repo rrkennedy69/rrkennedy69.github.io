@@ -138,7 +138,39 @@
   function actBegin(id, label, progress) { var A = window.PrintCADActivity; if (A) A.begin(id, label, progress); }
   function actUpdate(id, progress, label) { var A = window.PrintCADActivity; if (A) A.update(id, progress, label); }
   function actEnd(id, saved) { var A = window.PrintCADActivity; if (A) A.end(id, saved ? { saved: true, label: "Saved" } : null); }
+  /* The designs whose last change is not on Drive yet, kept over a restart: they are sent as soon as Drive is there. */
+  var OWED = "printcad.driveWaiting";
+  function owed() { try { var o = JSON.parse(localStorage.getItem(OWED) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+  function owe(id, time) { var o = owed(); o[id] = Math.max(Number(o[id]) || 0, time || Date.now()); try { localStorage.setItem(OWED, JSON.stringify(o)); } catch (e) {} }
+  function paid(id, time) { var o = owed(); if (!(id in o) || o[id] > time) return; delete o[id]; try { localStorage.setItem(OWED, JSON.stringify(o)); } catch (e) {} }
+  /* Sends what was changed here while Drive was away, one design after the other so that only one is in memory. */
+  function catchUp(times) {
+    var a = app(); if (!a || !saveSettings.syncDrive) return Promise.resolve(0);
+    var o = owed(), sent = 0, enough = false;
+    var list = a.listDesigns().filter(function (d) {
+      if (waiting[d.id]) return false;
+      return d.id in o || (times && d.id in times && (d.updatedAt || 0) > times[d.id] + 1);
+    });
+    Object.keys(o).forEach(function (id) { if (!a.listDesigns().some(function (d) { return d.id === id; })) paid(id, Infinity); });
+    if (list.length) setStatus("saving");
+    return list.reduce(function (p, d) {
+      return p.then(function () { return enough || !S.isSignedIn() ? null : Promise.all([engine(), a.designBytes(d.id), thumbBytes(d.id)]); }).then(function (r) {
+        if (!r) return;
+        if (!r[1]) { paid(d.id, Infinity); return; }
+        var one = { id: d.id, name: d.name, createdAt: d.createdAt, lastModified: d.updatedAt || Date.now(), bytes: r[1], thumb: r[2], objectCount: d.shapes };
+        // Changed on both sides: the person is asked about that one, and the rest waits for the answer.
+        return r[0].saveDesign(one).then(function (res) { if (res && res.status === "remote-newer") enough = true; else sent++; paid(d.id, one.lastModified); return saved(one, res); });
+      });
+    }, Promise.resolve()).then(function () { if (list.length) setStatus("saved"); return sent; }, function (e) { setStatus(navigator.onLine === false ? "offline" : "error"); retrySoon(); throw e; });
+  }
+  /* After a failure it tries again by itself, less and less often. */
+  var retryTimer = 0, failures = 0;
+  function retrySoon() {
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(function () { if (S.isSignedIn() && navigator.onLine !== false) { flushAll(); if (Object.keys(owed()).length && !Object.keys(waiting).length) catchUp().catch(function () {}); } }, Math.min(300000, 10000 * Math.pow(2, failures++)));
+  }
   function queue(id, name, bytes, lastModified) {
+    owe(id, lastModified);
     waiting[id] = { id: id, name: name, bytes: bytes, lastModified: lastModified || Date.now() };
   }
   function flushOne(id) {
@@ -148,9 +180,9 @@
     if (info.shapes != null) d.objectCount = info.shapes;
     setStatus("saving");
     return Promise.all([engine(), thumbBytes(id)]).then(function (r) { d.thumb = r[1]; return r[0].saveDesign(d); }).then(function (res) { return saved(d, res); })
-      .then(function (res) { setStatus("saved"); return res; }, function (e) {
+      .then(function (res) { failures = 0; paid(id, d.lastModified); setStatus("saved"); return res; }, function (e) {
         if (!waiting[id]) waiting[id] = d; // keep it dirty for the next try
-        setStatus(navigator.onLine === false ? "offline" : "error"); throw e;
+        setStatus(!S.isSignedIn() ? "signed-out" : navigator.onLine === false ? "offline" : "error"); retrySoon(); throw e;
       });
   }
   function flushAll() {
@@ -172,7 +204,8 @@
   window.addEventListener("printcad:design-saved", function (e) {
     var d = e.detail || {};
     if (restoring || !d.projectId || !d.bytes) return;
-    if (!saveSettings.syncDrive || !S.isSignedIn()) return; // nothing queued while signed out; "Back up all" catches up
+    if (!saveSettings.syncDrive || !S.wantsDrive()) return;
+    if (!S.isSignedIn()) { owe(d.projectId, d.updatedAt); return; } // sent once Drive is connected again
     queue(d.projectId, d.name, d.bytes, d.updatedAt);
     if (document.visibilityState === "hidden" && saveSettings.saveOnLeave) flushAll();
   });
@@ -310,12 +343,23 @@
       return E.tidy().catch(function (e) { console.warn("PrintCaddy Drive tidy:", e); }).then(function () { return r; });
     });
   }
-  function autoSync() {
-    if (synced || switching || !S.isSignedIn() || !app()) return; synced = true;
-    engine().then(lookAtDrive)
-      .then(function (r) { noticeMoved(r); return adoptRemote(r && r.remoteOnly).then(function () { return r; }); })
-      .then(function () { return flushAll(); }).catch(function (e) { synced = false; console.warn("PrintCaddy Drive sync:", e); });
+  var looking = null;
+  function fullSync() {
+    if (looking) return looking;
+    if (switching || !S.isSignedIn() || !app()) return Promise.reject(new Error("Google Drive is not connected"));
+    synced = true;
+    looking = flushAll().then(engine).then(lookAtDrive)
+      .then(function (r) { noticeMoved(r); return adoptRemote(r && r.remoteOnly).then(function () { return catchUp(r && r.times); }).then(function () { return r; }); });
+    var over = function () { looking = null; };
+    looking.then(over, over);
+    return looking;
   }
+  function autoSync() {
+    if (synced || switching || !S.isSignedIn() || !app()) return;
+    fullSync().catch(function (e) { synced = false; retryLook(); console.warn("PrintCaddy Drive sync:", e); });
+  }
+  var lookTimer = 0;
+  function retryLook() { clearTimeout(lookTimer); lookTimer = setTimeout(autoSync, 30000); }
   function setStatus(st) {
     render(st);
     if (st === "saving") actBegin("pcd-status", "Saving to Drive…");
@@ -338,21 +382,20 @@
     dot.hidden = false;
     actBegin("home-sync", "Syncing…");
     return new Promise(function (ok) { setTimeout(ok, 400); }) // let the design being left finish saving
-      .then(flushAll).then(function () { return engine(); }).then(lookAtDrive)
-      .then(function (r) { return adoptRemote(r && r.remoteOnly).then(function () { return r; }); })
+      .then(fullSync)
       .then(function (r) { window.dispatchEvent(new CustomEvent("printcad:home-synced", { detail: { why: why, result: r } })); return true; },
         function (e) { try { console.info("PrintCaddy Drive home sync skipped:", e && e.message || e); } catch (x) {} return false; })
       .finally(function () { homeBusy = false; dot.hidden = true; actEnd("home-sync"); });
   }
   var wasStart = false;
   window.addEventListener("printcad:app-ready", function () { var st = onStart(); if (st && !wasStart && document.body.dataset.printcadSeen) homeSync("home"); wasStart = st; document.body.dataset.printcadSeen = "1"; });
-  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && onStart()) homeSync("visible"); });
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState !== "visible") return; if (onStart()) homeSync("visible"); else sendWaiting(); });
   window.addEventListener("pageshow", function (e) { if (e.persisted && onStart()) homeSync("pageshow"); });
 
 
   /* ---------- UI ---------- */
   var el = {}, statusText = {
-    "signed-out": "Not signed in", reconnect: "Drive paused – tap Reconnect", connecting: "Connecting…", "signed-in": "Google Drive on",
+    "signed-out": "Not signed in", reconnect: "Drive waits. Changes are safe on this device and go up when it reconnects.", connecting: "Connecting…", "signed-in": "Google Drive on",
     pending: "Changes waiting…", saving: "Saving to Drive…", saved: "Saved to Drive", error: "Drive error", offline: "Offline – will retry"
   };
   function btn(label, fn, cls) { var b = document.createElement("button"); b.type = "button"; b.textContent = label; b.onclick = fn; if (cls) b.className = cls; return b; }
@@ -378,7 +421,7 @@
     var drive = document.createElement("button"); drive.type = "button"; drive.className = "pc-header-btn pc-header-drive"; drive.setAttribute("data-role", "drive");
     drive.addEventListener("click", function () {
       if (S.isSignedIn()) syncHeader().catch(function () {});
-      else (S.wantsDrive && S.wantsDrive() ? S.reconnect() : S.signIn()).catch(function (e) { console.warn("PrintCAD sign-in:", e); });
+      else (S.wantsDrive && S.wantsDrive() ? S.reconnect().then(syncHeader) : S.signIn()).catch(function (e) { console.warn("PrintCAD sign-in:", e); });
     });
     var settings = document.createElement("button"); settings.type = "button"; settings.className = "pc-header-btn pc-header-settings"; settings.textContent = "Settings"; settings.setAttribute("aria-label", "Settings");
     settings.addEventListener("click", openSettings);
@@ -416,7 +459,7 @@
       var status = w.querySelector("[data-role=status]"), drive = w.querySelector("[data-role=drive]");
       if (!status || !drive) return;
       var home = !!w.closest(".dashboard-topbar");
-      var tip = on ? (headerStatus[st] || statusText[st] || "Drive on") : (rc ? "Reconnect Google Drive" : "Sign in to Google Drive");
+      var tip = on ? (headerStatus[st] || statusText[st] || "Drive on") : (rc ? "Sync with Google Drive" : "Sign in to Google Drive");
       // The button itself tells the state: green when everything is on Drive, red after an error, plain otherwise.
       status.hidden = true;
       drive.setAttribute("data-sync", !on ? "" : st === "error" ? "error" : st === "saved" || st === "signed-in" ? "ok" : "");
@@ -425,7 +468,7 @@
         drive.classList.toggle("is-on", !!on);
         drive.classList.toggle("is-syncing", st === "saving" || st === "pending" || st === "connecting");
       } else {
-        var word = on ? "Sync" : (rc ? "Reconnect" : "Sign in");
+        var word = on || rc ? "Sync" : "Sign in";
         if (drive.textContent !== word || drive.querySelector("svg")) drive.textContent = word;
         drive.classList.remove("is-on", "is-syncing");
       }
@@ -663,7 +706,7 @@
       var close = document.createElement("button"); close.type = "button"; close.className = "pc-header-btn"; close.textContent = "Close";
       close.addEventListener("click", function () { overlay.remove(); });
       head.appendChild(title); head.appendChild(close);
-      box.appendChild(head); box.appendChild(makeSaveSection()); box.appendChild(makePanel(false).w);
+      box.appendChild(head); box.appendChild(makeSaveSection()); box.appendChild(makePanel(false).w); if (window.PrintCaddyWelcome) box.appendChild(window.PrintCaddyWelcome.panel());
       /* The whole settings window works without a design open too: what it changes is the default for new designs. */
       var all = document.createElement("button"); all.type = "button"; all.className = "pc-header-btn pc-start-settings-all"; all.textContent = "All settings";
       all.addEventListener("click", function () { overlay.remove(); window.dispatchEvent(new Event("printcaddy:open-start-settings")); });
@@ -678,7 +721,7 @@
       [].forEach.call(document.querySelectorAll("[data-printcad-drive-settings]"), function (slot) {
         var added = false;
         if (!slot.querySelector(".pc-save-settings")) { slot.insertBefore(makeSaveSection(), slot.firstChild); added = true; }
-        if (!slot.querySelector(".pcd-settings")) { slot.appendChild(makePanel(false).w); added = true; }
+        if (!slot.querySelector(".pcd-settings")) { slot.appendChild(makePanel(false).w); if (window.PrintCaddyWelcome) slot.appendChild(window.PrintCaddyWelcome.panel()); added = true; }
         if (added) render();
       });
       paintSave();
@@ -731,7 +774,7 @@
     new MutationObserver(function () { placeHeaders(); fill(); placeSyncBtn(); }).observe(document.body, { childList: true, subtree: true });
     fill();
   }
-  S.onStatus(function (st) { render(st); if (st === "signed-out" && !S.wantsDrive()) noteOnDrive(null); else tellCover(); if (st === "signed-in") { autoSync(); flushAll(); } });
+  S.onStatus(function (st) { render(st); if (st === "signed-out" && !S.wantsDrive()) noteOnDrive(null); else tellCover(); if (st === "signed-out") synced = false; if (st === "signed-in") { autoSync(); flushAll(); } });
   window.addEventListener("printcad:app-ready", function () { render(S.isSignedIn() ? "signed-in" : "signed-out"); autoSync(); });
   window.addEventListener("printcad:view", function () { render(); });
 
@@ -742,5 +785,5 @@
   }
   watchProjectList();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
-  window.PrintCADDrive = { changeDrive: changeDrive, backupAll: backupAll, restore: restore, cleanup: cleanup, engine: engine, homeSync: homeSync, syncEveryMs: saveSettings.intervalMs, runSyncTick: syncTick, saveNow: function () { return commitNow("now"); }, getSaveSettings: function () { return window.PrintCADSaveSettings.get(); }, setSaveSettings: writeSaveSettings, dirtyCount: function () { return deviceDirty ? 1 : Object.keys(waiting).length; } };
+  window.PrintCADDrive = { changeDrive: changeDrive, backupAll: backupAll, restore: restore, cleanup: cleanup, engine: engine, homeSync: homeSync, syncEveryMs: saveSettings.intervalMs, fullSync: fullSync, owed: function () { return Object.keys(owed()).length; }, runSyncTick: syncTick, saveNow: function () { return commitNow("now"); }, getSaveSettings: function () { return window.PrintCADSaveSettings.get(); }, setSaveSettings: writeSaveSettings, dirtyCount: function () { return deviceDirty ? 1 : Object.keys(waiting).length; } };
 })();
