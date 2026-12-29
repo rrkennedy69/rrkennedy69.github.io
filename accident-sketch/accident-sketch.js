@@ -135,6 +135,25 @@ left = new Set([...left].filter(s => !top.hit.some(x => x.s === s) && !covers(ou
     for (let i = closed ? 0 : 1; i < out.length - (closed ? 0 : 1); i++) { const n = out.length, a = out[(i + n - 1) % n], v = out[i], c = out[(i + 1) % n], b = dist(a, c), m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2]; if (b > w / 9 || dist(m, v) < b * 0.8 || Math.max(dist(a, v), dist(c, v)) > 2.2 * Math.min(dist(a, v), dist(c, v))) continue; const d = [v[0] - m[0], v[1] - m[1]]; if (closed && n < 7) continue; out.splice(i, 1, [a[0] + d[0], a[1] + d[1]], [c[0] + d[0], c[1] + d[1]]); i++; }
     return out;
   }
+  // Grow a mask by d pixels.
+  function grow(m, w, h, d) {
+    const f = new Float32Array(w * h).fill(1e6), D = 1.36; for (let i = 0; i < f.length; i++) if (m[i]) f[i] = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (x) f[i] = Math.min(f[i], f[i - 1] + 1); if (y) { f[i] = Math.min(f[i], f[i - w] + 1); if (x) f[i] = Math.min(f[i], f[i - w - 1] + D); if (x < w - 1) f[i] = Math.min(f[i], f[i - w + 1] + D); } }
+    for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) { const i = y * w + x; if (x < w - 1) f[i] = Math.min(f[i], f[i + 1] + 1); if (y < h - 1) { f[i] = Math.min(f[i], f[i + w] + 1); if (x) f[i] = Math.min(f[i], f[i + w - 1] + D); if (x < w - 1) f[i] = Math.min(f[i], f[i + w + 1] + D); } }
+    return Uint8Array.from(f, v => v <= d ? 1 : 0);
+  }
+  const not = m => Uint8Array.from(m, v => 1 - v), fillGaps = (m, w, h, d) => not(grow(not(grow(m, w, h, d)), w, h, d));
+  // Cut across side trips: where the line wanders off and comes back close by, go straight on.
+  function cutInlets(p, closed, w) {
+    for (let again = true; again;) { again = false; const n = p.length;
+      // At a dead end the curb turns back. That is the street itself, not a side trip.
+      const back = (i, j) => { const a = closed ? p[(i + n - 1) % n] : p[i - 1], b = p[i], c = p[j % n], d = closed ? p[(j + 1) % n] : p[j + 1]; return a && d && (b[0] - a[0]) * (d[0] - c[0]) + (b[1] - a[1]) * (d[1] - c[1]) < -0.5 * dist(a, b) * dist(c, d); };
+      for (let i = 0; i < n && !again; i++) for (let k = Math.min(6, n - (closed ? 3 : 1)); k >= 2; k--) { if (!closed && i + k >= n) continue; let l = 0; for (let j = i; j < i + k; j++) l += dist(p[j % n], p[(j + 1) % n]); const c = dist(p[i], p[(i + k) % n]); if (c < w / 7 && l > c * 1.35 && l < w / 2.4 && !back(i, i + k) && !(closed && n - k < 4)) { const drop = new Set(); for (let j = i + 1; j < i + k; j++) drop.add(j % n); p = p.filter((_, j) => !drop.has(j)); again = true; break; } }
+    }
+    return p;
+  }
+  // After a cut, take out corners that hardly turn.
+  const smooth2 = (p, w) => { for (let i = 1; i < p.length - 1; i++) if (turn(angle([p[i - 1], p[i]]), angle([p[i], p[i + 1]])) < 11 || dist(p[i - 1], p[i]) < w / 45) { p.splice(i, 1); i = Math.max(0, i - 2); } return p; };
   function analyze(im, o = {}) {
     const { w, h, lum } = im, curb = [], roof = []; let g = grassMask(im, o.grass ?? 0.5); im.grass = g;
     // Buildings: solid blocks that fill a rectangle. Two looks: what is left between the grass, and even color grown from seeds.
@@ -167,13 +186,13 @@ left = new Set([...left].filter(s => !top.hit.some(x => x.s === s) && !covers(ou
     } }
     cand.sort((a, b) => b.score - a.score); for (const c of cand) if (!roof.some(b => within(c.m, b) || within(center(b), c.b) || c.b.some(p => within(p, b)) && c.b.filter(p => within(p, b)).length > 1)) roof.push(c.b);
     function near(p, b, r) { const m = [mean(b.map(v => v[0])), mean(b.map(v => v[1]))]; let s = 0; return b.every((a, i) => { const c = b[(i + 1) % 4], l = dist(a, c), d = ((c[0] - a[0]) * (p[1] - a[1]) - (c[1] - a[1]) * (p[0] - a[0])) / l, q = Math.sign((c[0] - a[0]) * (m[1] - a[1]) - (c[1] - a[1]) * (m[0] - a[0])); return d * q > -r; }); };
-    let G = smoothMask(g, w, h, Math.round(w / 110)); const min = w * h * 0.005;
+    let G = smoothMask(g, w, h, Math.round(w / 110)); if (!o.drives) { G = fillGaps(G, w, h, w / 38); G = not(fillGaps(not(G), w, h, w / 70)); } const min = w * h * 0.005;
     for (const c of components(G, w, h, true)) { let s = 0; for (const i of c.px) s += lum[i]; if (c.size < min || (c.size < w * h * 0.03 && !c.edge && s / c.size < 84)) for (const i of c.px) G[i] = 0; } // small dark round blobs are trees
     for (const c of components(G, w, h, false)) if (c.size < min) for (const i of c.px) G[i] = 1;
     for (const loop of contours(G, w, h)) {
       const bad = p => p[0] <= 2 || p[1] <= 2 || p[0] >= w - 2 || p[1] >= h - 2 || im.skip[p[1] * w + p[0]] > 0.01 || roof.some(b => near(p, b, w / 26)), k = loop.findIndex(bad);
-      if (k < 0) { const p = smooth(loop, true, w); if (p.length > 2) curb.push({ p, closed: true }); continue; }
-      let run = []; const flush = () => { if (run.length > w / 9) { const p = smooth(run, false, w); const cutOff = [run[0], run[run.length - 1]].some(q => roof.some(b => near(q, b, w / 20))); if (dist(p[0], p[p.length - 1]) > w / 16 && !(cutOff && run.length < w * 0.62 && ![run[0], run[run.length - 1]].some(q => q[0] < 5 || q[1] < 5 || q[0] > w - 6 || q[1] > h - 6))) curb.push({ p, closed: false }); } run = []; };
+      if (k < 0) { const p = smooth(loop, true, w); /* islands keep their shape */ if (p.length > 2) curb.push({ p, closed: true }); continue; }
+      let run = []; const flush = () => { if (run.length > w / 9) { let p = smooth(run, false, w); if (!o.drives) p = smooth2(simplify(cutInlets(p, false, w), w / 48), w); if ([0, 1].some(k => p.every(q => q[k] < w / 50) || p.every(q => q[k] > (k ? h : w) - w / 50))) { run = []; return; } /* only the photo's own edge */ const cutOff = [run[0], run[run.length - 1]].some(q => roof.some(b => near(q, b, w / 20))); if (dist(p[0], p[p.length - 1]) > w / 16 && !(cutOff && run.length < w * 0.62 && ![run[0], run[run.length - 1]].some(q => q[0] < 5 || q[1] < 5 || q[0] > w - 6 || q[1] > h - 6))) curb.push({ p, closed: false }); } run = []; };
       for (const p of [...loop.slice(k), ...loop.slice(0, k + 1)]) bad(p) ? flush() : run.push(p); flush();
     }
     const all = stripes(im, o.paint ?? 0.5).filter(s => !roof.some(b => s.p.every(p => near(p, b, w / 40)))), park = rows(im, all).filter(r => { let n = 0, k = 0; for (let i = 0; i <= 20; i++) for (let j = -4; j <= 4; j++) { const x = Math.round(r.p[0][0] + (r.p[1][0] - r.p[0][0]) * i / 20 + r.v[0] * j / 4), y = Math.round(r.p[0][1] + (r.p[1][1] - r.p[0][1]) * i / 20 + r.v[1] * j / 4); if (x < 0 || y < 0 || x >= w || y >= h) continue; n++; k += g[y * w + x]; } return k < n * 0.25; }), few = new Set(park.filter(r => r.hits < 4).flatMap(r => r.used)), used = new Set(park.filter(r => r.hits > 3).flatMap(r => r.used)), touch = (a, b) => a.p.some(p => { const [q, r] = b.p, l = b.l, t = ((p[0] - q[0]) * (r[0] - q[0]) + (p[1] - q[1]) * (r[1] - q[1])) / l, d = Math.abs((p[0] - q[0]) * (r[1] - q[1]) - (p[1] - q[1]) * (r[0] - q[0])) / l; return t > -w / 45 && t < l + w / 45 && d < w / 45; });
@@ -245,7 +264,7 @@ label{display:inline-flex;gap:7px;align-items:center}input[type=range]{width:110
     root.innerHTML = `<style>${CSS}</style><div class="app"><div class="bar"><span class="again" hidden>${file("New photo")}</span><button data-a="auto">Auto trace</button><button data-a="clear">Clear</button><button data-a="undo">Undo</button><label>Photo <input type="range" name="fade" min="0" max="1" step=".05" value=".6"></label><button data-a="png">Save PNG</button><button data-a="svg">Save SVG</button></div>
 <div class="bar tools" role="toolbar" aria-label="Drawing tools">${Object.entries(TOOLS).map(([k, t]) => `<button data-t="${k}">${t[0]}</button>`).join("")}</div>
 <div class="stage"><svg xmlns="${NS}" font-family="Georgia, 'Times New Roman', serif"><rect class="paper" fill="#fff"/><image class="photo" width="${W}"/><g class="items"></g><g class="over"></g></svg><div class="empty"><strong>Start with an overhead photo of the scene</strong><span>It stays on this device.</span>${file("Choose photo")}<button data-a="blank">Draw without a photo</button></div></div>
-<div class="bar tune" hidden><label>Grass edges <input type="range" name="grass" min="0" max="1" step=".05" value=".5"></label><label>Painted lines <input type="range" name="paint" min="0" max="1" step=".05" value=".5"></label></div>
+<div class="bar tune" hidden><label>Grass edges <input type="range" name="grass" min="0" max="1" step=".05" value=".5"></label><label>Painted lines <input type="range" name="paint" min="0" max="1" step=".05" value=".5"></label><label><input type="checkbox" name="drives"> Show driveways</label></div>
 <div class="bar pend" hidden><button class="go" data-a="done">Done</button><button data-a="close">Close shape</button><button data-a="back">Remove last point</button></div>
 <div class="bar props" hidden><button data-a="del">Delete</button><label data-for="label">Label <input type="text" name="label"></label><label data-for="n">Stalls <input type="range" name="n" min="1" max="40"></label><button data-a="both">Both sides</button><button data-a="spine">Center line</button><button data-a="flip">Flip side</button><label data-for="round">Corner <input type="range" name="round" min="0" max="200"></label><button data-a="kind">Make thin</button><label data-for="size">Size <input type="range" name="size" min="14" max="60"></label><label data-for="r">Turn <input type="range" name="r" min="-180" max="180"></label><label data-for="car">Vehicle size <input type="range" name="car" min="25" max="220"></label><button data-a="dup">Duplicate</button></div>
 <div class="status" role="status"></div></div>`;
@@ -288,7 +307,7 @@ label{display:inline-flex;gap:7px;align-items:center}input[type=range]{width:110
     async function autoTrace() {
       if (!im || busy) return; busy = true; say("Tracing the photo…"); render(); await new Promise(r => setTimeout(r, 30));
       const k = W / im.w, up = p => p.map(q => [q[0] * k, q[1] * k]); let f;
-      try { f = Trace.analyze(im, { grass: +$("[name=grass]").value, paint: +$("[name=paint]").value }); } finally { busy = false; }
+      try { f = Trace.analyze(im, { grass: +$("[name=grass]").value, paint: +$("[name=paint]").value, drives: $("[name=drives]").checked }); } finally { busy = false; }
       push(); const found = [...f.curb.map(c => ({ t: "curb", p: c.closed ? up(c.p) : toEdge(up(c.p)), closed: c.closed, round: 70, auto: 1 })), ...f.line.map(p => ({ t: "line", p: toEdge(up(p)), auto: 1 })), ...f.row.map(r => ({ t: "row", p: up(r.p), v: r.v.map(q => q * k), n: r.n, both: true, open: !r.spine, auto: 1 })), ...f.roof.map(p => ({ t: "box", p: up(p), closed: true, auto: 1 }))];
       data.items = [...found, ...data.items.filter(o => !o.auto)]; sel = -1; $(".tune").hidden = false; render();
       say(found.length ? `Traced ${f.roof.length} buildings, ${f.row.length} parking rows, ${f.curb.length} curbs and ${f.line.length} lines. Tap anything wrong to fix or delete it.` : "Nothing clear enough to trace. Draw it with the tools above.");
@@ -352,10 +371,10 @@ label{display:inline-flex;gap:7px;align-items:center}input[type=range]{width:110
     let editing = "";
     root.addEventListener("input", e => {
       const k = e.target.name, v = e.target.type === "range" ? +e.target.value : e.target.value, o = data.items[sel]; if (e.target.type === "file") return;
-      if (k === "fade") { $(".photo").style.opacity = v; return; } if (k === "grass" || k === "paint") return;
+      if (k === "fade") { $(".photo").style.opacity = v; return; } if (k === "grass" || k === "paint" || k === "drives") return;
       if (!o) return; if (editing !== k + sel) { push(); editing = k + sel; } delete o.auto; if (k === "car") data.car = v; else o[k] = v; render();
     });
-    root.addEventListener("change", e => { editing = ""; if (e.target.name === "grass" || e.target.name === "paint") autoTrace(); if (e.target.type === "file" && e.target.files[0]) { openPhoto(e.target.files[0]).catch(() => {}); e.target.value = ""; } });
+    root.addEventListener("change", e => { editing = ""; if (["grass", "paint", "drives"].includes(e.target.name)) autoTrace(); if (e.target.type === "file" && e.target.files[0]) { openPhoto(e.target.files[0]).catch(() => {}); e.target.value = ""; } });
     root.addEventListener("keydown", e => { if (e.target.type === "text") { if (e.key === "Enter") e.target.blur(); return; } if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); del(); } if ((e.ctrlKey || e.metaKey) && e.key === "z") { e.preventDefault(); back(); } if (e.key === "Escape") setTool("select"); });
     root.addEventListener("click", e => {
       const b = e.target.closest("button"), o = data.items[sel]; if (!b) return; if (b.dataset.t) return setTool(b.dataset.t); const a = b.dataset.a;
