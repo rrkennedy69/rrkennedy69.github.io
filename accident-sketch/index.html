@@ -13,6 +13,7 @@
   // To embed: copy accident-sketch.js, add a div, and call mount.
   // Pass onSave({ type, blob, data }) to receive the sketch instead of a download.
   window.sketch = AccidentSketch.mount(document.getElementById("sketch"));
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
 </script>
 </body>
 </html>
