@@ -12,7 +12,7 @@
   var ROW_TOOL = "graveyard";
   var LISTS = {
     home: ["home-dash", "paste", "copy", "duplicate", "|", "send-to-graveyard", "|", "history", "|", "outliner", "toggle-hidden", "visibility-options", "|", "group", "bundle", "ungroup", "|", "command-search", "guide", "shortcuts", "interactive-help", "ai"],
-    create: ["add-shape", "|", "shape:Box", "shape:Rounded Box", "shape:Cylinder", "shape:Sphere", "shape:Cone", "shape:Torus", "|", "sketch-mode", "keyClone", "loftSketches", "|", "shape:Counterbore", "shape:Countersink", "shape:Thread", "shape:Spring", "|", "shape:Text", "shape:Name tag", "shape:Icon tag", "shape:QR code"],
+    create: ["add-shape", "|", "shape:Box", "shape:Rounded Box", "shape:Cylinder", "shape:Sphere", "shape:Cone", "shape:Torus", "|", "sketch-mode", "keyClone", "floorPlan", "loftSketches", "|", "shape:Counterbore", "shape:Countersink", "shape:Thread", "shape:Spring", "|", "shape:Text", "shape:Name tag", "shape:Icon tag", "shape:QR code"],
     modify: ["mirror", "pivot", "array", "holePattern", "|", "faceTool", "split", "flexi", "cookieCutter", "|", "chamfer", "fillet", "|", "hollow", "offset", "deleteFace", "|", "paint", "surfaceTexture", "moulding", "|", "lid", "cableChannel", "mold", "supportRib", "stencilBridges", "|", "simplify", "makeExact"],
     arrange: ["align", "snap", "drop", "layFlat", "mateFaces", "center", "|", "group", "bundle", "ungroup", "|", "intersect", "cutOut", "hull", "punch", "blend", "ruin", "adapter", "intersect-preview"],
     view: ["outliner", "toggle-hidden", "visibility-options", "|", "send-to-graveyard", "|", "collision", "gravity", "add-plate", "|", "print-check", "layer-check", "clearance-check", "|", "fullscreen", "|", "settings"]
@@ -40,6 +40,7 @@
     flatPattern: "Unfold",
     dimDrawing: "Drawing",
     keyClone: "Key Clone",
+    floorPlan: "Floor Plan",
     simplify: "Simplify",
     surfaceTexture: "Texture",
     paint: "Paint",
