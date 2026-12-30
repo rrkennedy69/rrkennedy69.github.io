@@ -33,6 +33,7 @@
     { key: "shape:Torus", label: "Torus", short: "Torus", group: "Create", icon: "<ellipse cx='12' cy='12' rx='8' ry='3.2'/><ellipse cx='12' cy='12' rx='3' ry='1.2'/>" },
     { key: "sketch-mode", label: "Sketch", short: "Sketch", group: "Create", icon: "<path d='M4 16l8-8 4 4-8 8H4v-4z'/><path d='M12 8l3-3 4 4-3 3'/>" },
     { key: "keyClone", label: "Key Clone", short: "Key", group: "Create", icon: "<circle cx='8' cy='12' r='4.5'/><path d='M12.5 11h2l1.5 2 1.5-2h2l1.5 1.5-1.5 1.5h-7'/>" },
+    { key: "photoCopy", label: "Photo Copy", short: "Photo", group: "Create", icon: "<path d='M2 7h5l1.5-3h7L17 7h5v13H2z'/><path d='M12 9l4 2.2v4.6L12 18l-4-2.2v-4.6zM8 11.2l4 2.3 4-2.3M12 13.5V18'/>" },
     { key: "floorPlan", label: "Floor Plan", short: "Floor Plan", group: "Create", icon: "<path d='M3 4h18v16h-5M11 20H3V4M11 4v4M11 13v7M11 13h3M18 13h3'/><path d='M11 8a5 5 0 0 0-5 5'/>" },
     { key: "loftSketches", label: "Loft sketches", short: "Loft", group: "Create", icon: "<path d='M5 16c3-8 11-8 14 0'/><path d='M7 8c2 4 8 4 10 0'/>" },
     { key: "shape:Counterbore", label: "Counterbore", short: "Cbore", group: "Create", icon: "<circle cx='12' cy='12' r='4'/><circle cx='12' cy='12' r='8'/>" },

@@ -306,12 +306,17 @@
       k.innerHTML = '<span class="shape-menu-thumb" style="--shape-icon:url(' + pic + ')"><img alt="" draggable="false" src="' + pic + '"></span><span>Key Clone</span>';
       k.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); window.dispatchEvent(new Event("printcaddy:key-clone")); });
       list.insertBefore(k, b.nextSibling);
+      // Photo Copy likewise.
+      var c = k.cloneNode(true); c.className = "shape-menu-item printcad-copy-tile"; c.title = "Photo Copy"; c.setAttribute("aria-label", "Photo Copy"); c.setAttribute("data-pctip-title", "Photo Copy");
+      c.style.setProperty("--shape-default-color", "#6f8fb0");
+      c.innerHTML = k.innerHTML.split("key-clone.svg").join("photo-copy.svg").replace("Key Clone", "Photo Copy");
+      c.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); window.dispatchEvent(new Event("printcaddy:photo-copy")); });
       // Floor Plan likewise.
       var f = k.cloneNode(true); f.className = "shape-menu-item printcad-plan-tile"; f.title = "Floor Plan"; f.setAttribute("aria-label", "Floor Plan"); f.setAttribute("data-pctip-title", "Floor Plan");
       f.style.setProperty("--shape-default-color", "#8a98a6");
       f.innerHTML = k.innerHTML.split("key-clone.svg").join("floor-plan.svg").replace("Key Clone", "Floor Plan");
       f.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); window.dispatchEvent(new Event("printcaddy:floor-plan")); });
-      list.insertBefore(f, k.nextSibling);
+      list.insertBefore(f, k.nextSibling); list.insertBefore(c, f);
     });
   }
   new MutationObserver(addTile).observe(document.documentElement, { childList: true, subtree: true });
