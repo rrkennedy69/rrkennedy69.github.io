@@ -1610,3 +1610,6 @@ html body .backup-status-popover .browser-backup-note:not(#_):not(#_) > .browser
 /* First in the row, whichever of its neighbours came before it. */
 .dashboard-topbar-actions > .backup-status { order: -1; }
 @media (min-width: 1151px) { html:not(#_):not(#_) .backup-status > .backup-status-button.problem { padding: 0 16px !important; } }
+
+/* The colours at the top of the object panel are round, whatever the buttons look like. */
+.quick-colors.color-grid > button:not(#_):not(#_):not(#_):not(#_) { border-radius: 999px !important; padding: 0 !important; min-width: 0 !important; min-height: 0 !important; width: 100% !important; height: auto !important; }
